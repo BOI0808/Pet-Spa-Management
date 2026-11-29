@@ -15,6 +15,17 @@ export const NOTIFICATION_ICONS: Record<NotificationType, { icon: IconName; clas
   CostConfirmation: { icon: "scale", className: "bg-apricot text-ink" },
 };
 
+/** Ô biểu tượng cho loại backend thêm sau mà web chưa biết: chuông trung tính. */
+const UNKNOWN_NOTIFICATION_ICON = { icon: "bell", className: "bg-mist text-muted" } as const;
+
+/**
+ * Tra ô biểu tượng theo `type`. Kiểu `NotificationType` chỉ đúng lúc biên dịch: nếu backend thêm loại mới,
+ * `NOTIFICATION_ICONS[type]` ra `undefined` và lấy `icon` từ đó sẽ làm sập cả màn SW-13, nên trả biểu tượng mặc định.
+ */
+export function notificationIcon(type: NotificationType) {
+  return NOTIFICATION_ICONS[type] ?? UNKNOWN_NOTIFICATION_ICON;
+}
+
 /**
  * Dòng đậm của một thông báo. API chỉ có `message` nên tiêu đề ghép từ `type` và mã lịch, theo câu của ui-demo:
  * “Bạn được phân công lịch LH-…”, “Lịch LH-… đã hủy”. Không có mã lịch hoặc loại khác → nhãn theo loại.
@@ -22,7 +33,8 @@ export const NOTIFICATION_ICONS: Record<NotificationType, { icon: IconName; clas
 export function notificationTitle({ type, appointmentId }: Pick<Notification, "type" | "appointmentId">) {
   if (appointmentId && type === "ConfirmedAssigned") return `Bạn được phân công lịch ${formatAppointmentCode(appointmentId)}`;
   if (appointmentId && type === "Cancelled") return `Lịch ${formatAppointmentCode(appointmentId)} đã hủy`;
-  return NOTIFICATION_TYPE_LABELS[type];
+  // Loại lạ (backend thêm sau) không có nhãn → tiêu đề chung, phần chi tiết vẫn nằm trong `message`.
+  return NOTIFICATION_TYPE_LABELS[type] ?? "Thông báo";
 }
 
 /**

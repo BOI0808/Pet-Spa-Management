@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import type { Notification } from "@/lib/api/types";
 import { appointmentDetailRoute } from "@/lib/routes";
-import { formatNotificationTime, NOTIFICATION_ICONS, notificationTitle } from "../notifications";
+import { formatNotificationTime, notificationIcon, notificationTitle } from "../notifications";
 
 type NotificationItemProps = {
   notification: Notification;
@@ -25,7 +25,7 @@ const rowClass =
  */
 export function NotificationItem({ notification, today, onRead }: NotificationItemProps) {
   const { notificationId, type, appointmentId, message, isRead, createdAt } = notification;
-  const { icon, className } = NOTIFICATION_ICONS[type];
+  const { icon, className } = notificationIcon(type);
   const time = formatNotificationTime(createdAt, today);
 
   const content: ReactNode = (
