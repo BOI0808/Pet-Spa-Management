@@ -3,15 +3,16 @@ import { ButtonLink } from "@/components/ui/button";
 import { getShortName } from "@/lib/format";
 import { useMe } from "@/lib/queries/me";
 import { ROUTES } from "@/lib/routes";
+import { OngoingAppointmentCard } from "./ongoing-appointment-card";
 
-/** Vùng 1. Thẻ “Đang diễn ra” (vùng 2) cần API lịch hẹn, thêm vào đây khi backend có `GET /appointments`. */
+/** Vùng 1 (lời chào, nút đặt lịch) và vùng 2 (thẻ “Đang diễn ra”) – `.hero` của ui-demo: 2 cột, dưới 1180px còn 1 cột. */
 export function HomeHero() {
   // SessionGate đã tải GET /me trước khi hiện màn.
   const { data: me } = useMe({ enabled: false });
   const fullName = me?.fullName;
 
   return (
-    <section className="relative overflow-hidden rounded-[22px] bg-lagoon px-9 py-8 text-white max-[640px]:px-5 max-[640px]:py-6">
+    <section className="relative grid grid-cols-[minmax(0,1fr)_340px] items-center gap-7 overflow-hidden rounded-[22px] bg-lagoon px-9 py-8 text-white max-[1180px]:grid-cols-1 max-[640px]:px-5 max-[640px]:py-6">
       <span aria-hidden="true" className="absolute -right-[60px] -top-[120px] size-[300px] rounded-full bg-white/[.07]" />
       <span aria-hidden="true" className="absolute -bottom-[60px] left-[42%] size-[120px] rounded-full bg-apricot/20" />
       <div className="relative z-10">
@@ -34,6 +35,7 @@ export function HomeHero() {
           </ButtonLink>
         </div>
       </div>
+      <OngoingAppointmentCard />
     </section>
   );
 }

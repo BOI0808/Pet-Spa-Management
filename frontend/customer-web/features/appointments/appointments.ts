@@ -30,6 +30,35 @@ export const APPOINTMENT_TAB_LABELS: Record<AppointmentTab, string> = {
 /** Tab 1 gồm các trạng thái chưa kết thúc (UI-Screens CW-08 vùng 2). */
 export const ONGOING_STATUSES: readonly AppointmentStatus[] = ["Pending", "Confirmed", "Received", "InProgress", "InStay"];
 
+/**
+ * API chỉ lọc một trạng thái (G-06): tab 1 của CW-08 gọi song song từng trạng thái chưa kết thúc, mỗi trạng thái một
+ * trang cỡ tối đa (100), rồi gộp, sắp xếp và phân trang ở web. Số trên tab là tổng thật của backend.
+ * Thẻ “Đang diễn ra” ở CW-03 gọi đúng các tham số này để dùng chung dữ liệu đã tải với CW-08.
+ */
+export const ONGOING_SOURCE_SIZE = 100;
+
+/** Bé đang ở cửa hàng (UI-Screens CW-03 vùng 2). */
+const ON_SITE_STATUSES: readonly AppointmentStatus[] = ["Received", "InProgress", "InStay"];
+
+/**
+ * Lịch cho thẻ “Đang diễn ra” ở CW-03 (UI-Screens CW-03 vùng 2, Suy ra): lịch đang ở cửa hàng
+ * (`Received`/`InProgress`/`InStay`) có giờ hẹn sớm nhất; không có thì lịch `Confirmed`/`Pending` gần nhất.
+ * Lịch đang chờ khách xác nhận chi phí mới (`pendingCostIds`) xếp trước vì có hạn 30 phút (UF-10).
+ */
+export function pickHighlightAppointment(appointments: Appointment[], pendingCostIds: ReadonlySet<string>) {
+  const sorted = sortByStart(appointments, "asc");
+  return (
+    sorted.find((appointment) => pendingCostIds.has(appointment.appointmentId)) ??
+    sorted.find((appointment) => ON_SITE_STATUSES.includes(appointment.status)) ??
+    sorted.find((appointment) => appointment.status === "Confirmed" || appointment.status === "Pending") ??
+    null
+  );
+}
+
+export function isOnSite(appointment: Appointment) {
+  return ON_SITE_STATUSES.includes(appointment.status);
+}
+
 export function parseTab(value: string | null): AppointmentTab {
   return APPOINTMENT_TABS.find((tab) => tab === value) ?? "upcoming";
 }
