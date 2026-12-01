@@ -1480,6 +1480,15 @@
               "name": "POST /staff – tạo lễ tân (201)",
               "event": [
                 {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.environment.set('receptionistPhone', '09' + Math.floor(10000000 + Math.random() * 90000000));"
+                    ]
+                  }
+                },
+                {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
@@ -14644,7 +14653,7 @@
                     },
                     "body": {
                       "mode": "raw",
-                      "raw": "{\n  \"name\": \"Postman Đổi/Hủy Cắt tỉa {{chgRunId}}\",\n  \"description\": \"Dịch vụ thử cho task 167\",\n  \"latestStartTime\": \"18:00\",\n  \"pricing\": [\n    {\n      \"species\": \"Dog\",\n      \"sizeGroup\": \"Small\",\n      \"price\": 100000,\n      \"durationMinutes\": 60,\n      \"staffRequired\": 1\n    }\n  ]\n}",
+                      "raw": "{\n  \"name\": \"Postman Đổi/Hủy Cắt tỉa {{chgRunId}}\",\n  \"description\": \"Dịch vụ thử cho task 167\",\n  \"latestStartTime\": \"18:00\",\n  \"pricing\": [\n    {\n      \"species\": \"Dog\",\n      \"sizeGroup\": \"Small\",\n      \"price\": 100000,\n      \"durationMinutes\": 60,\n      \"staffRequired\": 1\n    },\n    {\n      \"species\": \"Dog\",\n      \"sizeGroup\": \"Medium\",\n      \"price\": 130000,\n      \"durationMinutes\": 75,\n      \"staffRequired\": 1\n    },\n    {\n      \"species\": \"Dog\",\n      \"sizeGroup\": \"Large\",\n      \"price\": 160000,\n      \"durationMinutes\": 90,\n      \"staffRequired\": 2\n    }\n  ]\n}",
                       "options": {
                         "raw": {
                           "language": "json"
