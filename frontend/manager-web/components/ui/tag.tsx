@@ -12,7 +12,7 @@ const TONE_CLASS: Record<TagTone, string> = {
 export function Tag({ tone = "default", children }: { tone?: TagTone; children: ReactNode }) {
   return (
     <span
-      className={`inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-[7px] px-[9px] text-xs font-medium ${TONE_CLASS[tone]}`}
+      className={`inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-xs font-medium ${TONE_CLASS[tone]}`}
     >
       {children}
     </span>

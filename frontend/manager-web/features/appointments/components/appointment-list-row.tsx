@@ -67,7 +67,7 @@ export function AppointmentListRow({ appointment }: AppointmentListRowProps) {
 
   return (
     // Rê chuột đổi nền cả dòng: `.table tbody tr:hover td` của ui-demo.
-    <tr className="[&:hover>td]:bg-[#F8FBFB]">
+    <tr className="[&:hover>td]:bg-[#F8FAF9]">
       <td className={`${cellClass} whitespace-nowrap`}>
         <Link href={ROUTES.appointmentDetail(appointmentId)} className="font-semibold text-lagoon-700 underline">
           {code}

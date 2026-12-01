@@ -85,10 +85,10 @@ export function CounterPaymentDialog({ payment, onClose, onRecorded }: CounterPa
   return (
     <Overlay labelledBy={titleId} onClose={onClose} locked={isPending}>
       {/* Khung `.modal` của ui-demo, cùng kích thước và hoạt ảnh với ConfirmDialog. */}
-      <div className="max-h-[calc(100vh-40px)] w-full max-w-[480px] animate-pop-in overflow-auto rounded-2xl bg-white shadow-pop">
+      <div className="max-h-[calc(100vh-40px)] w-full max-w-[480px] animate-pop-in overflow-auto rounded-[14px] bg-white shadow-pop">
         <div className="flex items-start gap-3.5 px-5 pt-5">
           {/* Ô biểu tượng tông teal: `.mh-icon.teal` của ui-demo. */}
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-lagoon-50 text-lagoon">
+          <span className="grid size-11 shrink-0 place-items-center rounded-[10px] bg-lagoon-50 text-lagoon">
             <Icon name="wallet" className="size-[22px]" />
           </span>
           <div className="min-w-0">
@@ -104,7 +104,7 @@ export function CounterPaymentDialog({ payment, onClose, onRecorded }: CounterPa
         <form id={FORM_ID} noValidate onSubmit={handleRecord} className="flex flex-col gap-4 px-5 py-4">
           <ErrorAlert error={submitError?.code === AMOUNT_MISMATCH_CODE ? null : submitError} />
 
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-mist px-4 py-3.5">
+          <div className="flex items-center justify-between gap-3 rounded-[10px] bg-mist px-4 py-3.5">
             <span className="text-muted">Số tiền phải trả</span>
             <strong className="text-[22px] font-bold leading-7 tabular-nums">{formatMoney(payment.amount)}</strong>
           </div>

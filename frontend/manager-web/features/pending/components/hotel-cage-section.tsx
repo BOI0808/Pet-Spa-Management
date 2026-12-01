@@ -40,7 +40,7 @@ export function HotelCageSection({ query, nights }: HotelCageSectionProps) {
   }, [isInvalidTransition, queryClient]);
 
   function renderContent() {
-    if (query.isPending) return <Skeleton className="h-[66px] rounded-xl" />;
+    if (query.isPending) return <Skeleton className="h-[66px] rounded-[10px]" />;
 
     if (query.isError) {
       if (isForbiddenError(query.error)) {

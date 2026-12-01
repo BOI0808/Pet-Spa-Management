@@ -59,7 +59,7 @@ function crumbs(customer: ServingCustomer, current: string) {
 /** Vùng 1 – Khách đang phục vụ (dải nền Mist). */
 function ServingCustomerStrip({ customer }: { customer: ServingCustomer }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-2.5 rounded-xl bg-mist px-4 py-3">
+    <div className="mb-4 flex flex-wrap items-center gap-2.5 rounded-[10px] bg-mist px-4 py-3">
       <Icon name="user" className="size-[18px] shrink-0 text-muted max-[640px]:hidden" />
       <span className="min-w-0 break-words">
         <b>{customer.fullName}</b>, <span className="tabular-nums">{formatPhone(customer.phone)}</span>
@@ -75,9 +75,9 @@ function DifficultTemperamentAlert() {
   return (
     <div
       role="status"
-      className="mt-3 flex items-start gap-2.5 rounded-xl border border-[#F1D9A2] bg-[#FFF6E3] px-3.5 py-2.5 text-[13px] leading-5"
+      className="mt-3 flex items-start gap-2.5 rounded-[10px] border border-[#EEDCB6] bg-warning-50 px-3.5 py-2.5 text-[13px] leading-5"
     >
-      <Icon name="alert" className="mt-px size-[18px] shrink-0 text-[#B87400]" />
+      <Icon name="alert" className="mt-px size-[18px] shrink-0 text-warning" />
       <span>Bé khó tính cần 2 nhân viên, số mốc giờ còn chỗ có thể ít hơn. Hãy báo khách điều này khi chọn giờ.</span>
     </div>
   );
@@ -285,12 +285,12 @@ function PetFormSkeleton() {
     <div aria-busy="true" aria-label="Đang tải" className={splitClass}>
       <Card className="p-5">
         <Skeleton className="h-3.5 w-16" />
-        <Skeleton className="mt-2 h-[58px] w-full rounded-xl" />
+        <Skeleton className="mt-2 h-[58px] w-full rounded-[10px]" />
         <Skeleton className="mt-6 h-[42px] w-full rounded-[10px]" />
         <Skeleton className="mt-4 h-[42px] w-full rounded-[10px]" />
-        <Skeleton className="mt-6 h-[58px] w-full rounded-xl" />
+        <Skeleton className="mt-6 h-[58px] w-full rounded-[10px]" />
       </Card>
-      <Skeleton className="h-48 w-full rounded-2xl" />
+      <Skeleton className="h-48 w-full rounded-[14px]" />
     </div>
   );
 }

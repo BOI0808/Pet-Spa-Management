@@ -208,11 +208,11 @@ function DashboardSkeleton() {
     <div aria-busy="true" aria-label="Đang tải tổng quan">
       <Skeleton className="mb-6 h-10 w-64" />
       <div className="mb-4 grid grid-cols-3 gap-4 max-[980px]:grid-cols-1">
-        <Skeleton className="h-[110px] rounded-2xl" />
-        <Skeleton className="h-[110px] rounded-2xl" />
-        <Skeleton className="h-[110px] rounded-2xl" />
+        <Skeleton className="h-[110px] rounded-[14px]" />
+        <Skeleton className="h-[110px] rounded-[14px]" />
+        <Skeleton className="h-[110px] rounded-[14px]" />
       </div>
-      <Skeleton className="h-[260px] rounded-2xl" />
+      <Skeleton className="h-[260px] rounded-[14px]" />
     </div>
   );
 }

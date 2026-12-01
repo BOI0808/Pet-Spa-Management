@@ -4,7 +4,7 @@ type AvatarTone = "apricot" | "teal" | "muted";
 const TONE_CLASS: Record<AvatarTone, string> = {
   apricot: "bg-apricot-100 text-apricot-700",
   teal: "bg-lagoon-50 text-lagoon-700",
-  muted: "bg-[#E5ECEE] text-[#8FA2A7]",
+  muted: "bg-[#ECEFEE] text-[#8A9592]",
 };
 
 /** Vòng tròn 32px chứa chữ cái đầu; chỉ trang trí, tên đã có chữ bên cạnh. */

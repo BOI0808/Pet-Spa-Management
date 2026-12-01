@@ -8,7 +8,7 @@ export const instant = false;
 // SW-07 Tiếp nhận (chỉ lễ tân). Màn đọc `?appointmentId=` bằng useSearchParams nên phải nằm trong Suspense.
 export default function CheckInPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-80 w-full rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-80 w-full rounded-[14px]" />}>
       <CheckInScreen />
     </Suspense>
   );

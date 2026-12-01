@@ -5,8 +5,8 @@ type AlertTone = "danger" | "info";
 
 // `.alert-*` của ui-demo: nền, viền và màu biểu tượng theo tông (cùng bộ màu với Alert của customer-web).
 const TONE: Record<AlertTone, { box: string; icon: string; iconName: IconName }> = {
-  danger: { box: "border-[#EFC3BE] bg-danger-50", icon: "text-danger", iconName: "x-circle" },
-  info: { box: "border-[#C7DAF1] bg-info-50", icon: "text-info", iconName: "info" },
+  danger: { box: "border-[#EFCCC7] bg-danger-50", icon: "text-danger", iconName: "x-circle" },
+  info: { box: "border-[#CEDCEE] bg-info-50", icon: "text-info", iconName: "info" },
 };
 
 type AlertProps = {
@@ -26,7 +26,7 @@ export function Alert({ tone = "danger", className = "", children }: AlertProps)
     // Chỉ lỗi mới cần trình đọc màn hình đọc ngay; ghi chú tĩnh (info) thì không.
     <div
       role={tone === "danger" ? "alert" : undefined}
-      className={`flex items-start gap-3 rounded-xl border px-4 py-3.5 leading-5 ${style.box} ${className}`}
+      className={`flex items-start gap-3 rounded-[10px] border px-4 py-3.5 leading-5 ${style.box} ${className}`}
     >
       <Icon name={style.iconName} className={`mt-px size-[18px] ${style.icon}`} />
       <div>{children}</div>

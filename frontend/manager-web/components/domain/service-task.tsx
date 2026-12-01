@@ -14,13 +14,13 @@ type ServiceTaskProps = {
 export function ServiceTask({ name, detail, aside, done }: ServiceTaskProps) {
   return (
     <li
-      className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3.5 rounded-2xl border p-4 ${
-        done ? "border-[#c9e5d3] bg-[#f6fbf8]" : "border-line bg-white"
+      className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3.5 rounded-[14px] border p-4 ${
+        done ? "border-[#cfe3d5] bg-[#f6faf7]" : "border-line bg-white"
       }`}
     >
       <span
         className={`grid size-7 place-items-center rounded-full border-[1.5px] text-white ${
-          done ? "border-success bg-success" : "border-[#9db3b8] bg-white"
+          done ? "border-success bg-success" : "border-[#a3aeab] bg-white"
         }`}
       >
         {done && <Icon name="check" className="size-4" />}

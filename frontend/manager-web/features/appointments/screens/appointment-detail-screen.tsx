@@ -72,7 +72,7 @@ export function AppointmentDetailScreen() {
           </div>
         )
       ) : (
-        <Skeleton className="h-[112px] rounded-2xl" />
+        <Skeleton className="h-[112px] rounded-[14px]" />
       )}
     </>
   );

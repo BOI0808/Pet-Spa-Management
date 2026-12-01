@@ -19,7 +19,7 @@ export function NotFoundState({
 }: NotFoundStateProps) {
   return (
     <div className={`flex flex-col items-start gap-3 ${className}`}>
-      <div className="flex w-full items-start gap-3 rounded-xl border border-line bg-mist px-4 py-3.5 leading-5">
+      <div className="flex w-full items-start gap-3 rounded-[10px] border border-line bg-mist px-4 py-3.5 leading-5">
         <Icon name="info" className="mt-px size-[18px] text-muted" />
         <div>
           <div className="font-semibold">{title}</div>

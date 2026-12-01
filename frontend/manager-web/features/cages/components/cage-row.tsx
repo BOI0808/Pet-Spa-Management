@@ -39,7 +39,7 @@ export function CageRow({ cage, onEdit, onChanged }: CageRowProps) {
 
   return (
     // Rê chuột đổi nền cả dòng: `.table tbody tr:hover td` của ui-demo.
-    <tr className={`[&:hover>td]:bg-[#F8FBFB] ${cage.isActive ? "" : "opacity-70"}`}>
+    <tr className={`[&:hover>td]:bg-[#F8FAF9] ${cage.isActive ? "" : "opacity-70"}`}>
       <td className={`${cellClass} font-bold`}>{cage.code}</td>
       <td className={cellClass}>{SPECIES_LABELS[cage.species]}</td>
       <td className={cellClass}>{SIZE_GROUP_LABELS[cage.sizeGroup]}</td>

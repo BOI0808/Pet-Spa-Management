@@ -35,14 +35,14 @@ function PetGridSkeleton() {
       {[0, 1].map((index) => (
         <Card key={index} className="p-5">
           <div className="flex items-start gap-4">
-            <Skeleton className="size-[72px] rounded-[22px]" />
+            <Skeleton className="size-[72px] rounded-[18px]" />
             <div className="flex-1">
               <Skeleton className="h-5 w-24" />
               <Skeleton className="mt-2 h-3.5 w-32" />
               <Skeleton className="mt-3 h-6 w-36" />
             </div>
           </div>
-          <Skeleton className="mt-4 h-14 w-full rounded-xl" />
+          <Skeleton className="mt-4 h-14 w-full rounded-[10px]" />
           <Skeleton className="mt-4 h-[34px] w-40" />
         </Card>
       ))}
@@ -55,7 +55,7 @@ function AddPetCard() {
   return (
     <Link
       href={ROUTES.petNew}
-      className="flex min-h-[260px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-dashed border-line bg-white p-5 text-center text-muted hover:border-lagoon"
+      className="flex min-h-[260px] flex-col items-center justify-center gap-2.5 rounded-[14px] border border-dashed border-line bg-white p-5 text-center text-muted hover:border-lagoon"
     >
       <span className="grid size-14 place-items-center rounded-[18px] bg-lagoon-50 text-lagoon">
         <Icon name="plus" className="size-[22px]" />

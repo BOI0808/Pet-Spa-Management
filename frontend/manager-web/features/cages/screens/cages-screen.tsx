@@ -42,8 +42,8 @@ function tabClass(isActive: boolean) {
 function PricingSkeleton() {
   return (
     <div aria-busy="true" aria-label="Đang tải" className="grid grid-cols-[minmax(0,1fr)_340px] gap-6 max-[1180px]:grid-cols-1">
-      <Skeleton className="h-[520px] rounded-2xl" />
-      <Skeleton className="h-40 rounded-2xl" />
+      <Skeleton className="h-[520px] rounded-[14px]" />
+      <Skeleton className="h-40 rounded-[14px]" />
     </div>
   );
 }

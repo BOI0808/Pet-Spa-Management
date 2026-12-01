@@ -8,7 +8,7 @@ import { ReceptionAppointmentsScreen } from "./reception-appointments-screen";
 
 export function AppointmentsScreen() {
   const { me } = useSession();
-  if (!me) return <Skeleton className="h-40 w-full rounded-2xl" />;
+  if (!me) return <Skeleton className="h-40 w-full rounded-[14px]" />;
   // Nhân viên spa: lịch được phân công (thẻ 130). Lễ tân: lịch toàn cửa hàng theo ngày (thẻ 125).
   return me.staffRole === "SpaStaff" ? <AssignedAppointmentsScreen /> : <ReceptionAppointmentsScreen />;
 }

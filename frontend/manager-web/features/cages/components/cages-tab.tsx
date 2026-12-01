@@ -44,7 +44,7 @@ export function CagesTab({ cages, onAdd, onEdit, onChanged }: CagesTabProps) {
             }
           />
         ) : (
-          <div className="overflow-x-auto rounded-2xl">
+          <div className="overflow-x-auto rounded-[14px]">
             <table className="w-full min-w-[560px] border-separate border-spacing-0 text-sm">
               <thead>
                 <tr>

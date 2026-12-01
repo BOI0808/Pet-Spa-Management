@@ -6,8 +6,8 @@ export type TicketStubTone = "spa" | "hotel" | "cancel";
 // Nền và màu chữ của cuống theo `.t-stub`, `.t-stub.hotel`, `.t-stub.cancel` của ui-demo.
 const STUB_CLASS: Record<TicketStubTone, { box: string; time: string }> = {
   spa: { box: "bg-lagoon-25", time: "text-lagoon-700" },
-  hotel: { box: "bg-[#f1effc]", time: "text-[#4a3fa6]" },
-  cancel: { box: "bg-[#f7f0ef]", time: "text-muted line-through decoration-1" },
+  hotel: { box: "bg-[#f0eff9]", time: "text-[#433b92]" },
+  cancel: { box: "bg-[#f5f2f1]", time: "text-muted line-through decoration-1" },
 };
 
 // Hai khuyết tròn ở mép phải cuống, cùng màu nền trang.
@@ -36,12 +36,12 @@ export function AppointmentTicket({ href, stub, media, title, description, alert
   return (
     <Link
       href={href}
-      className="grid grid-cols-[104px_minmax(0,1fr)_auto] overflow-hidden rounded-2xl border border-line bg-white text-ink transition-colors hover:border-[#9ec4c9] max-[640px]:grid-cols-[84px_minmax(0,1fr)]"
+      className="grid grid-cols-[104px_minmax(0,1fr)_auto] overflow-hidden rounded-[14px] border border-line bg-white text-ink transition-colors hover:border-[#c5cdca] max-[640px]:grid-cols-[84px_minmax(0,1fr)]"
     >
       <div
         className={`relative flex flex-col items-center justify-center border-r-[1.5px] border-dashed border-line px-3 py-3.5 text-center ${stubClass.box} ${NOTCH_CLASS}`}
       >
-        <span className={`text-xl font-bold leading-6 tabular-nums max-[640px]:text-[17px] ${stubClass.time}`}>
+        <span className={`text-[21px] font-semibold leading-[26px] tracking-[-0.02em] tabular-nums max-[640px]:text-[17px] max-[640px]:leading-[22px] ${stubClass.time}`}>
           {stub.time}
         </span>
         <span className="mt-0.5 text-xs leading-4 text-muted">{stub.date}</span>
