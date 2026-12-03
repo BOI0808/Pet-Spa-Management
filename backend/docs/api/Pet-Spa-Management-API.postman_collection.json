@@ -46736,6 +46736,1206 @@
               ]
             }
           ]
+        },
+        {
+          "name": "12.H Lưu trú: đặt chỗ và gán chuồng đồng thời (BR-18, BR-21)",
+          "item": [
+            {
+              "name": "12.H.0 Chuẩn bị dữ liệu (task 177)",
+              "item": [
+                {
+                  "name": "POST /auth/login – quản lý (200)",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (!pm.variables.get(\"managerUserName\") && pm.variables.get(\"managerPhone\")) {",
+                          "    pm.variables.set(\"managerUserName\", pm.variables.get(\"managerPhone\"));",
+                          "}",
+                          "if (!pm.variables.get(\"managerPhone\") && pm.variables.get(\"managerUserName\")) {",
+                          "    pm.variables.set(\"managerPhone\", pm.variables.get(\"managerUserName\"));",
+                          "}",
+                          "",
+                          "// Task 177: cửa sổ lưu trú ngẫu nhiên (03:00 UTC = 10:00 giờ Việt Nam)",
+                          "const day = 24 * 60 * 60 * 1000;",
+                          "const first = new Date();",
+                          "first.setUTCHours(3, 0, 0, 0);",
+                          "const start = first.getTime() + (200 + Math.floor(Math.random() * 2800)) * day;",
+                          "const at = (n) => new Date(start + n * day).toISOString();",
+                          "",
+                          "pm.environment.set(\"ccHotelRunId\", Date.now().toString(36).toUpperCase());",
+                          "pm.environment.set(\"ccHotelIn\", at(0));",
+                          "pm.environment.set(\"ccHotelOut\", at(3));",
+                          "pm.environment.set(\"ccHotelDate\", at(0).slice(0, 10));"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Có accessToken\", function () { pm.expect(body.accessToken).to.be.a(\"string\"); });",
+                          "    pm.environment.set(\"managerToken\", body.accessToken);",
+                          "    pm.variables.set(\"managerToken\", body.accessToken);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/auth/login",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "auth",
+                        "login"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"userName\": \"{{managerUserName}}\",\n  \"password\": \"{{managerPassword}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /auth/login – khách hàng thử 1 (200)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Có accessToken\", function () { pm.expect(body.accessToken).to.be.a(\"string\"); });",
+                          "    pm.environment.set(\"customerToken\", body.accessToken);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/auth/login",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "auth",
+                        "login"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"userName\": \"0900000101\",\n  \"password\": \"{{testPassword}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /auth/login – khách hàng thử 2 (200)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Có accessToken\", function () { pm.expect(body.accessToken).to.be.a(\"string\"); });",
+                          "    pm.environment.set(\"customer2Token\", body.accessToken);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/auth/login",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "auth",
+                        "login"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"userName\": \"0900000102\",\n  \"password\": \"{{testPassword}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET /customers – quản lý kiểm tra 2 khách thử không bị khóa đặt lịch (200)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const phones = pm.response.json().items.map(function (c) { return c.phone; });",
+                          "    pm.test(\"Khách thử 1 và 2 không bị khóa tự đặt lịch\", function () {",
+                          "        pm.expect(phones).to.not.include(\"0900000101\");",
+                          "        pm.expect(phones).to.not.include(\"0900000102\");",
+                          "    });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/customers?search=090000010&page=1&pageSize=100",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "customers"
+                      ],
+                      "query": [
+                        {
+                          "key": "search",
+                          "value": "090000010"
+                        },
+                        {
+                          "key": "page",
+                          "value": "1"
+                        },
+                        {
+                          "key": "pageSize",
+                          "value": "100"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "PUT /hotel/pricing – thiết lập giá GuineaPig/Small cho kiểm thử đồng thời (200)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "PUT",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/hotel/pricing",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "hotel",
+                        "pricing"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"pricing\": [\n    {\n      \"species\": \"GuineaPig\",\n      \"sizeGroup\": \"Small\",\n      \"pricePerNight\": 50000,\n      \"foodPerNight\": 10000\n    }\n  ],\n  \"lateFeePerBlock\": 50000\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /cages – thêm chuồng GuineaPig/Small A (201)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 201 Created\", function () { pm.response.to.have.status(201); });",
+                          "if (pm.response.code === 201) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Có cageId dạng GUID\", function () { pm.expect(body.cageId).to.match(/^[0-9a-f-]{36}$/i); });",
+                          "    pm.environment.set(\"ccCageAId\", body.cageId);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/cages",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "cages"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"code\": \"CC{{ccHotelRunId}}A\",\n  \"species\": \"GuineaPig\",\n  \"sizeGroup\": \"Small\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /cages – thêm chuồng GuineaPig/Small B (201)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 201 Created\", function () { pm.response.to.have.status(201); });",
+                          "if (pm.response.code === 201) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Có cageId dạng GUID\", function () { pm.expect(body.cageId).to.match(/^[0-9a-f-]{36}$/i); });",
+                          "    pm.environment.set(\"ccCageBId\", body.cageId);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/cages",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "cages"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"code\": \"CC{{ccHotelRunId}}B\",\n  \"species\": \"GuineaPig\",\n  \"sizeGroup\": \"Small\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /pets – khách 1 tạo chuột lang Small (201)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 201 Created\", function () { pm.response.to.have.status(201); });",
+                          "if (pm.response.code === 201) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Có petId dạng GUID\", function () { pm.expect(body.petId).to.match(/^[0-9a-f-]{36}$/i); });",
+                          "    pm.environment.set(\"ccGpC1Id\", body.petId);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{customerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/pets",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "pets"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"name\": \"Postman CC Chuột lang 1\",\n  \"species\": \"GuineaPig\",\n  \"breed\": \"Chuột lang Mỹ\",\n  \"weightKg\": 0.9,\n  \"notes\": \"Test data created by Postman (task 177)\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /pets – khách 2 tạo chuột lang Small (201)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 201 Created\", function () { pm.response.to.have.status(201); });",
+                          "if (pm.response.code === 201) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Có petId dạng GUID\", function () { pm.expect(body.petId).to.match(/^[0-9a-f-]{36}$/i); });",
+                          "    pm.environment.set(\"ccGpC2Id\", body.petId);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{customer2Token}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/pets",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "pets"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"name\": \"Postman CC Chuột lang 2\",\n  \"species\": \"GuineaPig\",\n  \"breed\": \"Chuột lang Mỹ\",\n  \"weightKg\": 0.9,\n  \"notes\": \"Test data created by Postman (task 177)\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            },
+            {
+              "name": "12.H.1 Đặt lưu trú đồng thời (BR-18)",
+              "item": [
+                {
+                  "name": "GET /hotel/availability – còn chỗ, rồi 6 khách đặt đồng thời, chỉ 2 thành công (TC-BR-18.2)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "// ===== HELPER: gửi đồng thời mọi request trong specs, gọi done(results) khi cả nhóm đã có phản hồi =====",
+                          "function fireAll(specs, done) {",
+                          "    const results = new Array(specs.length);",
+                          "    let pending = specs.length;",
+                          "    specs.forEach(function (spec, i) {",
+                          "        const startedAt = Date.now();",
+                          "        pm.sendRequest({",
+                          "            url: pm.variables.replaceIn(spec.url),",
+                          "            method: spec.method,",
+                          "            header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + spec.token },",
+                          "            body: { mode: \"raw\", raw: JSON.stringify(spec.body) }",
+                          "        }, function (err, res) {",
+                          "            let json = null;",
+                          "            if (!err) { try { json = res.json(); } catch (e) { json = null; } }",
+                          "            results[i] = {",
+                          "                id: spec.id,",
+                          "                startedAt: startedAt,",
+                          "                endedAt: Date.now(),",
+                          "                http: err ? 0 : res.code,",
+                          "                code: json && json.code ? json.code : null",
+                          "            };",
+                          "            pending -= 1;",
+                          "            if (pending === 0) { done(results); }",
+                          "        });",
+                          "    });",
+                          "}",
+                          "",
+                          "// Kiểm tra các request thực sự chạy chồng nhau: request cuối cùng bắt đầu trước khi request nào có phản hồi",
+                          "function assertConcurrent(results) {",
+                          "    pm.test(\"Các request được gửi đồng thời (mọi request bắt đầu trước khi có phản hồi đầu tiên)\", function () {",
+                          "        const lastStart = Math.max.apply(null, results.map(function (r) { return r.startedAt; }));",
+                          "        const firstEnd = Math.min.apply(null, results.map(function (r) { return r.endedAt; }));",
+                          "        pm.expect(lastStart).to.be.below(firstEnd);",
+                          "    });",
+                          "}",
+                          "// ===== HẾT HELPER =====",
+                          "",
+                          "// ===== Riêng request 12.H.1.1 =====",
+                          "pm.test(\"Trước khi tranh chỗ: còn chỗ lưu trú (200)\", function () {",
+                          "    pm.response.to.have.status(200);",
+                          "    pm.expect(pm.response.json().available).to.eql(true);",
+                          "});",
+                          "",
+                          "// 6 request cùng lúc: khách 1 gửi 3, khách 2 gửi 3, cùng cửa sổ lưu trú, nhóm GuineaPig/Small chỉ có 2 chuồng",
+                          "const specs = [];",
+                          "[[\"customerToken\", \"ccGpC1Id\"], [\"customer2Token\", \"ccGpC2Id\"]].forEach(function (pair) {",
+                          "    for (let k = 0; k < 3; k++) {",
+                          "        specs.push({",
+                          "            method: \"POST\",",
+                          "            url: \"{{baseUrl}}/api/v1/appointments/hotel\",",
+                          "            token: pm.environment.get(pair[0]),",
+                          "            body: {",
+                          "                petId: pm.environment.get(pair[1]),",
+                          "                plannedCheckIn: pm.environment.get(\"ccHotelIn\"),",
+                          "                plannedCheckOut: pm.environment.get(\"ccHotelOut\")",
+                          "            }",
+                          "        });",
+                          "    }",
+                          "});",
+                          "",
+                          "fireAll(specs, function (results) {",
+                          "    const created = results.filter(function (r) { return r.http === 201; });",
+                          "    const rejected = results.filter(function (r) { return r.http === 409; });",
+                          "    console.log(\"Kết quả 6 request đồng thời [http, code]:\", JSON.stringify(results.map(function (r) { return [r.http, r.code]; })));",
+                          "",
+                          "    assertConcurrent(results);",
+                          "    pm.test(\"Không có phản hồi nào ngoài 201 hoặc 409 (không 429, không 5xx)\", function () {",
+                          "        pm.expect(results.filter(function (r) { return r.http !== 201 && r.http !== 409; }).map(function (r) { return r.http; })).to.eql([]);",
+                          "    });",
+                          "    pm.test(\"Đúng 2 request thành công (201) bằng sức chứa 2 chuồng\", function () {",
+                          "        pm.expect(created.length, \"nếu khác 2: kiểm tra còn chuồng GuineaPig/Small nào khác đang hoạt động\").to.eql(2);",
+                          "    });",
+                          "    pm.test(\"4 request còn lại bị từ chối 409 NO_CAPACITY\", function () {",
+                          "        pm.expect(rejected.length).to.eql(4);",
+                          "        pm.expect(rejected.every(function (r) { return r.code === \"NO_CAPACITY\"; })).to.eql(true);",
+                          "    });",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{customerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/hotel/availability?petId={{ccGpC1Id}}&from={{ccHotelIn}}&to={{ccHotelOut}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "hotel",
+                        "availability"
+                      ],
+                      "query": [
+                        {
+                          "key": "petId",
+                          "value": "{{ccGpC1Id}}"
+                        },
+                        {
+                          "key": "from",
+                          "value": "{{ccHotelIn}}"
+                        },
+                        {
+                          "key": "to",
+                          "value": "{{ccHotelOut}}"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET /hotel/availability – hết chỗ sau khi tranh chấp (TC-BR-18.2)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    pm.test(\"Hết chỗ (available = false) sau khi 2 chuồng đã được giữ\", function () {",
+                          "        pm.expect(pm.response.json().available).to.eql(false);",
+                          "    });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{customerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/hotel/availability?petId={{ccGpC1Id}}&from={{ccHotelIn}}&to={{ccHotelOut}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "hotel",
+                        "availability"
+                      ],
+                      "query": [
+                        {
+                          "key": "petId",
+                          "value": "{{ccGpC1Id}}"
+                        },
+                        {
+                          "key": "from",
+                          "value": "{{ccHotelIn}}"
+                        },
+                        {
+                          "key": "to",
+                          "value": "{{ccHotelOut}}"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET /appointments – quản lý thấy đúng 2 lịch lưu trú chờ xác nhận (TC-BR-18.2)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Chỉ có đúng 2 lịch lưu trú Pending, không đặt vượt sức chứa\", function () {",
+                          "        pm.expect(body.total).to.eql(2);",
+                          "        pm.expect(body.items).to.have.lengthOf(2);",
+                          "    });",
+                          "    if (body.items.length === 2) {",
+                          "        pm.environment.set(\"ccHotelApptXId\", body.items[0].appointmentId);",
+                          "        pm.environment.set(\"ccHotelApptYId\", body.items[1].appointmentId);",
+                          "    }",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments?type=Hotel&status=Pending&date={{ccHotelDate}}&page=1&pageSize=100",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments"
+                      ],
+                      "query": [
+                        {
+                          "key": "type",
+                          "value": "Hotel"
+                        },
+                        {
+                          "key": "status",
+                          "value": "Pending"
+                        },
+                        {
+                          "key": "date",
+                          "value": "{{ccHotelDate}}"
+                        },
+                        {
+                          "key": "page",
+                          "value": "1"
+                        },
+                        {
+                          "key": "pageSize",
+                          "value": "100"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            },
+            {
+              "name": "12.H.2 Gán chuồng đồng thời (BR-18, BR-21)",
+              "item": [
+                {
+                  "name": "GET /appointments/{id}/suggestions – có chuồng đề xuất, rồi gán đồng thời cùng chuồng A cho 2 lịch (TC-BR-18.4, TC-BR-21.2)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "// ===== HELPER: gửi đồng thời mọi request trong specs, gọi done(results) khi cả nhóm đã có phản hồi =====",
+                          "function fireAll(specs, done) {",
+                          "    const results = new Array(specs.length);",
+                          "    let pending = specs.length;",
+                          "    specs.forEach(function (spec, i) {",
+                          "        const startedAt = Date.now();",
+                          "        pm.sendRequest({",
+                          "            url: pm.variables.replaceIn(spec.url),",
+                          "            method: spec.method,",
+                          "            header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + spec.token },",
+                          "            body: { mode: \"raw\", raw: JSON.stringify(spec.body) }",
+                          "        }, function (err, res) {",
+                          "            let json = null;",
+                          "            if (!err) { try { json = res.json(); } catch (e) { json = null; } }",
+                          "            results[i] = {",
+                          "                id: spec.id,",
+                          "                startedAt: startedAt,",
+                          "                endedAt: Date.now(),",
+                          "                http: err ? 0 : res.code,",
+                          "                code: json && json.code ? json.code : null",
+                          "            };",
+                          "            pending -= 1;",
+                          "            if (pending === 0) { done(results); }",
+                          "        });",
+                          "    });",
+                          "}",
+                          "",
+                          "// Kiểm tra các request thực sự chạy chồng nhau: request cuối cùng bắt đầu trước khi request nào có phản hồi",
+                          "function assertConcurrent(results) {",
+                          "    pm.test(\"Các request được gửi đồng thời (mọi request bắt đầu trước khi có phản hồi đầu tiên)\", function () {",
+                          "        const lastStart = Math.max.apply(null, results.map(function (r) { return r.startedAt; }));",
+                          "        const firstEnd = Math.min.apply(null, results.map(function (r) { return r.endedAt; }));",
+                          "        pm.expect(lastStart).to.be.below(firstEnd);",
+                          "    });",
+                          "}",
+                          "// ===== HẾT HELPER =====",
+                          "",
+                          "// ===== Riêng request 12.H.2.1 =====",
+                          "pm.test(\"Trước khi tranh chấp: hệ thống có chuồng đề xuất (200)\", function () {",
+                          "    pm.response.to.have.status(200);",
+                          "    pm.expect(pm.response.json().cage).to.not.equal(null);",
+                          "});",
+                          "",
+                          "// Gán đồng thời cùng chuồng A cho lịch X và lịch Y (trùng cả 3 đêm)",
+                          "const cageA = pm.environment.get(\"ccCageAId\");",
+                          "const specs = [pm.environment.get(\"ccHotelApptXId\"), pm.environment.get(\"ccHotelApptYId\")].map(function (id) {",
+                          "    return {",
+                          "        id: id,",
+                          "        method: \"POST\",",
+                          "        url: \"{{baseUrl}}/api/v1/appointments/\" + id + \"/confirm\",",
+                          "        token: pm.environment.get(\"managerToken\"),",
+                          "        body: { cageId: cageA }",
+                          "    };",
+                          "});",
+                          "",
+                          "fireAll(specs, function (results) {",
+                          "    const won = results.filter(function (r) { return r.http === 200; });",
+                          "    const lost = results.filter(function (r) { return r.http === 409; });",
+                          "    console.log(\"Kết quả 2 lần gán chuồng đồng thời [id, http, code]:\", JSON.stringify(results.map(function (r) { return [r.id, r.http, r.code]; })));",
+                          "",
+                          "    assertConcurrent(results);",
+                          "    pm.test(\"Không có phản hồi nào ngoài 200 hoặc 409\", function () {",
+                          "        pm.expect(results.filter(function (r) { return r.http !== 200 && r.http !== 409; }).map(function (r) { return r.http; })).to.eql([]);",
+                          "    });",
+                          "    pm.test(\"Đúng 1 lịch được gán chuồng A (200)\", function () {",
+                          "        pm.expect(won.length).to.eql(1);",
+                          "    });",
+                          "    pm.test(\"Lịch còn lại bị từ chối 409 CAGE_CONFLICT\", function () {",
+                          "        pm.expect(lost.length).to.eql(1);",
+                          "        pm.expect(lost[0].code).to.eql(\"CAGE_CONFLICT\");",
+                          "    });",
+                          "    if (won.length === 1 && lost.length === 1) {",
+                          "        pm.environment.set(\"ccHotelWinnerId\", won[0].id);",
+                          "        pm.environment.set(\"ccHotelLoserId\", lost[0].id);",
+                          "    }",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments/{{ccHotelApptXId}}/suggestions",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments",
+                        "{{ccHotelApptXId}}",
+                        "suggestions"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET /appointments/{id} – lịch thắng giữ chuồng A (TC-BR-18.4)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Lịch thắng ở trạng thái Confirmed\", function () { pm.expect(body.status).to.eql(\"Confirmed\"); });",
+                          "    pm.test(\"Lịch thắng giữ chuồng A\", function () { pm.expect(body.cageId).to.eql(pm.environment.get(\"ccCageAId\")); });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments/{{ccHotelWinnerId}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments",
+                        "{{ccHotelWinnerId}}"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET /appointments/{id} – lịch thua vẫn Pending, chưa có chuồng (TC-BR-21.2)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Lịch thua vẫn Pending\", function () { pm.expect(body.status).to.eql(\"Pending\"); });",
+                          "    pm.test(\"Lịch thua chưa được gán chuồng\", function () { pm.expect(body.cageId).to.eql(null); });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments/{{ccHotelLoserId}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments",
+                        "{{ccHotelLoserId}}"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /appointments/{id}/confirm – lịch thua gán chuồng B (200) (TC-BR-21.1)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    pm.test(\"Lịch chuyển sang Confirmed\", function () { pm.expect(pm.response.json().status).to.eql(\"Confirmed\"); });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments/{{ccHotelLoserId}}/confirm",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments",
+                        "{{ccHotelLoserId}}",
+                        "confirm"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"cageId\": \"{{ccCageBId}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET /appointments/{id} – lịch thua đã giữ chuồng B, khác chuồng của lịch thắng (TC-BR-21.1)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Lịch thua đã Confirmed và giữ chuồng B\", function () {",
+                          "        pm.expect(body.status).to.eql(\"Confirmed\");",
+                          "        pm.expect(body.cageId).to.eql(pm.environment.get(\"ccCageBId\"));",
+                          "    });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments/{{ccHotelLoserId}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments",
+                        "{{ccHotelLoserId}}"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            },
+            {
+              "name": "12.H.3 Dọn dữ liệu thử (task 177)",
+              "item": [
+                {
+                  "name": "PATCH /cages/{id}/status – ngừng chuồng GuineaPig/Small A (204)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 204 No Content\", function () { pm.response.to.have.status(204); });"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "PATCH",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/cages/{{ccCageAId}}/status",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "cages",
+                        "{{ccCageAId}}",
+                        "status"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"isActive\": false\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "PATCH /cages/{id}/status – ngừng chuồng GuineaPig/Small B (204)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 204 No Content\", function () { pm.response.to.have.status(204); });"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "PATCH",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/cages/{{ccCageBId}}/status",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "cages",
+                        "{{ccCageBId}}",
+                        "status"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"isActive\": false\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            }
+          ]
         }
       ]
     }
