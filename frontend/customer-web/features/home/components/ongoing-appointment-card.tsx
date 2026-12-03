@@ -3,7 +3,7 @@
 // CW-03 vùng 2 – thẻ “Đang diễn ra” bên phải lời chào (UI-Screens.md, `.hero-next` của ui-demo).
 import Link from "next/link";
 import { useState } from "react";
-import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { useQueries, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { StatusBadge } from "@/components/domain/status-badge";
 import { PetAvatar } from "@/components/domain/pet-avatar";
 import { Alert } from "@/components/feedback/alert";
@@ -11,14 +11,21 @@ import { Countdown } from "@/components/feedback/countdown";
 import { Icon } from "@/components/icons";
 import {
   formatSlotRange,
+  isDueToday,
   isOnSite,
+  mayHaveCostConfirmation,
   ONGOING_SOURCE_SIZE,
   ONGOING_STATUSES,
   pickHighlightAppointment,
 } from "@/features/appointments/appointments";
-import type { Appointment, CostConfirmation } from "@/lib/api/types";
+import type { Appointment, AppointmentPage, CostConfirmation } from "@/lib/api/types";
 import { formatDayMonth, formatWeekdayShort } from "@/lib/format";
-import { appointmentDetailQuery, appointmentKeys, useAppointmentsByStatuses } from "@/lib/queries/appointments";
+import {
+  appointmentDetailQuery,
+  appointmentKeys,
+  LIVE_DETAIL_REFETCH_MS,
+  useAppointmentsByStatuses,
+} from "@/lib/queries/appointments";
 import { usePets } from "@/lib/queries/pets";
 import { ROUTES } from "@/lib/routes";
 import { addDays, getStoreToday, toStoreDate } from "@/lib/time";
@@ -26,6 +33,15 @@ import { addDays, getStoreToday, toStoreDate } from "@/lib/time";
 // Cùng tham số với CW-08 để dùng chung dữ liệu đã tải.
 const PET_LIST_PARAMS = { page: 1, pageSize: 50 };
 const ONGOING_PARAMS = { pageSize: ONGOING_SOURCE_SIZE };
+
+/** Danh sách `Confirmed`/`Received` đã tải có lịch hôm nay (hoặc trước đó) chưa xong phần tiếp nhận. */
+function hasDueToday(queryClient: QueryClient, today: string) {
+  return (["Confirmed", "Received"] as const).some((status) =>
+    queryClient
+      .getQueryData<AppointmentPage>(appointmentKeys.list({ ...ONGOING_PARAMS, status, page: 1 }))
+      ?.items.some((item) => isDueToday(item, today)),
+  );
+}
 
 /** “hôm nay”, “ngày mai”, “T4 02/12”. */
 function dayText(date: string, today: string) {
@@ -52,17 +68,24 @@ function describeSchedule(appointment: Appointment, today: string) {
  */
 export function OngoingAppointmentCard() {
   const queryClient = useQueryClient();
-  // Hôm nay theo múi giờ cửa hàng và mốc “bây giờ” để tách lịch sắp tới / đã qua giờ, cố định trong lần mở màn
-  // (như CW-08).
+  // Hôm nay theo múi giờ cửa hàng, cố định trong lần mở màn (như CW-08).
   const [today] = useState(getStoreToday);
-  const [openedAt] = useState(Date.now);
-  const ongoing = useAppointmentsByStatuses(ONGOING_STATUSES, ONGOING_PARAMS);
+  // Có lịch hôm nay chưa xong phần tiếp nhận thì tải lại danh sách 30 giây/lần: khách đang ở trang chủ lúc lễ tân
+  // tiếp nhận vẫn thấy lời nhắc chi phí mới (hạn chỉ 30 phút). Hàm đọc lại cache sau mỗi lần tải nên tự tắt khi hết lịch.
+  const ongoing = useAppointmentsByStatuses(ONGOING_STATUSES, ONGOING_PARAMS, {
+    refetchInterval: () => (hasDueToday(queryClient, today) ? LIVE_DETAIL_REFETCH_MS : false),
+  });
   const pets = usePets(PET_LIST_PARAMS);
-  // Yêu cầu chi phí mới chỉ phát sinh lúc tiếp nhận (UF-10): tải chi tiết các lịch `Received` (thường chỉ 1 – 2 lịch)
-  // để biết lịch nào đang chờ khách xác nhận. Cùng khóa và cùng cách tải với CW-09 nên dùng chung dữ liệu đã tải.
-  const received = ongoing.items.filter((item) => item.status === "Received");
+  // Yêu cầu chi phí mới chỉ còn chờ ở lịch spa `Received` hoặc lịch lưu trú `Confirmed` đã tới ngày nhận (UF-10):
+  // chỉ tải chi tiết các lịch này (thường 1 – 2 lịch), tải lại 30 giây/lần như CW-09 vì lịch lưu trú phát sinh yêu
+  // cầu mà không đổi trạng thái. Cùng khóa và cùng cách tải với CW-09 nên dùng chung dữ liệu đã tải.
+  // Giới hạn: mỗi trạng thái chỉ tải trang đầu 100 lịch (`ongoing.truncated`); quy mô một cửa hàng khó vượt mức này.
+  const candidates = ongoing.items.filter((item) => mayHaveCostConfirmation(item, today));
   const details = useQueries({
-    queries: received.map((item) => appointmentDetailQuery(queryClient, item.appointmentId)),
+    queries: candidates.map((item) => ({
+      ...appointmentDetailQuery(queryClient, item.appointmentId),
+      refetchInterval: LIVE_DETAIL_REFETCH_MS,
+    })),
   });
   const pendingById = new Map<string, CostConfirmation>();
   for (const detail of details) {
@@ -74,18 +97,17 @@ export function OngoingAppointmentCard() {
     }
   }
 
-  // Chờ cả chi tiết các lịch `Received` để thẻ không hiện lịch khác trước rồi mới nhảy sang lịch có chi phí chờ.
+  // Chờ cả chi tiết các lịch trên để thẻ không hiện lịch khác trước rồi mới nhảy sang lịch có chi phí chờ.
   const loading = ongoing.isPending || details.some((detail) => detail.isPending);
   const appointment =
-    loading || ongoing.error
-      ? null
-      : pickHighlightAppointment(ongoing.items, new Set(pendingById.keys()), openedAt);
+    loading || ongoing.error ? null : pickHighlightAppointment(ongoing.items, new Set(pendingById.keys()), today);
   if (!appointment) return null;
 
   const pet = pets.data?.items.find((item) => item.petId === appointment.petId) ?? null;
   const petName = appointment.petName ?? pet?.name ?? "Thú cưng";
-  const onSite = isOnSite(appointment);
   const pending = pendingById.get(appointment.appointmentId);
+  // Yêu cầu chi phí chỉ phát sinh khi bé đã được cân ở cửa hàng, kể cả lịch lưu trú còn `Confirmed`.
+  const onSite = isOnSite(appointment) || !!pending;
   const href = ROUTES.appointmentDetail(appointment.appointmentId);
 
   return (

@@ -37,7 +37,7 @@ export const spaSlotKeys = {
 const SPA_SLOT_REFETCH_MS = 60_000;
 
 // Lịch đang ở cửa hàng thay đổi theo tiến độ chăm sóc: chi tiết tải lại 30 giây/lần (Frontend-Architecture 5.1).
-const LIVE_DETAIL_REFETCH_MS = 30_000;
+export const LIVE_DETAIL_REFETCH_MS = 30_000;
 const LIVE_STATUSES: readonly AppointmentStatus[] = ["Received", "InProgress"];
 
 type QueryToggle = { enabled?: boolean };
@@ -78,11 +78,13 @@ export function useAppointments(params: AppointmentListParams, { enabled = true 
 export function useAppointmentsByStatuses(
   statuses: readonly AppointmentStatus[],
   params: Omit<AppointmentListParams, "status" | "page">,
+  /** Tải lại định kỳ; hàm được gọi lại sau mỗi lần tải nên có thể bật/tắt theo dữ liệu đang có. */
+  { refetchInterval = false }: { refetchInterval?: number | false | (() => number | false) } = {},
 ) {
   return useQueries({
     queries: statuses.map((status) => {
       const listParams = { ...params, status, page: 1 };
-      return { queryKey: appointmentKeys.list(listParams), queryFn: () => listAppointments(listParams) };
+      return { queryKey: appointmentKeys.list(listParams), queryFn: () => listAppointments(listParams), refetchInterval };
     }),
     combine: (results) => {
       const error = results.find((result) => result.isError)?.error ?? null;

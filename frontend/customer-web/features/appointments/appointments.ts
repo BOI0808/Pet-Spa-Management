@@ -44,17 +44,17 @@ const ON_SITE_STATUSES: readonly AppointmentStatus[] = ["Received", "InProgress"
  * Lịch cho thẻ “Đang diễn ra” ở CW-03 (UI-Screens CW-03 vùng 2, Suy ra): lịch đang ở cửa hàng
  * (`Received`/`InProgress`/`InStay`) có giờ hẹn sớm nhất; không có thì lịch `Confirmed`/`Pending` gần nhất.
  * Lịch đang chờ khách xác nhận chi phí mới (`pendingCostIds`) xếp trước vì có hạn 30 phút (UF-10).
- * Lịch `Confirmed`/`Pending`: ưu tiên lịch chưa tới giờ (`now`) sớm nhất; chỉ khi không còn lịch nào như vậy mới lấy
- * lịch đã qua giờ gần nhất (khách đến trễ, cửa hàng chưa hủy).
+ * Lịch `Confirmed`/`Pending`: ưu tiên lịch từ hôm nay (`today`, ngày cửa hàng) trở đi, sớm nhất trước; chỉ khi không
+ * còn lịch nào như vậy mới lấy lịch của ngày đã qua gần nhất (cửa hàng chưa xử lý).
  */
 export function pickHighlightAppointment(
   appointments: Appointment[],
   pendingCostIds: ReadonlySet<string>,
-  now: number,
+  today: string,
 ) {
   const sorted = sortByStart(appointments, "asc");
   const notOnSite = sorted.filter((appointment) => appointment.status === "Confirmed" || appointment.status === "Pending");
-  const isPast = (appointment: Appointment) => Date.parse(appointmentStart(appointment)) < now;
+  const isPast = (appointment: Appointment) => toStoreDate(appointmentStart(appointment)) < today;
   return (
     sorted.find((appointment) => pendingCostIds.has(appointment.appointmentId)) ??
     sorted.find((appointment) => ON_SITE_STATUSES.includes(appointment.status)) ??
@@ -66,6 +66,28 @@ export function pickHighlightAppointment(
 
 export function isOnSite(appointment: Appointment) {
   return ON_SITE_STATUSES.includes(appointment.status);
+}
+
+/**
+ * Lịch có thể đang có yêu cầu xác nhận chi phí mới (UF-10, BR-23): lịch spa `Received` (tạo lúc tiếp nhận, chặn sang
+ * `InProgress` khi còn chờ) và lịch lưu trú `Confirmed` đã tới ngày nhận (tạo lúc đối chiếu cân nặng, chặn nhận chuồng
+ * khi còn chờ). Lịch ở trạng thái khác không thể còn yêu cầu đang chờ.
+ */
+export function mayHaveCostConfirmation(appointment: Appointment, today: string) {
+  if (appointment.type === "Spa") return appointment.status === "Received";
+  return (
+    appointment.status === "Confirmed" &&
+    !!appointment.plannedCheckIn &&
+    toStoreDate(appointment.plannedCheckIn) <= today
+  );
+}
+
+/** Lịch hôm nay (hoặc trước đó) chưa xong phần tiếp nhận: trạng thái có thể đổi hoặc phát sinh chi phí mới bất cứ lúc nào. */
+export function isDueToday(appointment: Appointment, today: string) {
+  return (
+    (appointment.status === "Confirmed" || appointment.status === "Received") &&
+    toStoreDate(appointmentStart(appointment)) <= today
+  );
 }
 
 export function parseTab(value: string | null): AppointmentTab {
