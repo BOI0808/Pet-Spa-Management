@@ -13,9 +13,9 @@
 | 12.S | 1 | 25 (33 gồm `pm.sendRequest`) | 55 | 0 |
 | 12.S | 2 | 25 (33 gồm `pm.sendRequest`) | 55 | 0 |
 | 12.S | 3 | 25 (33 gồm `pm.sendRequest`) | 55 | 0 |
-| 12.H | 1 | 19 (27 gồm `pm.sendRequest`) | 43 | 0 |
-| 12.H | 2 | 19 (27 gồm `pm.sendRequest`) | 43 | 0 |
-| 12.H | 3 | 19 (27 gồm `pm.sendRequest`) | 43 | 0 |
+| 12.H | 1 | 23 (31 gồm `pm.sendRequest`) | 47 | 0 |
+| 12.H | 2 | 23 (31 gồm `pm.sendRequest`) | 47 | 0 |
+| 12.H | 3 | 23 (31 gồm `pm.sendRequest`) | 47 | 0 |
 
 ## 2. Kết quả theo test case
 
@@ -33,7 +33,7 @@
 
 ## 3. Lỗi phát hiện (chuyển ID 178)
 
-Không phát hiện lỗi sau 3 lần chạy mỗi folder (`12.S`: 165/165 assertions đạt; `12.H`: 129/129 assertions đạt). Đã chạy dọn dữ liệu thử ở `12.S.3` và `12.H.3` (`204 No Content`) ở cả 3 lần chạy.
+Không phát hiện lỗi sau 3 lần chạy mỗi folder (`12.S`: 165/165 assertions đạt; `12.H`: 141/141 assertions đạt). Đã chạy dọn dữ liệu thử ở `12.S.3` và `12.H.3` (ngừng chuồng, khôi phục cấu hình giá/phí trả muộn, hủy 2 lịch lưu trú thử).
 
 ## 4. Kết luận
 

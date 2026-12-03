@@ -45862,7 +45862,8 @@
                           "                startedAt: startedAt,",
                           "                endedAt: Date.now(),",
                           "                http: err ? 0 : res.code,",
-                          "                code: json && json.code ? json.code : null",
+                          "                code: json && json.code ? json.code : null,",
+                          "                appointmentId: json && json.appointmentId ? json.appointmentId : null",
                           "            };",
                           "            pending -= 1;",
                           "            if (pending === 0) { done(results); }",
@@ -45881,6 +45882,11 @@
                           "// ===== HẾT HELPER =====",
                           "",
                           "// ===== Riêng request 12.S.1.1 =====",
+                          "pm.environment.unset(\"ccSpaApptXId\");",
+                          "pm.environment.unset(\"ccSpaApptYId\");",
+                          "pm.environment.unset(\"ccSpaWinnerId\");",
+                          "pm.environment.unset(\"ccSpaLoserId\");",
+                          "",
                           "pm.test(\"Trước khi tranh chỗ: khung 09:00 đang Available (200)\", function () {",
                           "    pm.response.to.have.status(200);",
                           "    const slot = pm.response.json().slots.find(function (s) { return s.time === \"09:00\"; });",
@@ -45888,7 +45894,6 @@
                           "    pm.expect(slot.status).to.eql(\"Available\");",
                           "});",
                           "",
-                          "// 6 request cùng lúc: khách 1 gửi 3, khách 2 gửi 3, cùng khung 09:00, dịch vụ 1",
                           "const specs = [];",
                           "[[\"customerToken\", \"ccDogC1Id\"], [\"customer2Token\", \"ccDogC2Id\"]].forEach(function (pair) {",
                           "    for (let k = 0; k < 3; k++) {",
@@ -45921,6 +45926,10 @@
                           "        pm.expect(rejected.length).to.eql(4);",
                           "        pm.expect(rejected.every(function (r) { return r.code === \"SLOT_FULL\"; })).to.eql(true);",
                           "    });",
+                          "    if (created.length === 2 && created[0].appointmentId && created[1].appointmentId) {",
+                          "        pm.environment.set(\"ccSpaApptXId\", created[0].appointmentId);",
+                          "        pm.environment.set(\"ccSpaApptYId\", created[1].appointmentId);",
+                          "    }",
                           "});"
                         ]
                       }
@@ -46152,14 +46161,12 @@
                           "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
                           "if (pm.response.code === 200) {",
                           "    const body = pm.response.json();",
-                          "    pm.test(\"Chỉ có đúng 2 lịch Pending, không đặt vượt sức chứa\", function () {",
+                          "    pm.test(\"Chỉ có đúng 2 lịch Pending khớp 2 ID vừa tạo\", function () {",
                           "        pm.expect(body.total).to.eql(2);",
                           "        pm.expect(body.items).to.have.lengthOf(2);",
+                          "        const ids = body.items.map(function (x) { return x.appointmentId; });",
+                          "        pm.expect(ids).to.have.members([pm.environment.get(\"ccSpaApptXId\"), pm.environment.get(\"ccSpaApptYId\")]);",
                           "    });",
-                          "    if (body.items.length === 2) {",
-                          "        pm.environment.set(\"ccSpaApptXId\", body.items[0].appointmentId);",
-                          "        pm.environment.set(\"ccSpaApptYId\", body.items[1].appointmentId);",
-                          "    }",
                           "}"
                         ]
                       }
@@ -46223,6 +46230,19 @@
                   "name": "GET /appointments/{id}/suggestions – A, B đều trống, rồi xác nhận 2 lịch đồng thời với cùng nhân viên A (TC-BR-18.3, TC-BR-04.3)",
                   "event": [
                     {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (!pm.environment.get(\"ccSpaApptXId\") || !pm.environment.get(\"ccSpaApptYId\")) {",
+                          "    if (typeof pm.execution !== \"undefined\" && typeof pm.execution.skipRequest === \"function\") {",
+                          "        pm.execution.skipRequest();",
+                          "    }",
+                          "}"
+                        ]
+                      }
+                    },
+                    {
                       "listen": "test",
                       "script": {
                         "type": "text/javascript",
@@ -46246,7 +46266,8 @@
                           "                startedAt: startedAt,",
                           "                endedAt: Date.now(),",
                           "                http: err ? 0 : res.code,",
-                          "                code: json && json.code ? json.code : null",
+                          "                code: json && json.code ? json.code : null,",
+                          "                appointmentId: json && json.appointmentId ? json.appointmentId : null",
                           "            };",
                           "            pending -= 1;",
                           "            if (pending === 0) { done(results); }",
@@ -46343,6 +46364,19 @@
                   "name": "GET /appointments – đúng 1 lịch Confirmed và 1 lịch Pending (TC-BR-18.3)",
                   "event": [
                     {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (!pm.environment.get(\"ccSpaWinnerId\") || !pm.environment.get(\"ccSpaLoserId\")) {",
+                          "    if (typeof pm.execution !== \"undefined\" && typeof pm.execution.skipRequest === \"function\") {",
+                          "        pm.execution.skipRequest();",
+                          "    }",
+                          "}"
+                        ]
+                      }
+                    },
+                    {
                       "listen": "test",
                       "script": {
                         "type": "text/javascript",
@@ -46412,6 +46446,19 @@
                   "name": "GET /appointments/{id} – lịch thắng được phân công đúng nhân viên A (TC-BR-18.3)",
                   "event": [
                     {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (!pm.environment.get(\"ccSpaWinnerId\") || !pm.environment.get(\"ccSpaLoserId\")) {",
+                          "    if (typeof pm.execution !== \"undefined\" && typeof pm.execution.skipRequest === \"function\") {",
+                          "        pm.execution.skipRequest();",
+                          "    }",
+                          "}"
+                        ]
+                      }
+                    },
+                    {
                       "listen": "test",
                       "script": {
                         "type": "text/javascript",
@@ -46459,6 +46506,19 @@
                 {
                   "name": "GET /appointments/{id}/suggestions – lịch thua chỉ còn nhân viên B (TC-BR-04.1)",
                   "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (!pm.environment.get(\"ccSpaWinnerId\") || !pm.environment.get(\"ccSpaLoserId\")) {",
+                          "    if (typeof pm.execution !== \"undefined\" && typeof pm.execution.skipRequest === \"function\") {",
+                          "        pm.execution.skipRequest();",
+                          "    }",
+                          "}"
+                        ]
+                      }
+                    },
                     {
                       "listen": "test",
                       "script": {
@@ -46508,6 +46568,19 @@
                 {
                   "name": "POST /appointments/{id}/confirm – lịch thua xác nhận với nhân viên B (200) (TC-BR-04.2)",
                   "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (!pm.environment.get(\"ccSpaWinnerId\") || !pm.environment.get(\"ccSpaLoserId\")) {",
+                          "    if (typeof pm.execution !== \"undefined\" && typeof pm.execution.skipRequest === \"function\") {",
+                          "        pm.execution.skipRequest();",
+                          "    }",
+                          "}"
+                        ]
+                      }
+                    },
                     {
                       "listen": "test",
                       "script": {
@@ -46562,6 +46635,19 @@
                 {
                   "name": "GET /appointments – cả 2 lịch đã Confirmed, không còn Pending (TC-BR-18.3)",
                   "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (!pm.environment.get(\"ccSpaApptXId\") || !pm.environment.get(\"ccSpaApptYId\")) {",
+                          "    if (typeof pm.execution !== \"undefined\" && typeof pm.execution.skipRequest === \"function\") {",
+                          "        pm.execution.skipRequest();",
+                          "    }",
+                          "}"
+                        ]
+                      }
+                    },
                     {
                       "listen": "test",
                       "script": {
@@ -46976,6 +47062,53 @@
                   "response": []
                 },
                 {
+                  "name": "GET /hotel/pricing – lưu cấu hình giá và phí trả muộn hiện tại (200)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    pm.environment.set(\"ccPrevLateFeePerBlock\", String(body.lateFeePerBlock ?? 0));",
+                          "    const gp = (body.pricing || []).find(function (p) { return p.species === \"GuineaPig\" && p.sizeGroup === \"Small\"; });",
+                          "    pm.environment.set(\"ccPrevGpSmallPricing\", gp ? JSON.stringify({ species: \"GuineaPig\", sizeGroup: \"Small\", pricePerNight: gp.pricePerNight, foodPerNight: gp.foodPerNight }) : \"\");",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/hotel/pricing",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "hotel",
+                        "pricing"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
                   "name": "PUT /hotel/pricing – thiết lập giá GuineaPig/Small cho kiểm thử đồng thời (200)",
                   "event": [
                     {
@@ -47273,7 +47406,8 @@
                           "                startedAt: startedAt,",
                           "                endedAt: Date.now(),",
                           "                http: err ? 0 : res.code,",
-                          "                code: json && json.code ? json.code : null",
+                          "                code: json && json.code ? json.code : null,",
+                          "                appointmentId: json && json.appointmentId ? json.appointmentId : null",
                           "            };",
                           "            pending -= 1;",
                           "            if (pending === 0) { done(results); }",
@@ -47292,12 +47426,16 @@
                           "// ===== HẾT HELPER =====",
                           "",
                           "// ===== Riêng request 12.H.1.1 =====",
+                          "pm.environment.unset(\"ccHotelApptXId\");",
+                          "pm.environment.unset(\"ccHotelApptYId\");",
+                          "pm.environment.unset(\"ccHotelWinnerId\");",
+                          "pm.environment.unset(\"ccHotelLoserId\");",
+                          "",
                           "pm.test(\"Trước khi tranh chỗ: còn chỗ lưu trú (200)\", function () {",
                           "    pm.response.to.have.status(200);",
                           "    pm.expect(pm.response.json().available).to.eql(true);",
                           "});",
                           "",
-                          "// 6 request cùng lúc: khách 1 gửi 3, khách 2 gửi 3, cùng cửa sổ lưu trú, nhóm GuineaPig/Small chỉ có 2 chuồng",
                           "const specs = [];",
                           "[[\"customerToken\", \"ccGpC1Id\"], [\"customer2Token\", \"ccGpC2Id\"]].forEach(function (pair) {",
                           "    for (let k = 0; k < 3; k++) {",
@@ -47330,6 +47468,10 @@
                           "        pm.expect(rejected.length).to.eql(4);",
                           "        pm.expect(rejected.every(function (r) { return r.code === \"NO_CAPACITY\"; })).to.eql(true);",
                           "    });",
+                          "    if (created.length === 2 && created[0].appointmentId && created[1].appointmentId) {",
+                          "        pm.environment.set(\"ccHotelApptXId\", created[0].appointmentId);",
+                          "        pm.environment.set(\"ccHotelApptYId\", created[1].appointmentId);",
+                          "    }",
                           "});"
                         ]
                       }
@@ -47448,14 +47590,12 @@
                           "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
                           "if (pm.response.code === 200) {",
                           "    const body = pm.response.json();",
-                          "    pm.test(\"Chỉ có đúng 2 lịch lưu trú Pending, không đặt vượt sức chứa\", function () {",
+                          "    pm.test(\"Chỉ có đúng 2 lịch lưu trú Pending khớp 2 ID vừa tạo\", function () {",
                           "        pm.expect(body.total).to.eql(2);",
                           "        pm.expect(body.items).to.have.lengthOf(2);",
+                          "        const ids = body.items.map(function (x) { return x.appointmentId; });",
+                          "        pm.expect(ids).to.have.members([pm.environment.get(\"ccHotelApptXId\"), pm.environment.get(\"ccHotelApptYId\")]);",
                           "    });",
-                          "    if (body.items.length === 2) {",
-                          "        pm.environment.set(\"ccHotelApptXId\", body.items[0].appointmentId);",
-                          "        pm.environment.set(\"ccHotelApptYId\", body.items[1].appointmentId);",
-                          "    }",
                           "}"
                         ]
                       }
@@ -47519,6 +47659,19 @@
                   "name": "GET /appointments/{id}/suggestions – có chuồng đề xuất, rồi gán đồng thời cùng chuồng A cho 2 lịch (TC-BR-18.4, TC-BR-21.2)",
                   "event": [
                     {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (!pm.environment.get(\"ccHotelApptXId\") || !pm.environment.get(\"ccHotelApptYId\")) {",
+                          "    if (typeof pm.execution !== \"undefined\" && typeof pm.execution.skipRequest === \"function\") {",
+                          "        pm.execution.skipRequest();",
+                          "    }",
+                          "}"
+                        ]
+                      }
+                    },
+                    {
                       "listen": "test",
                       "script": {
                         "type": "text/javascript",
@@ -47542,7 +47695,8 @@
                           "                startedAt: startedAt,",
                           "                endedAt: Date.now(),",
                           "                http: err ? 0 : res.code,",
-                          "                code: json && json.code ? json.code : null",
+                          "                code: json && json.code ? json.code : null,",
+                          "                appointmentId: json && json.appointmentId ? json.appointmentId : null",
                           "            };",
                           "            pending -= 1;",
                           "            if (pending === 0) { done(results); }",
@@ -47636,6 +47790,19 @@
                   "name": "GET /appointments/{id} – lịch thắng giữ chuồng A (TC-BR-18.4)",
                   "event": [
                     {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (!pm.environment.get(\"ccHotelWinnerId\") || !pm.environment.get(\"ccHotelLoserId\")) {",
+                          "    if (typeof pm.execution !== \"undefined\" && typeof pm.execution.skipRequest === \"function\") {",
+                          "        pm.execution.skipRequest();",
+                          "    }",
+                          "}"
+                        ]
+                      }
+                    },
+                    {
                       "listen": "test",
                       "script": {
                         "type": "text/javascript",
@@ -47682,6 +47849,19 @@
                   "name": "GET /appointments/{id} – lịch thua vẫn Pending, chưa có chuồng (TC-BR-21.2)",
                   "event": [
                     {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (!pm.environment.get(\"ccHotelWinnerId\") || !pm.environment.get(\"ccHotelLoserId\")) {",
+                          "    if (typeof pm.execution !== \"undefined\" && typeof pm.execution.skipRequest === \"function\") {",
+                          "        pm.execution.skipRequest();",
+                          "    }",
+                          "}"
+                        ]
+                      }
+                    },
+                    {
                       "listen": "test",
                       "script": {
                         "type": "text/javascript",
@@ -47727,6 +47907,19 @@
                 {
                   "name": "POST /appointments/{id}/confirm – lịch thua gán chuồng B (200) (TC-BR-21.1)",
                   "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (!pm.environment.get(\"ccHotelWinnerId\") || !pm.environment.get(\"ccHotelLoserId\")) {",
+                          "    if (typeof pm.execution !== \"undefined\" && typeof pm.execution.skipRequest === \"function\") {",
+                          "        pm.execution.skipRequest();",
+                          "    }",
+                          "}"
+                        ]
+                      }
+                    },
                     {
                       "listen": "test",
                       "script": {
@@ -47781,6 +47974,19 @@
                 {
                   "name": "GET /appointments/{id} – lịch thua đã giữ chuồng B, khác chuồng của lịch thắng (TC-BR-21.1)",
                   "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (!pm.environment.get(\"ccHotelWinnerId\") || !pm.environment.get(\"ccHotelLoserId\")) {",
+                          "    if (typeof pm.execution !== \"undefined\" && typeof pm.execution.skipRequest === \"function\") {",
+                          "        pm.execution.skipRequest();",
+                          "    }",
+                          "}"
+                        ]
+                      }
+                    },
                     {
                       "listen": "test",
                       "script": {
@@ -47924,6 +48130,198 @@
                     "body": {
                       "mode": "raw",
                       "raw": "{\n  \"isActive\": false\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "PUT /hotel/pricing – khôi phục phí trả muộn và giá GuineaPig/Small (200)",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const prevGp = pm.environment.get(\"ccPrevGpSmallPricing\");",
+                          "const prevFee = Number(pm.environment.get(\"ccPrevLateFeePerBlock\") || 0);",
+                          "pm.variables.set(\"ccRestorePricingBody\", JSON.stringify({",
+                          "    pricing: prevGp ? [JSON.parse(prevGp)] : [],",
+                          "    lateFeePerBlock: prevFee",
+                          "}));"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "PUT",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/hotel/pricing",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "hotel",
+                        "pricing"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{{ccRestorePricingBody}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /appointments/{id}/cancel – hủy lịch lưu trú thử 1 (200)",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (!pm.environment.get(\"ccHotelApptXId\")) {",
+                          "    if (typeof pm.execution !== \"undefined\" && typeof pm.execution.skipRequest === \"function\") {",
+                          "        pm.execution.skipRequest();",
+                          "    }",
+                          "}"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments/{{ccHotelApptXId}}/cancel",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments",
+                        "{{ccHotelApptXId}}",
+                        "cancel"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"reason\": \"StoreUnable\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /appointments/{id}/cancel – hủy lịch lưu trú thử 2 (200)",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (!pm.environment.get(\"ccHotelApptYId\")) {",
+                          "    if (typeof pm.execution !== \"undefined\" && typeof pm.execution.skipRequest === \"function\") {",
+                          "        pm.execution.skipRequest();",
+                          "    }",
+                          "}"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments/{{ccHotelApptYId}}/cancel",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments",
+                        "{{ccHotelApptYId}}",
+                        "cancel"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"reason\": \"StoreUnable\"\n}",
                       "options": {
                         "raw": {
                           "language": "json"
