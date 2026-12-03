@@ -44,13 +44,22 @@ const ON_SITE_STATUSES: readonly AppointmentStatus[] = ["Received", "InProgress"
  * Lịch cho thẻ “Đang diễn ra” ở CW-03 (UI-Screens CW-03 vùng 2, Suy ra): lịch đang ở cửa hàng
  * (`Received`/`InProgress`/`InStay`) có giờ hẹn sớm nhất; không có thì lịch `Confirmed`/`Pending` gần nhất.
  * Lịch đang chờ khách xác nhận chi phí mới (`pendingCostIds`) xếp trước vì có hạn 30 phút (UF-10).
+ * Lịch `Confirmed`/`Pending`: ưu tiên lịch chưa tới giờ (`now`) sớm nhất; chỉ khi không còn lịch nào như vậy mới lấy
+ * lịch đã qua giờ gần nhất (khách đến trễ, cửa hàng chưa hủy).
  */
-export function pickHighlightAppointment(appointments: Appointment[], pendingCostIds: ReadonlySet<string>) {
+export function pickHighlightAppointment(
+  appointments: Appointment[],
+  pendingCostIds: ReadonlySet<string>,
+  now: number,
+) {
   const sorted = sortByStart(appointments, "asc");
+  const notOnSite = sorted.filter((appointment) => appointment.status === "Confirmed" || appointment.status === "Pending");
+  const isPast = (appointment: Appointment) => Date.parse(appointmentStart(appointment)) < now;
   return (
     sorted.find((appointment) => pendingCostIds.has(appointment.appointmentId)) ??
     sorted.find((appointment) => ON_SITE_STATUSES.includes(appointment.status)) ??
-    sorted.find((appointment) => appointment.status === "Confirmed" || appointment.status === "Pending") ??
+    notOnSite.find((appointment) => !isPast(appointment)) ??
+    notOnSite.findLast(isPast) ??
     null
   );
 }

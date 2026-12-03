@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { StatusBadge } from "@/components/domain/status-badge";
 import { PetAvatar } from "@/components/domain/pet-avatar";
+import { Alert } from "@/components/feedback/alert";
 import { Countdown } from "@/components/feedback/countdown";
 import { Icon } from "@/components/icons";
 import {
@@ -15,10 +16,9 @@ import {
   ONGOING_STATUSES,
   pickHighlightAppointment,
 } from "@/features/appointments/appointments";
-import { getAppointment } from "@/lib/api/endpoints/appointments";
 import type { Appointment, CostConfirmation } from "@/lib/api/types";
 import { formatDayMonth, formatWeekdayShort } from "@/lib/format";
-import { appointmentKeys, useAppointmentsByStatuses } from "@/lib/queries/appointments";
+import { appointmentDetailQuery, appointmentKeys, useAppointmentsByStatuses } from "@/lib/queries/appointments";
 import { usePets } from "@/lib/queries/pets";
 import { ROUTES } from "@/lib/routes";
 import { addDays, getStoreToday, toStoreDate } from "@/lib/time";
@@ -52,27 +52,34 @@ function describeSchedule(appointment: Appointment, today: string) {
  */
 export function OngoingAppointmentCard() {
   const queryClient = useQueryClient();
-  // Hôm nay theo múi giờ cửa hàng, cố định trong lần mở màn (như CW-08).
+  // Hôm nay theo múi giờ cửa hàng và mốc “bây giờ” để tách lịch sắp tới / đã qua giờ, cố định trong lần mở màn
+  // (như CW-08).
   const [today] = useState(getStoreToday);
+  const [openedAt] = useState(Date.now);
   const ongoing = useAppointmentsByStatuses(ONGOING_STATUSES, ONGOING_PARAMS);
   const pets = usePets(PET_LIST_PARAMS);
   // Yêu cầu chi phí mới chỉ phát sinh lúc tiếp nhận (UF-10): tải chi tiết các lịch `Received` (thường chỉ 1 – 2 lịch)
-  // để biết lịch nào đang chờ khách xác nhận. Cùng khóa với CW-08, CW-09 nên dùng chung dữ liệu đã tải.
+  // để biết lịch nào đang chờ khách xác nhận. Cùng khóa và cùng cách tải với CW-09 nên dùng chung dữ liệu đã tải.
   const received = ongoing.items.filter((item) => item.status === "Received");
   const details = useQueries({
-    queries: received.map((item) => ({
-      queryKey: appointmentKeys.detail(item.appointmentId),
-      queryFn: () => getAppointment(item.appointmentId),
-    })),
+    queries: received.map((item) => appointmentDetailQuery(queryClient, item.appointmentId)),
   });
   const pendingById = new Map<string, CostConfirmation>();
   for (const detail of details) {
     const pending = detail.data?.pendingCostConfirmation;
-    if (detail.data && pending?.status === "Pending") pendingById.set(detail.data.appointmentId, pending);
+    // Chỉ tính yêu cầu còn hạn lúc tải (backend có thể chưa kịp đổi trạng thái yêu cầu đã quá 30 phút). Yêu cầu hết
+    // hạn khi đang xem thì đồng hồ về 0 gọi tải lại; lần tải sau đã quá hạn nên bị bỏ.
+    if (detail.data && pending?.status === "Pending" && Date.parse(pending.expiresAt) > detail.dataUpdatedAt) {
+      pendingById.set(detail.data.appointmentId, pending);
+    }
   }
 
+  // Chờ cả chi tiết các lịch `Received` để thẻ không hiện lịch khác trước rồi mới nhảy sang lịch có chi phí chờ.
+  const loading = ongoing.isPending || details.some((detail) => detail.isPending);
   const appointment =
-    ongoing.isPending || ongoing.error ? null : pickHighlightAppointment(ongoing.items, new Set(pendingById.keys()));
+    loading || ongoing.error
+      ? null
+      : pickHighlightAppointment(ongoing.items, new Set(pendingById.keys()), openedAt);
   if (!appointment) return null;
 
   const pet = pets.data?.items.find((item) => item.petId === appointment.petId) ?? null;
@@ -82,7 +89,7 @@ export function OngoingAppointmentCard() {
   const href = ROUTES.appointmentDetail(appointment.appointmentId);
 
   return (
-    <div className="relative z-10 rounded-2xl bg-white p-4 text-ink">
+    <div className="relative z-10 rounded-[14px] bg-white p-[18px] text-ink">
       <div className="mb-3 flex items-center justify-between gap-3">
         {/* “Sắp tới” khi chưa có lịch ở cửa hàng: (Đề xuất), UI-Screens chỉ mô tả trường hợp đang ở cửa hàng. */}
         <h2 className="text-base font-semibold">{onSite ? "Đang diễn ra" : "Sắp tới"}</h2>
@@ -99,18 +106,15 @@ export function OngoingAppointmentCard() {
       </div>
       {pending ? (
         <>
-          <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-[#F1D9A2] bg-[#FFF6E3] px-3 py-2.5">
-            <Icon name="alert" className="mt-px size-[18px] text-[#B87400]" />
-            <div className="text-sm leading-[18px]">
-              Cần bạn xác nhận chi phí mới{" "}
-              <span className="ml-1 inline-block">
-                <Countdown
-                  expiresAt={pending.expiresAt}
-                  onExpire={() => void queryClient.invalidateQueries({ queryKey: appointmentKeys.all })}
-                />
-              </span>
-            </div>
-          </div>
+          <Alert tone="warn" className="mt-3 px-3! py-2.5! text-sm leading-[18px]">
+            Cần bạn xác nhận chi phí mới{" "}
+            <span className="ml-1 inline-block">
+              <Countdown
+                expiresAt={pending.expiresAt}
+                onExpire={() => void queryClient.invalidateQueries({ queryKey: appointmentKeys.all })}
+              />
+            </span>
+          </Alert>
           <Link
             href={href}
             className="mt-3 inline-flex items-center gap-1.5 font-semibold text-lagoon hover:text-lagoon-700"

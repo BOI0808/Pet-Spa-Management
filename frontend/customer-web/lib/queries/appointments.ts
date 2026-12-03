@@ -1,4 +1,12 @@
-import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useInfiniteQuery,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import {
   createSpaAppointment,
   getAppointment,
@@ -108,9 +116,12 @@ type AppointmentQueryOptions = QueryToggle & {
   live?: boolean;
 };
 
-export function useAppointment(appointmentId: string, { enabled = true, live = false }: AppointmentQueryOptions = {}) {
-  const queryClient = useQueryClient();
-  return useQuery({
+/**
+ * Khóa và cách tải chi tiết lịch dùng chung cho mọi nơi đọc `appointmentKeys.detail` (CW-09, thẻ “Đang diễn ra” ở
+ * CW-03): lần tải nào thấy trạng thái đổi cũng làm mới khoản thanh toán và ảnh, dù lần tải đó xảy ra ở màn khác.
+ */
+export function appointmentDetailQuery(queryClient: QueryClient, appointmentId: string) {
+  return queryOptions({
     queryKey: appointmentKeys.detail(appointmentId),
     queryFn: async () => {
       const previous = queryClient.getQueryData<AppointmentDetail>(appointmentKeys.detail(appointmentId));
@@ -122,6 +133,13 @@ export function useAppointment(appointmentId: string, { enabled = true, live = f
       }
       return next;
     },
+  });
+}
+
+export function useAppointment(appointmentId: string, { enabled = true, live = false }: AppointmentQueryOptions = {}) {
+  const queryClient = useQueryClient();
+  return useQuery({
+    ...appointmentDetailQuery(queryClient, appointmentId),
     enabled,
     refetchInterval: (query) =>
       live && query.state.data && LIVE_STATUSES.includes(query.state.data.status) ? LIVE_DETAIL_REFETCH_MS : false,
