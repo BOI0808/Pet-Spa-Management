@@ -73,7 +73,7 @@ Token khai báo trong `app/globals.css` của từng web bằng `@theme` (Tailwi
 
 **Màu loại lịch:** Spa dùng `lagoon` (biểu tượng giọt nước); Lưu trú dùng `hotel` (biểu tượng giường), cuống phiếu hẹn lưu trú nền `hotel-50`, chữ `hotel-700`.
 
-**Màu trên nền tối (thanh trên SW, thanh bên MW):** chữ menu #CFE0DC, chữ phụ logo #A7C4BF (SW) / #8FB0AA (MW); hover nền trắng 6 – 8%; mục đang chọn nền trắng 12 – 14% chữ trắng (MW thêm vạch `apricot` 3px bên trái, bỏ khi màn hẹp); vòng focus Apricot (`onDarkFocusClass` trong `staff-web/components/layout/header-styles.ts`, `manager-web/components/layout/sidebar-styles.ts`).
+**Màu trên nền tối (thanh trên SW, thanh bên MW):** chữ menu #CFE0DC, chữ phụ logo #A7C4BF (SW) / #8FB0AA (MW); hover nền trắng 6 – 8%; mục đang chọn nền trắng 12 – 14% chữ trắng (MW thêm vạch `apricot` 3px bên trái, bỏ khi màn hẹp); vòng focus Apricot (`onDarkFocusClass` trong `staff-web/components/layout/header-styles.ts`, `manager-web/components/layout/sidebar-styles.ts`; nút `hero`, `hero-ghost` trong `components/ui/button.tsx`).
 
 ### 2.2 Chữ
 

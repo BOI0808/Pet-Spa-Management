@@ -27,8 +27,9 @@ const VARIANT_CLASS: Record<ButtonVariant, string> = {
   ghost: "border-transparent bg-transparent text-ink hover:bg-line-soft",
   quiet: "border-transparent bg-mist text-ink hover:bg-line-soft",
   // Nút trên nền Lagoon (`.hero .btn-primary`, `.hero .btn-ghost` của ui-demo).
-  hero: "border-transparent bg-white text-lagoon-800 hover:bg-[#E9F1EF]",
-  "hero-ghost": "border-white/30 bg-transparent text-white hover:border-white/50 hover:bg-white/10",
+  // Nền tối: vòng focus Apricot thay Lagoon (Lagoon trên `lagoon-800` chỉ khoảng 2:1, dưới 3:1 của WCAG 1.4.11).
+  hero: "border-transparent bg-white text-lagoon-800 hover:bg-[#E9F1EF] focus-visible:outline-apricot",
+  "hero-ghost": "border-white/30 bg-transparent text-white hover:border-white/50 hover:bg-white/10 focus-visible:outline-apricot",
 };
 
 const SIZE_CLASS: Record<ButtonSize, string> = {
