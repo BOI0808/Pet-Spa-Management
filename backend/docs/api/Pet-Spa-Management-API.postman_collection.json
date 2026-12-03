@@ -45158,6 +45158,1586 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "12. Concurrency (task 177)",
+      "item": [
+        {
+          "name": "12.S Spa: đặt lịch và phân công đồng thời (BR-04, BR-13, BR-18)",
+          "item": [
+            {
+              "name": "12.S.0 Chuẩn bị dữ liệu (task 177)",
+              "item": [
+                {
+                  "name": "POST /auth/login – quản lý (200)",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (!pm.variables.get(\"managerUserName\") && pm.variables.get(\"managerPhone\")) {",
+                          "    pm.variables.set(\"managerUserName\", pm.variables.get(\"managerPhone\"));",
+                          "}",
+                          "if (!pm.variables.get(\"managerPhone\") && pm.variables.get(\"managerUserName\")) {",
+                          "    pm.variables.set(\"managerPhone\", pm.variables.get(\"managerUserName\"));",
+                          "}",
+                          "",
+                          "// Task 177: ngày thử ngẫu nhiên, múi giờ +07:00",
+                          "const day = 24 * 60 * 60 * 1000;",
+                          "const offset = 200 + Math.floor(Math.random() * 2800);",
+                          "const date = new Date(Date.now() + 7 * 60 * 60 * 1000 + offset * day).toISOString().slice(0, 10);",
+                          "const phone = () => \"09\" + String(Math.floor(Math.random() * 1e8)).padStart(8, \"0\");",
+                          "",
+                          "pm.environment.set(\"ccRunId\", Date.now().toString(36).toUpperCase());",
+                          "pm.environment.set(\"ccSpaDate\", date);",
+                          "pm.environment.set(\"ccSlot0900\", `${date}T09:00:00+07:00`);",
+                          "pm.environment.set(\"ccShiftStart\", `${date}T08:00:00+07:00`);",
+                          "pm.environment.set(\"ccShiftEnd\", `${date}T20:00:00+07:00`);",
+                          "pm.environment.set(\"ccStaffAPhone\", phone());",
+                          "pm.environment.set(\"ccStaffBPhone\", phone());"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Có accessToken\", function () { pm.expect(body.accessToken).to.be.a(\"string\"); });",
+                          "    pm.environment.set(\"managerToken\", body.accessToken);",
+                          "    pm.variables.set(\"managerToken\", body.accessToken);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/auth/login",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "auth",
+                        "login"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"userName\": \"{{managerUserName}}\",\n  \"password\": \"{{managerPassword}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /auth/login – khách hàng thử 1 (200)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Có accessToken\", function () { pm.expect(body.accessToken).to.be.a(\"string\"); });",
+                          "    pm.environment.set(\"customerToken\", body.accessToken);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/auth/login",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "auth",
+                        "login"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"userName\": \"0900000101\",\n  \"password\": \"{{testPassword}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /auth/login – khách hàng thử 2 (200)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Có accessToken\", function () { pm.expect(body.accessToken).to.be.a(\"string\"); });",
+                          "    pm.environment.set(\"customer2Token\", body.accessToken);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/auth/login",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "auth",
+                        "login"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"userName\": \"0900000102\",\n  \"password\": \"{{testPassword}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET /customers – quản lý kiểm tra 2 khách thử không bị khóa đặt lịch (200)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const phones = pm.response.json().items.map(function (c) { return c.phone; });",
+                          "    pm.test(\"Khách thử 1 và 2 không bị khóa tự đặt lịch\", function () {",
+                          "        pm.expect(phones).to.not.include(\"0900000101\");",
+                          "        pm.expect(phones).to.not.include(\"0900000102\");",
+                          "    });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/customers?search=090000010&page=1&pageSize=100",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "customers"
+                      ],
+                      "query": [
+                        {
+                          "key": "search",
+                          "value": "090000010"
+                        },
+                        {
+                          "key": "page",
+                          "value": "1"
+                        },
+                        {
+                          "key": "pageSize",
+                          "value": "100"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /staff – tạo nhân viên spa A (201)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 201 Created\", function () { pm.response.to.have.status(201); });",
+                          "if (pm.response.code === 201) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Có staffId dạng GUID\", function () { pm.expect(body.staffId).to.match(/^[0-9a-f-]{36}$/i); });",
+                          "    pm.environment.set(\"ccStaffAId\", body.staffId);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/staff",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "staff"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"userName\": \"{{ccStaffAPhone}}\",\n  \"fullName\": \"Postman CC Spa A {{ccRunId}}\",\n  \"staffRole\": \"SpaStaff\",\n  \"password\": \"{{testPassword}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /staff – tạo nhân viên spa B (201)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 201 Created\", function () { pm.response.to.have.status(201); });",
+                          "if (pm.response.code === 201) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Có staffId dạng GUID\", function () { pm.expect(body.staffId).to.match(/^[0-9a-f-]{36}$/i); });",
+                          "    pm.environment.set(\"ccStaffBId\", body.staffId);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/staff",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "staff"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"userName\": \"{{ccStaffBPhone}}\",\n  \"fullName\": \"Postman CC Spa B {{ccRunId}}\",\n  \"staffRole\": \"SpaStaff\",\n  \"password\": \"{{testPassword}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /work-shifts – ca của nhân viên spa A (201)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 201 Created\", function () { pm.response.to.have.status(201); });",
+                          "if (pm.response.code === 201) {",
+                          "    pm.test(\"Có shiftId dạng GUID\", function () { pm.expect(pm.response.json().shiftId).to.match(/^[0-9a-f-]{36}$/i); });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/work-shifts",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "work-shifts"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"staffId\": \"{{ccStaffAId}}\",\n  \"shiftStart\": \"{{ccShiftStart}}\",\n  \"shiftEnd\": \"{{ccShiftEnd}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /work-shifts – ca của nhân viên spa B (201)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 201 Created\", function () { pm.response.to.have.status(201); });",
+                          "if (pm.response.code === 201) {",
+                          "    pm.test(\"Có shiftId dạng GUID\", function () { pm.expect(pm.response.json().shiftId).to.match(/^[0-9a-f-]{36}$/i); });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/work-shifts",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "work-shifts"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"staffId\": \"{{ccStaffBId}}\",\n  \"shiftStart\": \"{{ccShiftStart}}\",\n  \"shiftEnd\": \"{{ccShiftEnd}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /services – dịch vụ spa 1, tắm 90 phút (201)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 201 Created\", function () { pm.response.to.have.status(201); });",
+                          "if (pm.response.code === 201) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Có serviceId dạng GUID\", function () { pm.expect(body.serviceId).to.match(/^[0-9a-f-]{36}$/i); });",
+                          "    pm.environment.set(\"ccSpaService1Id\", body.serviceId);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/services",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "services"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"name\": \"Postman CC Spa Tắm {{ccRunId}}\",\n  \"description\": \"Dịch vụ thử cho task 177\",\n  \"latestStartTime\": \"12:00\",\n  \"pricing\": [\n    {\n      \"species\": \"Dog\",\n      \"sizeGroup\": \"Small\",\n      \"price\": 150000,\n      \"durationMinutes\": 90,\n      \"staffRequired\": 1\n    },\n    {\n      \"species\": \"Dog\",\n      \"sizeGroup\": \"Medium\",\n      \"price\": 200000,\n      \"durationMinutes\": 120,\n      \"staffRequired\": 1\n    },\n    {\n      \"species\": \"Dog\",\n      \"sizeGroup\": \"Large\",\n      \"price\": 250000,\n      \"durationMinutes\": 150,\n      \"staffRequired\": 2\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /services – dịch vụ spa 2, cắt tỉa 60 phút (201)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 201 Created\", function () { pm.response.to.have.status(201); });",
+                          "if (pm.response.code === 201) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Có serviceId dạng GUID\", function () { pm.expect(body.serviceId).to.match(/^[0-9a-f-]{36}$/i); });",
+                          "    pm.environment.set(\"ccSpaService2Id\", body.serviceId);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/services",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "services"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"name\": \"Postman CC Spa Cắt tỉa {{ccRunId}}\",\n  \"description\": \"Dịch vụ thử cho task 177\",\n  \"latestStartTime\": \"18:00\",\n  \"pricing\": [\n    {\n      \"species\": \"Dog\",\n      \"sizeGroup\": \"Small\",\n      \"price\": 100000,\n      \"durationMinutes\": 60,\n      \"staffRequired\": 1\n    },\n    {\n      \"species\": \"Dog\",\n      \"sizeGroup\": \"Medium\",\n      \"price\": 130000,\n      \"durationMinutes\": 75,\n      \"staffRequired\": 1\n    },\n    {\n      \"species\": \"Dog\",\n      \"sizeGroup\": \"Large\",\n      \"price\": 160000,\n      \"durationMinutes\": 90,\n      \"staffRequired\": 2\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /pets – khách 1 tạo chó Small (201)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 201 Created\", function () { pm.response.to.have.status(201); });",
+                          "if (pm.response.code === 201) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Có petId dạng GUID\", function () { pm.expect(body.petId).to.match(/^[0-9a-f-]{36}$/i); });",
+                          "    pm.environment.set(\"ccDogC1Id\", body.petId);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{customerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/pets",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "pets"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"name\": \"Postman CC Chó 1\",\n  \"species\": \"Dog\",\n  \"breed\": \"Poodle\",\n  \"temperament\": \"Calm\",\n  \"weightKg\": 8,\n  \"heightCm\": 30,\n  \"notes\": \"Test data created by Postman (task 177)\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /pets – khách 2 tạo chó Small (201)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 201 Created\", function () { pm.response.to.have.status(201); });",
+                          "if (pm.response.code === 201) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Có petId dạng GUID\", function () { pm.expect(body.petId).to.match(/^[0-9a-f-]{36}$/i); });",
+                          "    pm.environment.set(\"ccDogC2Id\", body.petId);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{customer2Token}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/pets",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "pets"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"name\": \"Postman CC Chó 2\",\n  \"species\": \"Dog\",\n  \"breed\": \"Poodle\",\n  \"temperament\": \"Calm\",\n  \"weightKg\": 8,\n  \"heightCm\": 30,\n  \"notes\": \"Test data created by Postman (task 177)\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            },
+            {
+              "name": "12.S.1 Đặt lịch spa đồng thời (BR-18, BR-13)",
+              "item": [
+                {
+                  "name": "GET /spa/slots – 09:00 còn trống, rồi 6 khách đặt đồng thời, chỉ 2 thành công (TC-BR-18.1)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "// ===== HELPER: gửi đồng thời mọi request trong specs, gọi done(results) khi cả nhóm đã có phản hồi =====",
+                          "function fireAll(specs, done) {",
+                          "    const results = new Array(specs.length);",
+                          "    let pending = specs.length;",
+                          "    specs.forEach(function (spec, i) {",
+                          "        const startedAt = Date.now();",
+                          "        pm.sendRequest({",
+                          "            url: pm.variables.replaceIn(spec.url),",
+                          "            method: spec.method,",
+                          "            header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + spec.token },",
+                          "            body: { mode: \"raw\", raw: JSON.stringify(spec.body) }",
+                          "        }, function (err, res) {",
+                          "            let json = null;",
+                          "            if (!err) { try { json = res.json(); } catch (e) { json = null; } }",
+                          "            results[i] = {",
+                          "                id: spec.id,",
+                          "                startedAt: startedAt,",
+                          "                endedAt: Date.now(),",
+                          "                http: err ? 0 : res.code,",
+                          "                code: json && json.code ? json.code : null",
+                          "            };",
+                          "            pending -= 1;",
+                          "            if (pending === 0) { done(results); }",
+                          "        });",
+                          "    });",
+                          "}",
+                          "",
+                          "// Kiểm tra các request thực sự chạy chồng nhau: request cuối cùng bắt đầu trước khi request nào có phản hồi",
+                          "function assertConcurrent(results) {",
+                          "    pm.test(\"Các request được gửi đồng thời (mọi request bắt đầu trước khi có phản hồi đầu tiên)\", function () {",
+                          "        const lastStart = Math.max.apply(null, results.map(function (r) { return r.startedAt; }));",
+                          "        const firstEnd = Math.min.apply(null, results.map(function (r) { return r.endedAt; }));",
+                          "        pm.expect(lastStart).to.be.below(firstEnd);",
+                          "    });",
+                          "}",
+                          "// ===== HẾT HELPER =====",
+                          "",
+                          "// ===== Riêng request 12.S.1.1 =====",
+                          "pm.test(\"Trước khi tranh chỗ: khung 09:00 đang Available (200)\", function () {",
+                          "    pm.response.to.have.status(200);",
+                          "    const slot = pm.response.json().slots.find(function (s) { return s.time === \"09:00\"; });",
+                          "    pm.expect(slot, \"không thấy khung 09:00\").to.not.equal(undefined);",
+                          "    pm.expect(slot.status).to.eql(\"Available\");",
+                          "});",
+                          "",
+                          "// 6 request cùng lúc: khách 1 gửi 3, khách 2 gửi 3, cùng khung 09:00, dịch vụ 1",
+                          "const specs = [];",
+                          "[[\"customerToken\", \"ccDogC1Id\"], [\"customer2Token\", \"ccDogC2Id\"]].forEach(function (pair) {",
+                          "    for (let k = 0; k < 3; k++) {",
+                          "        specs.push({",
+                          "            method: \"POST\",",
+                          "            url: \"{{baseUrl}}/api/v1/appointments/spa\",",
+                          "            token: pm.environment.get(pair[0]),",
+                          "            body: {",
+                          "                petId: pm.environment.get(pair[1]),",
+                          "                serviceIds: [pm.environment.get(\"ccSpaService1Id\")],",
+                          "                slotStart: pm.environment.get(\"ccSlot0900\")",
+                          "            }",
+                          "        });",
+                          "    }",
+                          "});",
+                          "",
+                          "fireAll(specs, function (results) {",
+                          "    const created = results.filter(function (r) { return r.http === 201; });",
+                          "    const rejected = results.filter(function (r) { return r.http === 409; });",
+                          "    console.log(\"Kết quả 6 request đồng thời [http, code]:\", JSON.stringify(results.map(function (r) { return [r.http, r.code]; })));",
+                          "",
+                          "    assertConcurrent(results);",
+                          "    pm.test(\"Không có phản hồi nào ngoài 201 hoặc 409 (không 429, không 5xx)\", function () {",
+                          "        pm.expect(results.filter(function (r) { return r.http !== 201 && r.http !== 409; }).map(function (r) { return r.http; })).to.eql([]);",
+                          "    });",
+                          "    pm.test(\"Đúng 2 request thành công (201) bằng sức chứa 2 nhân viên\", function () {",
+                          "        pm.expect(created.length).to.eql(2);",
+                          "    });",
+                          "    pm.test(\"4 request còn lại bị từ chối 409 SLOT_FULL\", function () {",
+                          "        pm.expect(rejected.length).to.eql(4);",
+                          "        pm.expect(rejected.every(function (r) { return r.code === \"SLOT_FULL\"; })).to.eql(true);",
+                          "    });",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{customerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/spa/slots?date={{ccSpaDate}}&petId={{ccDogC1Id}}&serviceIds={{ccSpaService1Id}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "spa",
+                        "slots"
+                      ],
+                      "query": [
+                        {
+                          "key": "date",
+                          "value": "{{ccSpaDate}}"
+                        },
+                        {
+                          "key": "petId",
+                          "value": "{{ccDogC1Id}}"
+                        },
+                        {
+                          "key": "serviceIds",
+                          "value": "{{ccSpaService1Id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET /spa/slots – 09:00 đã kín với dịch vụ 1 (TC-BR-13.1)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const slot = pm.response.json().slots.find(function (s) { return s.time === \"09:00\"; });",
+                          "    pm.test(\"Khung 09:00 đã kín (Full) với dịch vụ 1\", function () {",
+                          "        pm.expect(slot.status).to.eql(\"Full\");",
+                          "    });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{customerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/spa/slots?date={{ccSpaDate}}&petId={{ccDogC1Id}}&serviceIds={{ccSpaService1Id}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "spa",
+                        "slots"
+                      ],
+                      "query": [
+                        {
+                          "key": "date",
+                          "value": "{{ccSpaDate}}"
+                        },
+                        {
+                          "key": "petId",
+                          "value": "{{ccDogC1Id}}"
+                        },
+                        {
+                          "key": "serviceIds",
+                          "value": "{{ccSpaService1Id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET /spa/slots – 09:00 đã kín với dịch vụ 2 (TC-BR-13.1)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const slot = pm.response.json().slots.find(function (s) { return s.time === \"09:00\"; });",
+                          "    pm.test(\"Khung 09:00 đã kín (Full) với dịch vụ 2\", function () {",
+                          "        pm.expect(slot.status).to.eql(\"Full\");",
+                          "    });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{customerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/spa/slots?date={{ccSpaDate}}&petId={{ccDogC1Id}}&serviceIds={{ccSpaService2Id}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "spa",
+                        "slots"
+                      ],
+                      "query": [
+                        {
+                          "key": "date",
+                          "value": "{{ccSpaDate}}"
+                        },
+                        {
+                          "key": "petId",
+                          "value": "{{ccDogC1Id}}"
+                        },
+                        {
+                          "key": "serviceIds",
+                          "value": "{{ccSpaService2Id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /appointments/spa – đặt vào khung đã kín (409 SLOT_FULL) (TC-BR-13.2)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 409 Conflict\", function () { pm.response.to.have.status(409); });",
+                          "pm.test(\"Mã lỗi là SLOT_FULL\", function () { pm.expect(pm.response.json().code).to.eql(\"SLOT_FULL\"); });"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{customerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments/spa",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments",
+                        "spa"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"petId\": \"{{ccDogC1Id}}\",\n  \"serviceIds\": [\n    \"{{ccSpaService2Id}}\"\n  ],\n  \"slotStart\": \"{{ccSlot0900}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET /appointments – quản lý thấy đúng 2 lịch spa chờ xác nhận (TC-BR-18.1)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Chỉ có đúng 2 lịch Pending, không đặt vượt sức chứa\", function () {",
+                          "        pm.expect(body.total).to.eql(2);",
+                          "        pm.expect(body.items).to.have.lengthOf(2);",
+                          "    });",
+                          "    if (body.items.length === 2) {",
+                          "        pm.environment.set(\"ccSpaApptXId\", body.items[0].appointmentId);",
+                          "        pm.environment.set(\"ccSpaApptYId\", body.items[1].appointmentId);",
+                          "    }",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments?type=Spa&status=Pending&date={{ccSpaDate}}&page=1&pageSize=100",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments"
+                      ],
+                      "query": [
+                        {
+                          "key": "type",
+                          "value": "Spa"
+                        },
+                        {
+                          "key": "status",
+                          "value": "Pending"
+                        },
+                        {
+                          "key": "date",
+                          "value": "{{ccSpaDate}}"
+                        },
+                        {
+                          "key": "page",
+                          "value": "1"
+                        },
+                        {
+                          "key": "pageSize",
+                          "value": "100"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            },
+            {
+              "name": "12.S.2 Phân công nhân viên đồng thời (BR-18, BR-04)",
+              "item": [
+                {
+                  "name": "GET /appointments/{id}/suggestions – A, B đều trống, rồi xác nhận 2 lịch đồng thời với cùng nhân viên A (TC-BR-18.3, TC-BR-04.3)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "// ===== HELPER: gửi đồng thời mọi request trong specs, gọi done(results) khi cả nhóm đã có phản hồi =====",
+                          "function fireAll(specs, done) {",
+                          "    const results = new Array(specs.length);",
+                          "    let pending = specs.length;",
+                          "    specs.forEach(function (spec, i) {",
+                          "        const startedAt = Date.now();",
+                          "        pm.sendRequest({",
+                          "            url: pm.variables.replaceIn(spec.url),",
+                          "            method: spec.method,",
+                          "            header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + spec.token },",
+                          "            body: { mode: \"raw\", raw: JSON.stringify(spec.body) }",
+                          "        }, function (err, res) {",
+                          "            let json = null;",
+                          "            if (!err) { try { json = res.json(); } catch (e) { json = null; } }",
+                          "            results[i] = {",
+                          "                id: spec.id,",
+                          "                startedAt: startedAt,",
+                          "                endedAt: Date.now(),",
+                          "                http: err ? 0 : res.code,",
+                          "                code: json && json.code ? json.code : null",
+                          "            };",
+                          "            pending -= 1;",
+                          "            if (pending === 0) { done(results); }",
+                          "        });",
+                          "    });",
+                          "}",
+                          "",
+                          "// Kiểm tra các request thực sự chạy chồng nhau: request cuối cùng bắt đầu trước khi request nào có phản hồi",
+                          "function assertConcurrent(results) {",
+                          "    pm.test(\"Các request được gửi đồng thời (mọi request bắt đầu trước khi có phản hồi đầu tiên)\", function () {",
+                          "        const lastStart = Math.max.apply(null, results.map(function (r) { return r.startedAt; }));",
+                          "        const firstEnd = Math.min.apply(null, results.map(function (r) { return r.endedAt; }));",
+                          "        pm.expect(lastStart).to.be.below(firstEnd);",
+                          "    });",
+                          "}",
+                          "// ===== HẾT HELPER =====",
+                          "",
+                          "// ===== Riêng request 12.S.2.1 =====",
+                          "pm.test(\"Trước khi tranh chấp: lịch cần 1 nhân viên, cả A và B đều được đề xuất (200)\", function () {",
+                          "    pm.response.to.have.status(200);",
+                          "    const body = pm.response.json();",
+                          "    const ids = body.suggested.concat(body.alternatives).map(function (s) { return s.staffId; });",
+                          "    pm.expect(body.staffRequired).to.eql(1);",
+                          "    pm.expect(ids).to.have.members([pm.environment.get(\"ccStaffAId\"), pm.environment.get(\"ccStaffBId\")]);",
+                          "});",
+                          "",
+                          "// Xác nhận đồng thời lịch X và lịch Y (cùng khung 09:00) với cùng nhân viên A",
+                          "const staffA = pm.environment.get(\"ccStaffAId\");",
+                          "const specs = [pm.environment.get(\"ccSpaApptXId\"), pm.environment.get(\"ccSpaApptYId\")].map(function (id) {",
+                          "    return {",
+                          "        id: id,",
+                          "        method: \"POST\",",
+                          "        url: \"{{baseUrl}}/api/v1/appointments/\" + id + \"/confirm\",",
+                          "        token: pm.environment.get(\"managerToken\"),",
+                          "        body: { staffIds: [staffA] }",
+                          "    };",
+                          "});",
+                          "",
+                          "fireAll(specs, function (results) {",
+                          "    const won = results.filter(function (r) { return r.http === 200; });",
+                          "    const lost = results.filter(function (r) { return r.http === 409; });",
+                          "    console.log(\"Kết quả 2 lần xác nhận đồng thời [id, http, code]:\", JSON.stringify(results.map(function (r) { return [r.id, r.http, r.code]; })));",
+                          "",
+                          "    assertConcurrent(results);",
+                          "    pm.test(\"Không có phản hồi nào ngoài 200 hoặc 409\", function () {",
+                          "        pm.expect(results.filter(function (r) { return r.http !== 200 && r.http !== 409; }).map(function (r) { return r.http; })).to.eql([]);",
+                          "    });",
+                          "    pm.test(\"Đúng 1 lịch được phân công cho nhân viên A (200)\", function () {",
+                          "        pm.expect(won.length).to.eql(1);",
+                          "    });",
+                          "    pm.test(\"Lịch còn lại bị từ chối 409 STAFF_CONFLICT\", function () {",
+                          "        pm.expect(lost.length).to.eql(1);",
+                          "        pm.expect(lost[0].code).to.eql(\"STAFF_CONFLICT\");",
+                          "    });",
+                          "    if (won.length === 1 && lost.length === 1) {",
+                          "        pm.environment.set(\"ccSpaWinnerId\", won[0].id);",
+                          "        pm.environment.set(\"ccSpaLoserId\", lost[0].id);",
+                          "    }",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments/{{ccSpaApptXId}}/suggestions",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments",
+                        "{{ccSpaApptXId}}",
+                        "suggestions"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET /appointments – đúng 1 lịch Confirmed và 1 lịch Pending (TC-BR-18.3)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Chỉ có đúng 1 lịch Confirmed và đó là lịch thắng\", function () {",
+                          "        pm.expect(body.total).to.eql(1);",
+                          "        pm.expect(body.items[0].appointmentId).to.eql(pm.environment.get(\"ccSpaWinnerId\"));",
+                          "    });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments?type=Spa&status=Confirmed&date={{ccSpaDate}}&page=1&pageSize=100",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments"
+                      ],
+                      "query": [
+                        {
+                          "key": "type",
+                          "value": "Spa"
+                        },
+                        {
+                          "key": "status",
+                          "value": "Confirmed"
+                        },
+                        {
+                          "key": "date",
+                          "value": "{{ccSpaDate}}"
+                        },
+                        {
+                          "key": "page",
+                          "value": "1"
+                        },
+                        {
+                          "key": "pageSize",
+                          "value": "100"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET /appointments/{id} – lịch thắng được phân công đúng nhân viên A (TC-BR-18.3)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    pm.test(\"Lịch thắng ở trạng thái Confirmed\", function () { pm.expect(body.status).to.eql(\"Confirmed\"); });",
+                          "    pm.test(\"Chỉ được phân công đúng nhân viên A\", function () {",
+                          "        pm.expect(body.staff.map(function (s) { return s.staffId; })).to.eql([pm.environment.get(\"ccStaffAId\")]);",
+                          "    });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments/{{ccSpaWinnerId}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments",
+                        "{{ccSpaWinnerId}}"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET /appointments/{id}/suggestions – lịch thua chỉ còn nhân viên B (TC-BR-04.1)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    const ids = body.suggested.concat(body.alternatives).map(function (s) { return s.staffId; });",
+                          "    pm.test(\"Chỉ còn nhân viên B được đề xuất, nhân viên A đã bận bị loại\", function () {",
+                          "        pm.expect(ids).to.eql([pm.environment.get(\"ccStaffBId\")]);",
+                          "    });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments/{{ccSpaLoserId}}/suggestions",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments",
+                        "{{ccSpaLoserId}}",
+                        "suggestions"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /appointments/{id}/confirm – lịch thua xác nhận với nhân viên B (200) (TC-BR-04.2)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    pm.test(\"Lịch chuyển sang Confirmed\", function () { pm.expect(pm.response.json().status).to.eql(\"Confirmed\"); });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments/{{ccSpaLoserId}}/confirm",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments",
+                        "{{ccSpaLoserId}}",
+                        "confirm"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"staffIds\": [\n    \"{{ccStaffBId}}\"\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET /appointments – cả 2 lịch đã Confirmed, không còn Pending (TC-BR-18.3)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () { pm.response.to.have.status(200); });",
+                          "if (pm.response.code === 200) {",
+                          "    pm.test(\"Không còn lịch Pending nào trong ngày thử\", function () {",
+                          "        pm.expect(pm.response.json().total).to.eql(0);",
+                          "    });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments?type=Spa&status=Pending&date={{ccSpaDate}}&page=1&pageSize=100",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments"
+                      ],
+                      "query": [
+                        {
+                          "key": "type",
+                          "value": "Spa"
+                        },
+                        {
+                          "key": "status",
+                          "value": "Pending"
+                        },
+                        {
+                          "key": "date",
+                          "value": "{{ccSpaDate}}"
+                        },
+                        {
+                          "key": "page",
+                          "value": "1"
+                        },
+                        {
+                          "key": "pageSize",
+                          "value": "100"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            },
+            {
+              "name": "12.S.3 Dọn dữ liệu thử (task 177)",
+              "item": [
+                {
+                  "name": "PATCH /services/{id}/status – ngừng cung cấp dịch vụ spa 1 (204)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 204 No Content\", function () { pm.response.to.have.status(204); });"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "PATCH",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/services/{{ccSpaService1Id}}/status",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "services",
+                        "{{ccSpaService1Id}}",
+                        "status"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"isActive\": false\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "PATCH /services/{id}/status – ngừng cung cấp dịch vụ spa 2 (204)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 204 No Content\", function () { pm.response.to.have.status(204); });"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{managerToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "PATCH",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/services/{{ccSpaService2Id}}/status",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "services",
+                        "{{ccSpaService2Id}}",
+                        "status"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"isActive\": false\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
