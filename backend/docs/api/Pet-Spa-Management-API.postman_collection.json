@@ -33648,6 +33648,122 @@
                   "response": []
                 },
                 {
+                  "name": "GET /appointments/{id}/payments – H3 khoản Stay đã cập nhật theo giá Medium (200)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () {",
+                          "    pm.response.to.have.status(200);",
+                          "});",
+                          "",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    const stay = body.find(function (p) {",
+                          "        return p.kind === \"Stay\";",
+                          "    });",
+                          "",
+                          "    pm.test(\"Khoản Stay của H3 vẫn Unpaid và đã cập nhật lên 380000 (Medium, 2 đêm)\", function () {",
+                          "        pm.expect(stay).to.be.an(\"object\");",
+                          "        pm.expect(stay.status).to.eql(\"Unpaid\");",
+                          "        pm.expect(stay.amount).to.eql(380000);",
+                          "    });",
+                          "",
+                          "    pm.environment.set(\"rcvPayStay3\", stay.paymentId);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{receptionistToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments/{{rcvH3}}/payments",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments",
+                        "{{rcvH3}}",
+                        "payments"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST /payments/{id}/counter – H3 thu theo số tiền Small cũ 260000 bị từ chối (409)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 409\", function () {",
+                          "    pm.response.to.have.status(409);",
+                          "});",
+                          "",
+                          "pm.test(\"Mã lỗi là AMOUNT_MISMATCH\", function () {",
+                          "    pm.expect(pm.response.json().code).to.eql(\"AMOUNT_MISMATCH\");",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{receptionistToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"method\": \"Cash\",\n  \"receivedAmount\": 260000\n}"
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/payments/{{rcvPayStay3}}/counter",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "payments",
+                        "{{rcvPayStay3}}",
+                        "counter"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
                   "name": "POST /appointments/{id}/check-in – H3 chuồng không còn phù hợp (409)",
                   "event": [
                     {
@@ -38544,6 +38660,100 @@
                           "pm.expect(pm.environment.get(\"vnpHashSecret\"), \"vnpHashSecret\").to.be.a(\"string\");",
                           "",
                           "const amount = String((Number(pm.environment.get(\"payAmount\")) - 1000) * 100);",
+                          "const responseCode = \"00\";",
+                          "const transactionStatus = \"00\";",
+                          "const txnRef = pm.environment.get(\"payTxnRef1\");",
+                          "",
+                          "const params = {",
+                          "    vnp_Amount: amount,",
+                          "    vnp_ResponseCode: responseCode,",
+                          "    vnp_TransactionStatus: transactionStatus,",
+                          "    vnp_TxnRef: txnRef",
+                          "};",
+                          "const signData = Object.keys(params).sort().map((k) => `${k}=${params[k]}`).join(\"&\");",
+                          "const hash = CryptoJS.HmacSHA512(signData, pm.environment.get(\"vnpHashSecret\")).toString(CryptoJS.enc.Hex);",
+                          "",
+                          "pm.variables.set(\"payIpnAmount\", amount);",
+                          "pm.variables.set(\"payIpnResponseCode\", responseCode);",
+                          "pm.variables.set(\"payIpnTransactionStatus\", transactionStatus);",
+                          "pm.variables.set(\"payIpnTxnRef\", txnRef);",
+                          "pm.variables.set(\"payIpnHash\", hash);"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () {",
+                          "    pm.response.to.have.status(200);",
+                          "});",
+                          "",
+                          "pm.test(\"RspCode là 04, Message là Invalid amount\", function () {",
+                          "    const body = pm.response.json();",
+                          "    pm.expect(body.RspCode).to.eql(\"04\");",
+                          "    pm.expect(body.Message).to.eql(\"Invalid amount\");",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/payments/ipn/vnpay?vnp_Amount={{payIpnAmount}}&vnp_ResponseCode={{payIpnResponseCode}}&vnp_TransactionStatus={{payIpnTransactionStatus}}&vnp_TxnRef={{payIpnTxnRef}}&vnp_SecureHash={{payIpnHash}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "payments",
+                        "ipn",
+                        "vnpay"
+                      ],
+                      "query": [
+                        {
+                          "key": "vnp_Amount",
+                          "value": "{{payIpnAmount}}"
+                        },
+                        {
+                          "key": "vnp_ResponseCode",
+                          "value": "{{payIpnResponseCode}}"
+                        },
+                        {
+                          "key": "vnp_TransactionStatus",
+                          "value": "{{payIpnTransactionStatus}}"
+                        },
+                        {
+                          "key": "vnp_TxnRef",
+                          "value": "{{payIpnTxnRef}}"
+                        },
+                        {
+                          "key": "vnp_SecureHash",
+                          "value": "{{payIpnHash}}"
+                        }
+                      ]
+                    },
+                    "auth": {
+                      "type": "noauth"
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET /payments/ipn/vnpay – thừa số tiền, không cập nhật (200, RspCode 04)",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.expect(pm.environment.get(\"vnpHashSecret\"), \"vnpHashSecret\").to.be.a(\"string\");",
+                          "",
+                          "const amount = String((Number(pm.environment.get(\"payAmount\")) + 1000) * 100);",
                           "const responseCode = \"00\";",
                           "const transactionStatus = \"00\";",
                           "const txnRef = pm.environment.get(\"payTxnRef1\");",
