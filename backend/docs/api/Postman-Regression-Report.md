@@ -68,3 +68,13 @@
 ## 3. Kết luận
 
 Toàn bộ các lượt kiểm thử hồi quy của nhóm (Lợi: 282/282 đạt; Khôi: 252/256 đạt; Vương: 227/227 đạt cho `01`, `02`, `06.C`, `08`, `09`; tổng 761/765 requests đạt) cho thấy Backend hoạt động đúng thiết kế và nghiệp vụ, không ghi nhận lỗi Backend. Hai lỗi kịch bản Postman ở `02. Staff & WorkShifts` và `06.C.0` đã được sửa và chạy lại đạt 100%; 4 request đỏ tại `07.R.7` và `07.R.9` phát sinh do tác vụ tự động chu kỳ 1 phút của Backend xử lý đúng nghiệp vụ trong lúc chờ giữa các folder.
+
+## 4. Kiểm thử thanh toán bổ sung cho PR #106
+
+Ngày 03/12/2026, Khôi chạy 3 request qua HTTP bằng Postman Runner trên môi trường `Pet Spa Local`. Cả 3 request đều đạt.
+
+| Thư mục | Request | Kết quả |
+|---|---|---|
+| `07.R.7` | `GET /appointments/{id}/payments` sau khi khách đồng ý chi phí mới của H3 | HTTP `200`. Khoản `Stay` có số tiền 380.000 đồng theo giá Medium và vẫn ở trạng thái `Unpaid`. |
+| `07.R.7` | `POST /payments/{id}/counter` với số tiền cũ 260.000 đồng của H3 | HTTP `409` với mã `AMOUNT_MISMATCH`. |
+| `08.O.4` | `GET /payments/ipn/vnpay` với số tiền callback lớn hơn số tiền phải trả | HTTP `200`, `RspCode = "04"`, `Message = "Invalid amount"`. |
