@@ -21842,6 +21842,69 @@
                   "response": []
                 },
                 {
+                  "name": "POST /appointments/{id}/photos – lễ tân không có quyền tải (403)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 403\", function () {",
+                          "    pm.response.to.have.status(403);",
+                          "});",
+                          "",
+                          "pm.test(\"Mã lỗi là FORBIDDEN\", function () {",
+                          "    pm.expect(pm.response.json().code).to.eql(\"FORBIDDEN\");",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{receptionistToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments/{{prgApptE1}}/photos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments",
+                        "{{prgApptE1}}",
+                        "photos"
+                      ]
+                    },
+                    "body": {
+                      "mode": "formdata",
+                      "formdata": [
+                        {
+                          "key": "kind",
+                          "value": "Before",
+                          "type": "text"
+                        },
+                        {
+                          "key": "file",
+                          "type": "file",
+                          "src": "postman-photo.jpg"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
                   "name": "POST /appointments/{id}/photos – nhân viên spa B không được phân công (403)",
                   "event": [
                     {
@@ -22467,7 +22530,7 @@
                   "response": []
                 }
               ],
-              "description": "### Ảnh minh chứng trước/sau chăm sóc (FR-EXE-09, BR-16, BR-20)\n\nChạy sau 07.P.2. Dùng lịch E1 (Đã tiếp nhận, nhân viên A, thú cưng 1 chưa có ảnh Before nào). Request tải ảnh dùng tệp postman-photo.jpg trong Working directory của Postman. Ảnh được lưu thật trên Supabase Storage.\n\nQuy trình:\n\n1. Gửi 15 request đầu (đến hết request GET ảnh của lễ tân).\n\n2. Làm ảnh Before của E1 quá hạn 7 ngày bằng SQL trên Supabase (thay `<prgApptE1>` bằng giá trị biến môi trường prgApptE1):\n\n```sql\nUPDATE \"AppointmentPhoto\"\nSET \"UploadedAt\" = now() - interval '8 days'\nWHERE \"AppointmentId\" = '<prgApptE1>'::uuid\n  AND \"Kind\" = 'Before';\n```\n\n3. Gửi 2 request cuối. Request cuối tải ảnh Before mới để E1 bắt đầu được ở folder 07.P.4.\n\nẢnh Before hợp lệ là ảnh Before gần nhất của thú cưng, tải lên trong 7 ngày (Photo.ValidityDays). Request đầu tiên chạy trước khi có ảnh nào nên thú cưng chưa có ảnh Before."
+              "description": "### Ảnh minh chứng trước/sau chăm sóc (FR-EXE-09, BR-16, BR-20)\n\nChạy sau 07.P.2. Dùng lịch E1 (Đã tiếp nhận, nhân viên A, thú cưng 1 chưa có ảnh Before nào). Request tải ảnh dùng tệp postman-photo.jpg trong Working directory của Postman. Ảnh được lưu thật trên Supabase Storage.\n\nQuy trình:\n\n1. Gửi 16 request đầu (đến hết request GET ảnh của lễ tân).\n\n2. Làm ảnh Before của E1 quá hạn 7 ngày bằng SQL trên Supabase (thay `<prgApptE1>` bằng giá trị biến môi trường prgApptE1):\n\n```sql\nUPDATE \"AppointmentPhoto\"\nSET \"UploadedAt\" = now() - interval '8 days'\nWHERE \"AppointmentId\" = '<prgApptE1>'::uuid\n  AND \"Kind\" = 'Before';\n```\n\n3. Gửi 2 request cuối. Request cuối tải ảnh Before mới để E1 bắt đầu được ở folder 07.P.4.\n\nẢnh Before hợp lệ là ảnh Before gần nhất của thú cưng, tải lên trong 7 ngày (Photo.ValidityDays). Request đầu tiên chạy trước khi có ảnh nào nên thú cưng chưa có ảnh Before."
             },
             {
               "name": "07.P.4 Nhân viên spa bắt đầu, cập nhật tiến độ, hoàn tất – FR-EXE-03, FR-EXE-04",
@@ -23891,6 +23954,73 @@
                         {
                           "key": "token",
                           "value": "{{prgStaffBToken}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/appointments?type=Spa&date={{prgDate}}&pageSize=100",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "appointments"
+                      ],
+                      "query": [
+                        {
+                          "key": "type",
+                          "value": "Spa"
+                        },
+                        {
+                          "key": "date",
+                          "value": "{{prgDate}}"
+                        },
+                        {
+                          "key": "pageSize",
+                          "value": "100"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET /appointments – lễ tân thấy cả lịch của nhân viên A và B (200)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Trả 200 OK\", function () {",
+                          "    pm.response.to.have.status(200);",
+                          "});",
+                          "",
+                          "if (pm.response.code === 200) {",
+                          "    const body = pm.response.json();",
+                          "    const ids = body.items.map((a) => a.appointmentId);",
+                          "",
+                          "    pm.test(\"Lễ tân thấy cả lịch của nhân viên A và nhân viên B\", function () {",
+                          "        pm.expect(ids).to.include(pm.environment.get(\"prgApptE1\"));",
+                          "        pm.expect(ids).to.include(pm.environment.get(\"prgApptE2\"));",
+                          "        pm.expect(ids).to.include(pm.environment.get(\"prgApptE3\"));",
+                          "    });",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{receptionistToken}}",
                           "type": "string"
                         }
                       ]
