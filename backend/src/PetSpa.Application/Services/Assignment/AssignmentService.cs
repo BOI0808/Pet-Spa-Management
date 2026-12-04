@@ -1,3 +1,4 @@
+using PetSpa.Application.Common;
 using PetSpa.Application.Ports;
 using PetSpa.Application.Services.Notifications;
 using PetSpa.Domain.Enums;
@@ -20,6 +21,7 @@ public sealed class AssignmentService(
     IBookingRepository bookings,
     IPaymentAmountRepository paymentAmounts,
     IConcurrencyGuard concurrencyGuard,
+    ShopTimeZone shopTimeZone,
     AppointmentNotifier notifier)
 {
     // Đề xuất nhân viên phù hợp cho lịch spa; chỉ đề xuất, không ghi dữ liệu và không giữ chỗ.
@@ -46,14 +48,18 @@ public sealed class AssignmentService(
         return new SpaSuggestionsResult(appointment.StaffRequired, result.Suggested, result.Alternatives);
     }
 
-    // Xác nhận lịch spa kèm nhân viên (FR-ASG-02, FR-ASG-03). Mẫu giao dịch theo Backend-Conventions 7.2:
-    // khóa dòng lịch hẹn, đọc lại điều kiện trong khóa rồi mới ghi. Hai lịch khác nhau xác nhận cùng lúc cho
-    // cùng một nhân viên: ràng buộc ex_staff_busy chặn bên sau, RunAsync đổi thành 409 STAFF_CONFLICT (BR-04, BR-18).
+    // Xác nhận lịch spa kèm nhân viên (FR-ASG-02, FR-ASG-03). Khóa theo ngày trước rồi mới khóa dòng lịch hẹn
+    // để hai giao dịch xác nhận đồng thời cùng ngày không deadlock khi kiểm tra ràng buộc ex_staff_busy (BR-04, BR-18).
     public async Task<SpaConfirmResult> ConfirmSpaAsync(
         Guid appointmentId, IReadOnlyCollection<Guid> staffIds, bool confirmOutOfShift, CancellationToken ct = default)
     {
         var result = await concurrencyGuard.RunAsync(async () =>
         {
+            var window = await assignments.FindSpaWindowAsync(appointmentId, ct)
+                ?? throw new BusinessException(ErrorCodes.NotFound);
+            var (day, _) = shopTimeZone.ToLocal(window.SlotStart);
+
+            await concurrencyGuard.LockSpaDayAsync(day, ct);
             await concurrencyGuard.LockAppointmentAsync(appointmentId, ct);
 
             var appointment = await assignments.FindSpaAppointmentAsync(appointmentId, ct)
