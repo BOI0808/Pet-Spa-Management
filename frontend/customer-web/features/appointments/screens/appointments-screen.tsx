@@ -25,6 +25,7 @@ import {
   APPOINTMENT_TAB_LABELS,
   APPOINTMENT_TABS,
   joinNames,
+  ONGOING_SOURCE_SIZE,
   ONGOING_STATUSES,
   parsePage,
   parseTab,
@@ -37,11 +38,6 @@ import { AppointmentListTicket } from "../components/appointment-list-ticket";
 const PET_LIST_PARAMS = { page: 1, pageSize: 50 };
 /** 20 lịch/trang (UI-Screens CW-08). */
 const PAGE_SIZE = 20;
-/**
- * API chỉ lọc một trạng thái (G-06): tab 1 gọi song song từng trạng thái chưa kết thúc, mỗi trạng thái một trang
- * cỡ tối đa (100), rồi gộp, sắp xếp và phân trang ở web. Số trên tab là tổng thật của backend.
- */
-const ONGOING_SOURCE_SIZE = 100;
 const PANEL_ID = "appointment-tab-panel";
 
 const TYPE_FILTERS: { value: AppointmentType | undefined; label: string; icon?: "droplet" | "bed" }[] = [
