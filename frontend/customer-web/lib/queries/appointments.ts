@@ -1,4 +1,12 @@
-import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useInfiniteQuery,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import {
   createSpaAppointment,
   getAppointment,
@@ -29,7 +37,7 @@ export const spaSlotKeys = {
 const SPA_SLOT_REFETCH_MS = 60_000;
 
 // Lịch đang ở cửa hàng thay đổi theo tiến độ chăm sóc: chi tiết tải lại 30 giây/lần (Frontend-Architecture 5.1).
-const LIVE_DETAIL_REFETCH_MS = 30_000;
+export const LIVE_DETAIL_REFETCH_MS = 30_000;
 const LIVE_STATUSES: readonly AppointmentStatus[] = ["Received", "InProgress"];
 
 type QueryToggle = { enabled?: boolean };
@@ -70,11 +78,13 @@ export function useAppointments(params: AppointmentListParams, { enabled = true 
 export function useAppointmentsByStatuses(
   statuses: readonly AppointmentStatus[],
   params: Omit<AppointmentListParams, "status" | "page">,
+  /** Tải lại định kỳ; hàm được gọi lại sau mỗi lần tải nên có thể bật/tắt theo dữ liệu đang có. */
+  { refetchInterval = false }: { refetchInterval?: number | false | (() => number | false) } = {},
 ) {
   return useQueries({
     queries: statuses.map((status) => {
       const listParams = { ...params, status, page: 1 };
-      return { queryKey: appointmentKeys.list(listParams), queryFn: () => listAppointments(listParams) };
+      return { queryKey: appointmentKeys.list(listParams), queryFn: () => listAppointments(listParams), refetchInterval };
     }),
     combine: (results) => {
       const error = results.find((result) => result.isError)?.error ?? null;
@@ -108,9 +118,12 @@ type AppointmentQueryOptions = QueryToggle & {
   live?: boolean;
 };
 
-export function useAppointment(appointmentId: string, { enabled = true, live = false }: AppointmentQueryOptions = {}) {
-  const queryClient = useQueryClient();
-  return useQuery({
+/**
+ * Khóa và cách tải chi tiết lịch dùng chung cho mọi nơi đọc `appointmentKeys.detail` (CW-09, thẻ “Đang diễn ra” ở
+ * CW-03): lần tải nào thấy trạng thái đổi cũng làm mới khoản thanh toán và ảnh, dù lần tải đó xảy ra ở màn khác.
+ */
+export function appointmentDetailQuery(queryClient: QueryClient, appointmentId: string) {
+  return queryOptions({
     queryKey: appointmentKeys.detail(appointmentId),
     queryFn: async () => {
       const previous = queryClient.getQueryData<AppointmentDetail>(appointmentKeys.detail(appointmentId));
@@ -122,6 +135,13 @@ export function useAppointment(appointmentId: string, { enabled = true, live = f
       }
       return next;
     },
+  });
+}
+
+export function useAppointment(appointmentId: string, { enabled = true, live = false }: AppointmentQueryOptions = {}) {
+  const queryClient = useQueryClient();
+  return useQuery({
+    ...appointmentDetailQuery(queryClient, appointmentId),
     enabled,
     refetchInterval: (query) =>
       live && query.state.data && LIVE_STATUSES.includes(query.state.data.status) ? LIVE_DETAIL_REFETCH_MS : false,
