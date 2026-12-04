@@ -32781,9 +32781,14 @@
                           "});",
                           "",
                           "if (pm.response.code === 200) {",
-                          "    pm.test(\"Đã chạy SQL-2: yêu cầu chi phí của S6 đã quá hạn\", function () {",
-                          "        const pending = pm.response.json().pendingCostConfirmation;",
-                          "        pm.expect(new Date(pending.expiresAt).getTime()).to.be.below(Date.now());",
+                          "    pm.test(\"Đã chạy SQL-2: yêu cầu chi phí của S6 đã quá hạn hoặc đã bị tác vụ tự động hủy\", function () {",
+                          "        const body = pm.response.json();",
+                          "        if (body.pendingCostConfirmation) {",
+                          "            pm.expect(new Date(body.pendingCostConfirmation.expiresAt).getTime()).to.be.below(Date.now());",
+                          "        } else {",
+                          "            pm.expect(body.status).to.eql(\"Cancelled\");",
+                          "            pm.expect(body.cancelReason).to.eql(\"CostNotConfirmed\");",
+                          "        }",
                           "    });",
                           "}"
                         ]
@@ -33651,12 +33656,14 @@
                       "script": {
                         "type": "text/javascript",
                         "exec": [
-                          "pm.test(\"Trả 409\", function () {",
-                          "    pm.response.to.have.status(409);",
-                          "});",
-                          "",
-                          "pm.test(\"Mã lỗi là COST_CONFIRMATION_EXPIRED\", function () {",
-                          "    pm.expect(pm.response.json().code).to.eql(\"COST_CONFIRMATION_EXPIRED\");",
+                          "pm.test(\"Trả 409 COST_CONFIRMATION_EXPIRED, hoặc 404 NOT_FOUND nếu tác vụ tự động đã hủy lịch trước\", function () {",
+                          "    const body = pm.response.json();",
+                          "    if (pm.response.code === 409) {",
+                          "        pm.expect(body.code).to.eql(\"COST_CONFIRMATION_EXPIRED\");",
+                          "    } else {",
+                          "        pm.expect(pm.response.code).to.eql(404);",
+                          "        pm.expect(body.code).to.eql(\"NOT_FOUND\");",
+                          "    }",
                           "});"
                         ]
                       }
@@ -35138,15 +35145,14 @@
                       "script": {
                         "type": "text/javascript",
                         "exec": [
-                          "pm.test(\"Trả 200 OK\", function () {",
-                          "    pm.response.to.have.status(200);",
-                          "});",
-                          "",
-                          "if (pm.response.code === 200) {",
-                          "    pm.test(\"Trạng thái là Cancelled\", function () {",
+                          "pm.test(\"Trả 200 (hủy được) hoặc 409 INVALID_TRANSITION (tác vụ tự động đã hủy do vắng mặt trước)\", function () {",
+                          "    if (pm.response.code === 200) {",
                           "        pm.expect(pm.response.json().status).to.eql(\"Cancelled\");",
-                          "    });",
-                          "}"
+                          "    } else {",
+                          "        pm.response.to.have.status(409);",
+                          "        pm.expect(pm.response.json().code).to.eql(\"INVALID_TRANSITION\");",
+                          "    }",
+                          "});"
                         ]
                       }
                     }
@@ -35315,15 +35321,14 @@
                       "script": {
                         "type": "text/javascript",
                         "exec": [
-                          "pm.test(\"Trả 200 OK\", function () {",
-                          "    pm.response.to.have.status(200);",
-                          "});",
-                          "",
-                          "if (pm.response.code === 200) {",
-                          "    pm.test(\"Trạng thái là Cancelled\", function () {",
+                          "pm.test(\"Trả 200 (hủy được) hoặc 409 INVALID_TRANSITION (tác vụ tự động đã hủy do vắng mặt trước)\", function () {",
+                          "    if (pm.response.code === 200) {",
                           "        pm.expect(pm.response.json().status).to.eql(\"Cancelled\");",
-                          "    });",
-                          "}"
+                          "    } else {",
+                          "        pm.response.to.have.status(409);",
+                          "        pm.expect(pm.response.json().code).to.eql(\"INVALID_TRANSITION\");",
+                          "    }",
+                          "});"
                         ]
                       }
                     }
