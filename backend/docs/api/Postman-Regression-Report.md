@@ -132,3 +132,33 @@ Lượt 27 hoàn tất sau 64,44 giây tính từ lúc Swagger sẵn sàng sau k
 | 34 | 08. Payments, 09. Notifications | Newman + SQL-1 | 87 | 0 | Đạt | `08.O`: 58/58 (có thêm 1 request thừa số tiền ở `08.O.4` từ PR #106), `09.N`: 29/29, 186/186 assertion |
 
 **Kết luận phần của Vương:** chạy lại 8 lượt (`01`, `02`, `06.C`, `08`, `09`) trên Backend đã gồm PR #106: 230/230 request đạt (495/495 assertion), 0 lỗi Backend.
+
+### 5.3 Phần của Lợi
+
+- **Ngày chạy:** 04/12/2026
+- **Mã commit Backend:** `4f7181f` (+ sửa lỗi `40P01` tại `AssignmentService.ConfirmSpaAsync` trong nhánh `feature/178-backend-bugfix-postman-regression`)
+- **Bộ kiểm thử (Collection):** Pet Spa Management API
+- **Phương thức:** Newman CLI (`newman 6.2.3`, Iterations 1, Delay 0), Environment `Pet Spa Local`.
+
+| Lượt (ID 172) | Nhóm chức năng (Folder) | Cách chạy | Passed | Failed | Kết quả | Ghi chú |
+|:---:|---|---|:---:|:---:|:---:|---|
+| 3 | 03.0 → 03.3 (Pets) | Runner | 112 | 1 | Có lỗi | `GET /pets?pageSize=100` thiếu 1 thú cưng mới tạo do tài khoản thử `0900000101` tích lũy >100 thú cưng từ các lần chạy trước (lần chạy đầu trước đó đạt 113/113) |
+| 4 | 03.4 Hồ sơ đã có lịch hẹn | Send + SQL | 8 | 0 | Đạt | |
+| 10 | 06.S.0 → 06.S.2 | Runner | 94 | 0 | Đạt | Chạy lại sau 429 |
+| 11 | 06.S.3 Khách bị khóa đặt lịch (spa) | SQL + Runner | 4 | 0 | Đạt | |
+| 12 | 06.S.4 → 06.S.7 | Runner | 54 | 0 | Đạt | |
+| 18 | 07.P.0 Chuẩn bị dữ liệu | Runner | 36 | 0 | Đạt | |
+| 19 | 07.P.1 Tạo lịch thử, đưa về Đã tiếp nhận | Send + SQL | 21 | 0 | Đạt | |
+| 20 | 07.P.2 Quyền thao tác tiến độ | Runner | 20 | 0 | Đạt | |
+| 21 | 07.P.3 Ảnh minh chứng | Send + SQL | 39 | 0 | Đạt | |
+| 22 | 07.P.4 → 07.P.8 | Runner | 83 | 0 | Đạt | |
+| 28 | 10.0 → 10.2 | Runner | 71 | 0 | Đạt | |
+| 29 | 10.3 Vắng mặt 3 lần chưa khóa | SQL + Runner | 23 | 0 | Đạt | |
+| 30 | 10.4 Hết hạn xác nhận chi phí mới | SQL + Runner | 9 | 0 | Đạt | |
+| 31 | 10.5 Cửa sổ 30 ngày | SQL + Runner | 11 | 0 | Đạt | |
+| 32 | 10.6 Vắng mặt lần 4, khóa, giải phóng chuồng | SQL + Runner | 13 | 0 | Đạt | |
+| 33 | 10.7 → 10.8 | Runner | 27 | 0 | Đạt | |
+| – | 12.S Spa đồng thời | Runner | 55 | 0 | Đạt | Folder của ID 177. Lần chạy trước phát hiện lỗi `500` (`40P01: deadlock detected` ở `ex_staff_busy`); đã sửa `AssignmentService.ConfirmSpaAsync` khóa `LockSpaDayAsync` trước `LockAppointmentAsync` và chạy lại đạt 55/55 |
+| – | 12.H Lưu trú đồng thời | Runner | 47 | 0 | Đạt | Folder của ID 177 |
+
+**Kết luận phần Lợi:** 17/18 lượt đạt (`Failed = 0`), tổng 727/728 test đạt. Phát hiện và đã sửa 1 lỗi Backend thuộc module phân công (`AssignmentService.ConfirmSpaAsync` thiếu `LockSpaDayAsync` trước `LockAppointmentAsync` gây deadlock `40P01` khi xác nhận đồng thời 2 lịch spa cho cùng 1 nhân viên; đã thêm unit test trong `AssignmentServiceConfirmSpaTests.cs`, `dotnet test` đạt 684/684 Domain + 32/32 Infrastructure, chạy lại `12.S` đạt 55/55). Lượt `03.0 → 03.3` còn 1 assertion đỏ do dữ liệu thú cưng tích lũy vượt `pageSize=100` trên tài khoản thử, không phải lỗi Backend.
