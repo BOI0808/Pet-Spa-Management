@@ -79,14 +79,66 @@ Ngày 03/12/2026, Khôi chạy 3 request qua HTTP bằng Postman Runner trên m�
 | `07.R.7` | `POST /payments/{id}/counter` với số tiền cũ 260.000 đồng của H3 | HTTP `409` với mã `AMOUNT_MISMATCH`. |
 | `08.O.4` | `GET /payments/ipn/vnpay` với số tiền callback lớn hơn số tiền phải trả | HTTP `200`, `RspCode = "04"`, `Message = "Invalid amount"`. |
 
-## 5. Chạy lại hồi quy sau sửa lỗi Backend (ID 178 – WBS 1.8.3.2.2)
+## 5. Chạy lại hồi quy sau ID 177 (ID 178 – WBS 1.8.3.2.2)
+
+### 5.1. Các lượt của Khôi
+
+- **Ngày chạy** 04/12/2026
+- **Mã commit Backend** `0c03542` (`develop`, đã có PR #106)
+- **Phương thức** Newman 6.2.3, môi trường `Pet Spa Local`, Iterations 1, Delay 0. Số liệu tính theo request trong lần chạy hoàn tất của từng lượt.
+- **Kiểm tra trước hồi quy** Build thành công với 0 lỗi. Domain đạt 683/683 và Infrastructure đạt 32/32 unit test.
+
+| Lượt | Folder | Cách chạy | Passed | Failed | Kết quả | Ghi chú |
+|:---:|---|---|:---:|:---:|:---:|---|
+| 5 | `04. ServiceCatalog` | Newman | 9 | 0 | Đạt | |
+| 6 | `05. Cage & Hotel Pricing` | Newman | 10 | 0 | Đạt | |
+| 7 | `06.H.0` → `06.H.1` | Newman | 30 | 0 | Đạt | Chạy lại sau khi xác minh và gỡ khóa khách thử 1 (`0900000101`), đồng thời ngừng ba chuồng thử từ lần chạy dở. |
+| 8 | `06.H.2` Khách bị khóa đặt lịch (lưu trú) | SQL + Newman | 2 | 0 | Đạt | Request 1 trả `403 BOOKING_LOCKED`, request 2 trả `201`. Đã gỡ khóa khách thử 2 sau lượt. |
+| 9 | `06.H.3` → `06.H.5` | Newman | 20 | 0 | Đạt | `06.H.5` ngừng đủ ba chuồng thử của lượt chạy lại. |
+| 23 | `07.R.0` → `07.R.1` | Newman | 49 | 0 | Đạt | Chạy lại sau `429 RATE_LIMITED` ở đăng nhập. |
+| 24 | `07.R.2` Trước ngày hẹn | Newman + SQL | 3 | 0 | Đạt | Chạy SQL-1 một lần với bốn câu `UPDATE`. Backend đã tạo khoản `Stay` khi xác nhận nên bỏ câu `INSERT` khoản này. |
+| 25 | `07.R.3` → `07.R.4` | Newman | 33 | 0 | Đạt | |
+| 26 | `07.R.5` Thu tiền, tiếp nhận lưu trú | Newman + SQL | 35 | 0 | Đạt | Lấy SQL-2 để chạy một lần sau khi Backend khởi động lại. |
+| 27 | `07.R.6` → `07.R.9` | Newman | 65 | 2 | Hai ca dọn dữ liệu gặp job nền | Chạy một lần. `07.R.6` 14/14, `07.R.7` 23/23, `07.R.8` 15/15, `07.R.9` 13/15. |
+
+**Đối chiếu PR #106.** Request 20 của `07.R.7` trả `200`, khoản `Stay` của H3 có giá Medium 380.000 đồng và trạng thái `Unpaid`. Request 21 thu theo số tiền cũ 260.000 đồng trả `409 AMOUNT_MISMATCH`.
+
+**Danh sách request đỏ ở lần chạy hoàn tất**
+
+| # | Folder / Request | Kết quả mong đợi | Thực tế | Phân loại | Hướng xử lý |
+|---|---|---|---|---|---|
+| 1 | `07.R.9` / Request 4, `POST /appointments/{id}/cancel` cho S7 | `200 OK` | `409 INVALID_TRANSITION`. CSDL ghi `Cancelled`, `CancelReason = NoShow` lúc `10:19:20 UTC+7`. | Tác vụ nền xử lý trước | S7 đã được hủy. |
+| 2 | `07.R.9` / Request 7, `POST /appointments/{id}/cancel` cho H5 | `200 OK` | `409 INVALID_TRANSITION`. CSDL ghi `Cancelled`, `CancelReason = NoShow` lúc `10:19:21 UTC+7`. | Tác vụ nền xử lý trước | H5 đã được hủy. |
+
+Lượt 27 hoàn tất sau 64,44 giây tính từ lúc Swagger sẵn sàng sau khi khởi động lại. Hai request kiểm tra thời điểm hết hạn của S6 trong `07.R.7` đều đạt. Sau lượt 27, đã xác minh khách thử 2 (`0900000102`) có `IsBookingLocked = false`.
+
+**Kết luận.** Khôi chạy đủ 10 lượt, gồm 258 request, 256 đạt và 2 request dọn dữ liệu bị job nền xử lý trước. Hai request kiểm thử PR #106 đều đạt. Không ghi nhận lỗi Backend trong các lượt này.
+
+### 5.2 Phần của Vương
+
+- **Ngày chạy:** 04/12/2026
+- **Mã commit Backend:** `898deb3` (nhánh `develop`, đã gồm PR #106)
+- **Môi trường:** Backend chạy local (`http://localhost:5116`), PostgreSQL thật (Supabase), Newman 6.2.3, environment `Pet Spa - Local` (Iterations 1, Delay 0; mở rộng tạm thời `RateLimit:AuthPermitPerMinute=100` và `RateLimit:BookingPermitPerMinute=100` qua tham số dòng lệnh khi chạy local)
+
+| Lượt | Nhóm chức năng (Folder) | Cách chạy | Passed | Failed | Kết quả | Ghi chú |
+|:---:|---|---|:---:|:---:|:---:|---|
+| 1 | 01. Auth & Accounts | Newman | 29 | 0 | Đạt | 27/27 item (29/29 request tính cả pre-request), 61/61 assertion |
+| 2 | 02. Staff & WorkShifts | Newman | 20 | 0 | Đạt | 42/42 assertion |
+| 13 | 06.C.0 → 06.C.2 | Newman | 41 | 0 | Đạt | 101/101 assertion |
+| 14 | 06.C.3 Lịch sử đã hoàn tất | SQL + Newman | 3 | 0 | Đạt | Đã chạy SQL cập nhật `T4` thành `Completed`, 7/7 assertion |
+| 15 | 06.C.4 → 06.C.5 | Newman | 16 | 0 | Đạt | 33/33 assertion |
+| 16 | 06.C.6 Quá hạn tự đổi/hủy | SQL + Newman | 3 | 0 | Đạt | Đã chạy SQL dời `SlotStart` của `T3`, 6/6 assertion |
+| 17 | 06.C.7 → 06.C.10 | Newman | 31 | 0 | Đạt | 59/59 assertion |
+| 34 | 08. Payments, 09. Notifications | Newman + SQL-1 | 87 | 0 | Đạt | `08.O`: 58/58 (có thêm 1 request thừa số tiền ở `08.O.4` từ PR #106), `09.N`: 29/29, 186/186 assertion |
+
+**Kết luận phần của Vương:** chạy lại 8 lượt (`01`, `02`, `06.C`, `08`, `09`) trên Backend đã gồm PR #106: 230/230 request đạt (495/495 assertion), 0 lỗi Backend.
+
+### 5.3 Phần của Lợi
 
 - **Ngày chạy:** 04/12/2026
 - **Mã commit Backend:** `4f7181f` (+ sửa lỗi `40P01` tại `AssignmentService.ConfirmSpaAsync` trong nhánh `feature/178-backend-bugfix-postman-regression`)
 - **Bộ kiểm thử (Collection):** Pet Spa Management API
 - **Phương thức:** Newman CLI (`newman 6.2.3`, Iterations 1, Delay 0), Environment `Pet Spa Local`.
-
-### 5.1 Lợi
 
 | Lượt (ID 172) | Nhóm chức năng (Folder) | Cách chạy | Passed | Failed | Kết quả | Ghi chú |
 |:---:|---|---|:---:|:---:|:---:|---|
