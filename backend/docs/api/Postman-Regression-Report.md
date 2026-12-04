@@ -78,3 +78,38 @@ Ngày 03/12/2026, Khôi chạy 3 request qua HTTP bằng Postman Runner trên m�
 | `07.R.7` | `GET /appointments/{id}/payments` sau khi khách đồng ý chi phí mới của H3 | HTTP `200`. Khoản `Stay` có số tiền 380.000 đồng theo giá Medium và vẫn ở trạng thái `Unpaid`. |
 | `07.R.7` | `POST /payments/{id}/counter` với số tiền cũ 260.000 đồng của H3 | HTTP `409` với mã `AMOUNT_MISMATCH`. |
 | `08.O.4` | `GET /payments/ipn/vnpay` với số tiền callback lớn hơn số tiền phải trả | HTTP `200`, `RspCode = "04"`, `Message = "Invalid amount"`. |
+
+## 5. Chạy lại hồi quy sau ID 177 (ID 178 – WBS 1.8.3.2.2)
+
+### 5.1. Các lượt của Khôi
+
+- **Ngày chạy** 04/12/2026
+- **Mã commit Backend** `0c03542` (`develop`, đã có PR #106)
+- **Phương thức** Newman 6.2.3, môi trường `Pet Spa Local`, Iterations 1, Delay 0. Số liệu tính theo request trong lần chạy hoàn tất của từng lượt.
+- **Kiểm tra trước hồi quy** Build thành công với 0 lỗi. Domain đạt 683/683 và Infrastructure đạt 32/32 unit test.
+
+| Lượt | Folder | Cách chạy | Passed | Failed | Kết quả | Ghi chú |
+|:---:|---|---|:---:|:---:|:---:|---|
+| 5 | `04. ServiceCatalog` | Newman | 9 | 0 | Đạt | |
+| 6 | `05. Cage & Hotel Pricing` | Newman | 10 | 0 | Đạt | |
+| 7 | `06.H.0` → `06.H.1` | Newman | 30 | 0 | Đạt | Chạy lại sau khi xác minh và gỡ khóa khách thử 1 (`0900000101`), đồng thời ngừng ba chuồng thử từ lần chạy dở. |
+| 8 | `06.H.2` Khách bị khóa đặt lịch (lưu trú) | SQL + Newman | 2 | 0 | Đạt | Request 1 trả `403 BOOKING_LOCKED`, request 2 trả `201`. Đã gỡ khóa khách thử 2 sau lượt. |
+| 9 | `06.H.3` → `06.H.5` | Newman | 20 | 0 | Đạt | `06.H.5` ngừng đủ ba chuồng thử của lượt chạy lại. |
+| 23 | `07.R.0` → `07.R.1` | Newman | 49 | 0 | Đạt | Chạy lại sau `429 RATE_LIMITED` ở đăng nhập. |
+| 24 | `07.R.2` Trước ngày hẹn | Newman + SQL | 3 | 0 | Đạt | Chạy SQL-1 một lần với bốn câu `UPDATE`. Backend đã tạo khoản `Stay` khi xác nhận nên bỏ câu `INSERT` khoản này. |
+| 25 | `07.R.3` → `07.R.4` | Newman | 33 | 0 | Đạt | |
+| 26 | `07.R.5` Thu tiền, tiếp nhận lưu trú | Newman + SQL | 35 | 0 | Đạt | Lấy SQL-2 để chạy một lần sau khi Backend khởi động lại. |
+| 27 | `07.R.6` → `07.R.9` | Newman | 65 | 2 | Hai ca dọn dữ liệu gặp job nền | Chạy một lần. `07.R.6` 14/14, `07.R.7` 23/23, `07.R.8` 15/15, `07.R.9` 13/15. |
+
+**Đối chiếu PR #106.** Request 20 của `07.R.7` trả `200`, khoản `Stay` của H3 có giá Medium 380.000 đồng và trạng thái `Unpaid`. Request 21 thu theo số tiền cũ 260.000 đồng trả `409 AMOUNT_MISMATCH`.
+
+**Danh sách request đỏ ở lần chạy hoàn tất**
+
+| # | Folder / Request | Kết quả mong đợi | Thực tế | Phân loại | Hướng xử lý |
+|---|---|---|---|---|---|
+| 1 | `07.R.9` / Request 4, `POST /appointments/{id}/cancel` cho S7 | `200 OK` | `409 INVALID_TRANSITION`. CSDL ghi `Cancelled`, `CancelReason = NoShow` lúc `10:19:20 UTC+7`. | Tác vụ nền xử lý trước | S7 đã được hủy. |
+| 2 | `07.R.9` / Request 7, `POST /appointments/{id}/cancel` cho H5 | `200 OK` | `409 INVALID_TRANSITION`. CSDL ghi `Cancelled`, `CancelReason = NoShow` lúc `10:19:21 UTC+7`. | Tác vụ nền xử lý trước | H5 đã được hủy. |
+
+Lượt 27 hoàn tất sau 64,44 giây tính từ lúc Swagger sẵn sàng sau khi khởi động lại. Hai request kiểm tra thời điểm hết hạn của S6 trong `07.R.7` đều đạt. Sau lượt 27, đã xác minh khách thử 2 (`0900000102`) có `IsBookingLocked = false`.
+
+**Kết luận.** Khôi chạy đủ 10 lượt, gồm 258 request, 256 đạt và 2 request dọn dữ liệu bị job nền xử lý trước. Hai request kiểm thử PR #106 đều đạt. Không ghi nhận lỗi Backend trong các lượt này.
