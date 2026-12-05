@@ -15,3 +15,17 @@ export async function listWorkShifts(params: WorkShiftListParams = {}) {
   const { data } = await apiClient.get<WorkShiftPage>("/work-shifts", { params });
   return data;
 }
+
+export type ShiftHours = { shiftStart: string; shiftEnd: string };
+
+export async function createWorkShift(body: ShiftHours & { staffId: string }) {
+  await apiClient.post("/work-shifts", body);
+}
+
+export async function updateWorkShift(shiftId: string, body: ShiftHours) {
+  await apiClient.put(`/work-shifts/${encodeURIComponent(shiftId)}`, body);
+}
+
+export async function deleteWorkShift(shiftId: string) {
+  await apiClient.delete(`/work-shifts/${encodeURIComponent(shiftId)}`);
+}

@@ -1,20 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { StatusBadge } from "@/components/domain/status-badge";
+import { PaymentStatusBadge, StatusBadge } from "@/components/domain/status-badge";
 import { Icon } from "@/components/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Appointment } from "@/lib/api/types";
 import { formatAppointmentCode } from "@/lib/format";
 import { APPOINTMENT_TYPE_LABELS, CANCEL_REASON_LABELS } from "@/lib/labels";
-import { useAppointmentDetail } from "@/lib/queries/appointments";
+import { useAppointmentDetail, useAppointmentPayments } from "@/lib/queries/appointments";
 import { useCages } from "@/lib/queries/cages";
 import { ROUTES } from "@/lib/routes";
 import { buildPendingHref } from "@/features/pending/params";
 import { formatListSchedule } from "../schedule";
 
-// Lề ngang 10px để 6 cột vừa bề rộng nội dung ở 1024px mà không cuộn ngang.
-export const cellClass = "border-b border-line-soft px-2.5 py-3 align-middle";
+// Giữ khoảng đệm ngang gọn để bảng MW-03 có đủ bảy cột ở 1024 px.
+export const cellClass = "border-b border-line-soft px-1.5 py-3 align-middle xl:px-2.5";
 
 // Nút “Xử lý” (`.btn-secondary.btn-sm`) và liên kết “Xem” của ui-demo; dùng thẻ `a` vì chỉ chuyển trang.
 const processLinkClass =
@@ -52,7 +52,8 @@ function AssigneeCell({ appointment, detailQuery }: { appointment: Appointment; 
   // Lịch Hoàn tất không còn giữ chỗ (`isHolding = false`) nhưng vẫn cần hiện người đã làm.
   const staff = (detailQuery.data.staff ?? []).filter((item) => item.isHolding || appointment.status === "Completed");
   if (staff.length === 0) return <span className="text-muted">Chưa phân công</span>;
-  return <>{staff.map((item) => item.fullName).join(", ")}</>;
+  const names = staff.map((item) => item.fullName).join(", ");
+  return <div className="line-clamp-2 [overflow-wrap:anywhere]" title={names}>{names}</div>;
 }
 
 /** Dòng phụ dưới trạng thái: lý do hủy, hoặc “Chờ khách xác nhận chi phí” khi lịch spa đang có yêu cầu xác nhận chi phí mới. */
@@ -67,13 +68,19 @@ function getStatusNote(appointment: Appointment, hasPendingCostConfirmation: boo
 type AppointmentListRowProps = { appointment: Appointment };
 
 /**
- * Một dòng của bảng MW-03 (vùng 2). Cột “Thanh toán” của wireframe chưa làm: không thuộc FR-EXE-08 và đã có MW-10 (thẻ 152).
+ * Một dòng của bảng MW-03. Các khoản được lấy theo lịch đến bước có thể phát sinh thanh toán (G-07).
  * Danh sách chưa trả loài thú cưng (G-05); không gọi `GET /pets/{petId}` từng dòng như MW-04 nên dùng hình trung tính thay ảnh loài.
  */
 export function AppointmentListRow({ appointment }: AppointmentListRowProps) {
   const { appointmentId, type, status } = appointment;
   const needsDetail = type === "Spa" && status !== "Pending" && status !== "Cancelled";
   const detailQuery = useAppointmentDetail(appointmentId, { enabled: needsDetail });
+  const hasPayments = status === "Completed" || (type === "Hotel" && (status === "Confirmed" || status === "InStay"));
+  // shortcut: Tối đa 20 lượt tải khoản thu mỗi trang, bỏ khi danh sách lịch trả trạng thái thanh toán tổng hợp (G-07).
+  const paymentQuery = useAppointmentPayments(appointmentId, hasPayments);
+  const paymentStatus = paymentQuery.data?.length
+    ? paymentQuery.data.some((payment) => payment.status === "Unpaid") ? "Unpaid" : "Paid"
+    : undefined;
   const schedule = formatListSchedule(appointment);
   const note = getStatusNote(appointment, Boolean(detailQuery.data?.pendingCostConfirmation));
   const code = formatAppointmentCode(appointmentId);
@@ -92,12 +99,12 @@ export function AppointmentListRow({ appointment }: AppointmentListRowProps) {
       </td>
       <td className={cellClass}>
         <div className="flex items-center gap-2.5">
-          <span aria-hidden="true" className="grid size-[34px] shrink-0 place-items-center rounded-[11px] bg-line-soft text-muted">
+          <span aria-hidden="true" className="hidden size-[34px] shrink-0 place-items-center rounded-[11px] bg-line-soft text-muted xl:grid">
             <Icon name="paw" className="size-[18px]" />
           </span>
-          <div className="min-w-0 leading-[18px]">
-            <div className="break-words font-semibold">{appointment.petName ?? "Thú cưng"}</div>
-            <div className="break-words text-xs text-muted">{appointment.customerName ?? "Khách hàng"}</div>
+          <div className="min-w-[4.5rem] leading-[18px] sm:min-w-0">
+            <div className="line-clamp-2 [overflow-wrap:anywhere] font-semibold" title={appointment.petName ?? undefined}>{appointment.petName ?? "Thú cưng"}</div>
+            <div className="line-clamp-2 [overflow-wrap:anywhere] text-xs text-muted" title={appointment.customerName ?? undefined}>{appointment.customerName ?? "Khách hàng"}</div>
           </div>
         </div>
       </td>
@@ -117,6 +124,11 @@ export function AppointmentListRow({ appointment }: AppointmentListRowProps) {
       <td className={cellClass}>
         <StatusBadge status={status} />
         {note && <div className={`mt-1 text-xs leading-4 ${note.className}`}>{note.text}</div>}
+      </td>
+      <td className={cellClass}>
+        {hasPayments && paymentQuery.isPending ? <Skeleton className="h-5 w-24" />
+          : paymentStatus ? <PaymentStatusBadge status={paymentStatus} />
+          : <span className="text-xs text-muted">{hasPayments && paymentQuery.isError ? "Chưa tải được" : "–"}</span>}
       </td>
       <td className={`${cellClass} whitespace-nowrap text-right`}>
         {status === "Pending" ? (

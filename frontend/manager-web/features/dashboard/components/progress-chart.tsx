@@ -49,7 +49,6 @@ function Block({ block }: { block: ChartBlock }) {
         className={`absolute z-[1] flex min-w-0 flex-col justify-center overflow-hidden rounded-lg border px-1.5 text-xs leading-4 ${BLOCK_CLASS[block.status]}`}
       >
         <span className="truncate font-semibold">{block.petName}</span>
-        <span className="truncate">{statusLabel}</span>
       </Link>
       {block.bufferWidthPct > 0 && (
         <span
@@ -76,6 +75,7 @@ type ProgressChartProps = {
  * Khi khung hẹp hơn 600px (điện thoại) biểu đồ cuộn ngang trong khung của nó, trang không cuộn ngang.
  */
 export function ProgressChart({ rows, nowPercent, nowLabel }: ProgressChartProps) {
+  const blocks = [...new Map(rows.flatMap((row) => row.blocks).map((block) => [block.appointmentId, block])).values()];
   return (
     <>
       <div className="overflow-x-auto">
@@ -145,6 +145,20 @@ export function ProgressChart({ rows, nowPercent, nowLabel }: ProgressChartProps
           )}
         </div>
       </div>
+      {blocks.length > 0 && (
+        <details className="mt-3 rounded-xl border border-line-soft bg-mist px-3 py-2.5">
+          <summary className="cursor-pointer font-semibold">Xem tên và trạng thái các lịch trên biểu đồ</summary>
+          <ul className="mt-2 divide-y divide-line-soft">
+            {blocks.map((block) => (
+              <li key={block.appointmentId} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                <Link href={ROUTES.appointmentDetail(block.appointmentId)} className="break-words font-semibold text-lagoon-700 underline">{block.petName}</Link>
+                <span className="text-sm text-muted">{block.timeLabel}</span>
+                <StatusBadge status={block.status} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       {/* Chú giải */}
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">

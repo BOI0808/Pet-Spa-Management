@@ -53,8 +53,8 @@ function getEmptyContent(status: PaymentStatus | undefined, total: number, itemC
     return { title: "Trang này không còn khoản nào", description: "Chọn trang khác ở cuối bảng." };
   }
   return {
-    title: "Không có khoản nào khớp bộ lọc",
-    description: "Bộ lọc khoản và phương thức chỉ áp dụng cho các dòng của trang đang xem.",
+    title: "Trang này không có khoản khớp bộ lọc",
+    description: "Thử sang trang khác hoặc đổi điều kiện lọc.",
   };
 }
 
@@ -115,7 +115,8 @@ export function PaymentsScreen() {
   const data = paymentsQuery.data;
   const summary = summaryQuery.data;
 
-  const rows = data?.items.filter((item) => (kind === "" || item.kind === kind) && (method === "" || item.method === method));
+  const rows = paymentsQuery.isPlaceholderData ? undefined
+    : data?.items.filter((item) => (kind === "" || item.kind === kind) && (method === "" || item.method === method));
   const hasWebFilter = kind !== "" || method !== "";
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
   const firstRowNumber = data ? (data.page - 1) * data.pageSize + 1 : 0;
@@ -213,6 +214,7 @@ export function PaymentsScreen() {
                 ))}
               </Select>
             </div>
+            <p className="basis-full text-xs text-muted">Loại khoản và phương thức chỉ lọc trên từng trang.</p>
           </div>
 
           {emptyContent ? (
@@ -245,8 +247,9 @@ export function PaymentsScreen() {
           {data && data.total > 0 && (
             <div className="flex flex-wrap items-center gap-3 border-t border-line-soft px-4 py-3 text-[13px] text-muted">
               <span>
-                {data.items.length > 0
-                  ? `Hiển thị ${firstRowNumber} – ${firstRowNumber + data.items.length - 1} trong ${data.total} khoản`
+                {paymentsQuery.isPlaceholderData ? `Đang tải trang ${page}…`
+                  : hasWebFilter ? `${rows?.length ?? 0}/${data.items.length} khoản khớp trên trang ${data.page} · ${data.total} khoản trước khi lọc loại và phương thức`
+                  : data.items.length > 0 ? `Hiển thị ${firstRowNumber} – ${firstRowNumber + data.items.length - 1} trong ${data.total} khoản`
                   : `${data.total} khoản`}
               </span>
               <Pager page={page} totalPages={totalPages} onChange={goToPage} />
@@ -255,9 +258,6 @@ export function PaymentsScreen() {
         </Card>
       )}
 
-      {hasWebFilter && (
-        <p className="mt-3 text-xs text-muted">Bộ lọc khoản và phương thức chỉ áp dụng cho các dòng của trang đang xem.</p>
-      )}
       <p className="mt-3 text-xs text-muted">
         Lịch spa chỉ phát sinh khoản thanh toán khi hoàn tất. Lịch lưu trú có tối đa 2 khoản: tiền lưu trú và phí trả muộn.
       </p>

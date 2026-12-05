@@ -2,7 +2,6 @@
 
 // MW-05 vùng 7 – Cập nhật trạng thái (FR-EXE-05; BR-05) – UI-Screens.md. Quản lý chuyển lịch sang bước kế tiếp đúng vòng đời;
 // backend kiểm tra trình tự, quyền và điều kiện, web chỉ hiện nút của bước kế tiếp kèm lý do khóa.
-import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { StatusBadge } from "@/components/domain/status-badge";
 import { ErrorAlert } from "@/components/feedback/error-alert";
@@ -12,8 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import type { AppointmentDetail } from "@/lib/api/types";
-import { useAppointmentPhotos, useUpdateExecutionStatus, type ExecutionRequest } from "@/lib/queries/appointments";
-import { ROUTES } from "@/lib/routes";
+import { useAppointmentPayments, useAppointmentPhotos, useUpdateExecutionStatus, type ExecutionRequest } from "@/lib/queries/appointments";
+import { useCages } from "@/lib/queries/cages";
 import { toStoreDate, toStoreTime } from "@/lib/time";
 import { validateActualWeight, toWeightKg, type ActualWeightFormValues } from "../forms";
 import { formatStoreDate } from "../schedule";
@@ -25,11 +24,12 @@ import {
   type StatusUpdatePlan,
 } from "../status-update";
 import { useMinuteClock } from "../use-minute-clock";
+import { APPOINTMENT_PAYMENTS_ANCHOR } from "./appointment-payments-card";
 
 const REASON_ID = "status-update-reason";
 const WEIGHT_FIELD_ID = "status-update-weight";
 
-type StatusActionFormProps = { appointment: AppointmentDetail; plan: StatusUpdatePlan };
+type StatusActionFormProps = { appointment: AppointmentDetail; plan: StatusUpdatePlan; unpaid: boolean };
 
 /** Lý do nút bị khóa (`.btn-reason` của ui-demo). */
 function DisabledReason({ children }: { children: string }) {
@@ -54,7 +54,7 @@ function ActualCheckOutField() {
 }
 
 // Tách riêng để `key` theo bước làm mới ô nhập và lỗi cũ khi lịch sang bước khác (vd. sau khi đối chiếu cân nặng xong).
-function StatusActionForm({ appointment, plan }: StatusActionFormProps) {
+function StatusActionForm({ appointment, plan, unpaid }: StatusActionFormProps) {
   const { showSuccess } = useToast();
   const update = useUpdateExecutionStatus();
   const {
@@ -77,6 +77,7 @@ function StatusActionForm({ appointment, plan }: StatusActionFormProps) {
   }
 
   const submit = handleSubmit((values) => {
+    if (plan.lockReason) return;
     update.mutate(toRequest(values), {
       onSuccess: (result) => showSuccess(getSuccessMessage(plan.action, appointment, result)),
     });
@@ -85,6 +86,7 @@ function StatusActionForm({ appointment, plan }: StatusActionFormProps) {
   const error = update.error;
   const errorReason = error ? getErrorReason(plan.action, error) : null;
   const reason = plan.lockReason ?? errorReason;
+  const needsPayment = unpaid || (error && needsPaymentFirst(error));
 
   return (
     <form noValidate onSubmit={submit}>
@@ -120,13 +122,12 @@ function StatusActionForm({ appointment, plan }: StatusActionFormProps) {
 
       {plan.action === "checkOut" && <ActualCheckOutField />}
 
-      {error && !errorReason && <ErrorAlert error={error} className="mb-3" />}
-      {error && needsPaymentFirst(error) && (
+      {error && !errorReason && !unpaid && <ErrorAlert error={error} className="mb-3" />}
+      {needsPayment && (
         <p className="mb-3 text-[13px]">
-          <Link href={ROUTES.payments} className="font-semibold text-lagoon-700 underline">
-            Mở Thanh toán để ghi nhận khoản còn thiếu
-          </Link>
-          , rồi quay lại bấm lại nút này.
+          <a href={`#${APPOINTMENT_PAYMENTS_ANCHOR}`} className="font-semibold text-lagoon-700 underline">
+            Xem khoản cần thu của lịch này
+          </a>
         </p>
       )}
 
@@ -157,14 +158,24 @@ export function AppointmentStatusCard({ appointment }: { appointment: Appointmen
     liveStatus: appointment.status,
   });
   const plan = getStatusUpdatePlan(appointment, photos.data);
+  const paymentStep = plan?.action === "checkInHotel" || plan?.action === "checkOut";
+  const payments = useAppointmentPayments(appointment.appointmentId, paymentStep, paymentStep);
+  const cages = useCages({ enabled: plan?.action === "checkInHotel" && !!appointment.cageId });
 
   if (!plan) return null;
+  const unpaid = paymentStep && Boolean(payments.data?.some((item) =>
+    item.kind === (plan.action === "checkInHotel" ? "Stay" : "LateFee") && item.status === "Unpaid"));
+  const cage = cages.data?.items.find((item) => item.cageId === appointment.cageId);
+  const mismatchedCage = plan.action === "checkInHotel" && cage && cage.sizeGroup !== appointment.sizeGroup;
+  const lockReason = plan.lockReason ?? (mismatchedCage ? "Chuồng đã gán khác nhóm kích cỡ. Hãy đổi sang chuồng phù hợp."
+    : unpaid ? (plan.action === "checkInHotel" ? "Cần ghi nhận tiền lưu trú trước khi tiếp nhận." : "Cần ghi nhận phí trả muộn trước khi trả thú cưng.")
+    : null);
 
   return (
     <Card>
       <CardHeader title="Cập nhật trạng thái" />
       <CardBody>
-        <StatusActionForm key={plan.action} appointment={appointment} plan={plan} />
+        <StatusActionForm key={plan.action} appointment={appointment} plan={{ ...plan, lockReason }} unpaid={unpaid} />
       </CardBody>
     </Card>
   );
