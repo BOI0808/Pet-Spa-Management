@@ -1,0 +1,69 @@
+using System.Text.Json;
+using PetSpa.Api.Dtos;
+using PetSpa.Application.Security;
+using PetSpa.Domain.Exceptions;
+using FluentValidation;
+namespace PetSpa.Api.Middleware;
+
+// Bắt mọi lỗi chưa xử lý trong pipeline và trả error envelope thống nhất.
+// Phải đặt đầu pipeline (ngay sau builder.Build()) để bắt được lỗi của các middleware phía sau.
+public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
+{
+    public async Task InvokeAsync(HttpContext context)
+    {
+        try
+        {
+            await next(context);
+        }
+        // Response đã bắt đầu gửi thì không thể ghi lại status/body nữa: để lỗi đi tiếp.
+        catch (Exception exception) when (!context.Response.HasStarted)
+        {
+            await WriteErrorAsync(context, exception);
+        }
+    }
+
+    private async Task WriteErrorAsync(HttpContext context, Exception exception)
+    {
+        ErrorResponse? error = exception switch
+        {
+            BusinessException business => ErrorCatalog.Create(business.Code, business.Detail),
+            ValidationException validation => ErrorCatalog.Create(ErrorCodes.ValidationError, JoinMessages(validation)),
+            BadHttpRequestException { StatusCode: StatusCodes.Status413PayloadTooLarge } =>
+                ErrorCatalog.Create(ErrorCodes.ValidationError, "Tệp ảnh tối đa 50 MB."),
+            _ => null,
+        };
+
+        if (error is null)
+        {
+            // Lỗi không lường trước (hoặc mã lỗi chưa khai báo trong ErrorCatalog): 500, ghi log đầy đủ, không lộ chi tiết ra response.
+            logger.LogError(exception, "Lỗi hệ thống tại {Method} {Path}", context.Request.Method, context.Request.Path);
+            error = ErrorCatalog.Internal();
+        }
+         else if (error.Code is ErrorCodes.Unauthenticated or ErrorCodes.Forbidden)
+        {
+            LogSecurityEvent(context, error);
+        }
+        else
+        {
+            logger.LogWarning("Lỗi {ErrorCode} tại {Method} {Path}", error.Code, context.Request.Method, context.Request.Path);
+        }
+
+        context.Response.StatusCode = error.Status;
+        await context.Response.WriteAsJsonAsync(error, (JsonSerializerOptions?)null, "application/problem+json");
+    }
+
+        private void LogSecurityEvent(HttpContext context, ErrorResponse error)
+    {
+        var userId = context.User.FindFirst(TokenClaims.UserId)?.Value ?? "anonymous";
+        var role = context.User.FindFirst(TokenClaims.Role)?.Value ?? "none";
+        var clientIp = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+        logger.LogWarning(
+            "Sự kiện bảo mật: request bị từ chối {ErrorCode} tại {Method} {Path}, người dùng {UserId}, vai trò {Role}, IP {ClientIp}",
+            error.Code, context.Request.Method, context.Request.Path, userId, role, clientIp);
+    }
+
+    // Gộp thông báo của các rule không đạt thành một câu cho trường detail.
+    private static string JoinMessages(ValidationException exception) =>
+        string.Join(" ", exception.Errors.Select(failure => failure.ErrorMessage).Distinct());
+}
