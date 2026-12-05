@@ -11,7 +11,7 @@ using PetSpa.Application.Common;
 namespace PetSpa.Infrastructure.Persistence.Repositories;
 
 // Adapter của IAccountRepository. Thao tác chạm cả AppUser và Customer chạy trong một giao dịch (X-02).
-// Email chỉ lưu ở Customer.Email; AppUser.Email không dùng (DatabaseDesign 3.1).
+// Email lưu ở Customer.Email cho khách hàng và AppUser.Email cho quản lý (MW-11).
 public sealed class AccountRepository(UserManager<AppUser> userManager, AppDbContext db) : IAccountRepository
 {
     public async Task<Guid> CreateCustomerAccountAsync(
@@ -68,7 +68,7 @@ public sealed class AccountRepository(UserManager<AppUser> userManager, AppDbCon
                     staff?.FullName, null, null);
 
             default:
-                return new MeProfile(user.Id, user.UserName!, user.Role, null, null, null, null);
+                return new MeProfile(user.Id, user.UserName!, user.Role, null, null, null, user.Email);
         }
     }
 
@@ -114,6 +114,15 @@ public sealed class AccountRepository(UserManager<AppUser> userManager, AppDbCon
 
         staff.FullName = fullName;
         await db.SaveChangesAsync(ct);
+    }
+
+    public async Task UpdateManagerEmailAsync(Guid userId, string? email, CancellationToken ct = default)
+    {
+        var user = await userManager.FindByIdAsync(userId.ToString())
+            ?? throw new BusinessException(ErrorCodes.Unauthenticated);
+
+        var result = await userManager.SetEmailAsync(user, email);
+        if (!result.Succeeded) throw ToBusinessException(result);
     }
         public async Task<Guid> CreateWalkInAsync(string fullName, string phone, CancellationToken ct = default)
     {
