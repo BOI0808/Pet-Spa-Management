@@ -35,7 +35,10 @@ public sealed class AccountService(IAccountRepository accounts)
                 // phone và email chỉ áp dụng cho khách hàng (API-Notes mục 8 #10).
                 await accounts.UpdateStaffFullNameAsync(user.UserId, RequireFullName(fullName), ct);
                 break;
-            // Manager: AppUser không có họ tên nên không có gì để cập nhật.
+            case UserRole.Manager:
+                // Quản lý không có họ tên và số điện thoại riêng; chỉ cập nhật email (MW-11).
+                await accounts.UpdateManagerEmailAsync(user.UserId, NormalizeEmail(email), ct);
+                break;
         }
     }
 

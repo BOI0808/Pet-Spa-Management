@@ -49,6 +49,9 @@ public class AccountServiceUnlockBookingTests
         public Task UpdateStaffFullNameAsync(Guid userId, string fullName, CancellationToken ct = default) =>
             throw new NotImplementedException();
 
+        public Task UpdateManagerEmailAsync(Guid userId, string? email, CancellationToken ct = default) =>
+            throw new NotImplementedException();
+
         public Task<Guid> CreateWalkInAsync(string fullName, string phone, CancellationToken ct = default) =>
             throw new NotImplementedException();
     }

@@ -138,7 +138,7 @@ paths:
       tags: ["Xác thực & tài khoản"]
       operationId: updateMe
       summary: Cập nhật thông tin cá nhân của chính mình
-      description: "`fullName` bắt buộc với KH và nhân viên; QL không có họ tên (AppUser không có cột này) nên bỏ qua. `phone` chỉ áp dụng cho KH: cập nhật cả Customer.Phone và AppUser.UserName trong một giao dịch; vai trò khác bỏ qua `phone` (nhân viên do QL quản lý ở PUT /staff/{id})."
+      description: "`fullName` bắt buộc với KH và nhân viên; QL không có họ tên (AppUser không có cột này) nên bỏ qua. `phone` chỉ áp dụng cho KH: cập nhật cả Customer.Phone và AppUser.UserName trong một giao dịch; vai trò khác bỏ qua `phone` (nhân viên do QL quản lý ở PUT /staff/{id}). `email` áp dụng cho KH (Customer.Email) và QL (AppUser.Email, MW-11); nhân viên bỏ qua `email`."
       x-roles: [Đã đăng nhập]
       x-fr: [FR-ACC-03]
       requestBody:

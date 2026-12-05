@@ -23,6 +23,9 @@ public interface IAccountRepository
         Guid userId, string fullName, string? phone, string? email, CancellationToken ct = default);
 
     Task UpdateStaffFullNameAsync(Guid userId, string fullName, CancellationToken ct = default);
+
+    // Cập nhật email cho tài khoản quản lý trên AppUser.Email; email = null: xóa email (MW-11).
+    Task UpdateManagerEmailAsync(Guid userId, string? email, CancellationToken ct = default);
         // Customer.UserId = NULL, không tạo AppUser. Trùng số điện thoại -> DUPLICATE_CONTACT.
     Task<Guid> CreateWalkInAsync(string fullName, string phone, CancellationToken ct = default);
 
