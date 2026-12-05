@@ -27,6 +27,7 @@ public class PaymentServiceTests
         public Payment? Stored { get; set; }
         public AppointmentStatus AppointmentStatus { get; set; }
         public AppointmentStatus? LatestAppointmentStatus { get; set; }
+        public bool HasActualWeight { get; set; } = true;
 
         public Dictionary<Guid, List<Payment>> AppointmentPayments { get; } = [];
         public PagedResult<Payment> PagedResultToReturn { get; set; } = new([], 1, 20, 0);
@@ -44,6 +45,9 @@ public class PaymentServiceTests
 
         public Task<AppointmentStatus?> GetAppointmentStatusAsync(Guid appointmentId, CancellationToken ct = default) =>
             Task.FromResult(LatestAppointmentStatus ?? (AppointmentStatus?)AppointmentStatus);
+
+        public Task<bool> HasActualWeightAsync(Guid appointmentId, CancellationToken ct = default) =>
+            Task.FromResult(HasActualWeight);
 
         public Task<IReadOnlyList<Payment>> ListByAppointmentAsync(Guid appointmentId, CancellationToken ct = default)
         {
@@ -349,6 +353,21 @@ public class PaymentServiceTests
         var status = await fixture.Service.RecordCounterAsync(Receptionist, PaymentId, PaymentMethod.Cash, Due);
 
         Assert.Equal(PaymentStatus.Paid, status);
+    }
+
+    [Fact]
+    public async Task RecordCounterAsync_StayWithoutActualWeight_ThrowsPaymentNotDue()
+    {
+        var fixture = new Fixture();
+        var payment = NewPayment(PaymentKind.Stay);
+        fixture.Payments.Stored = payment;
+        fixture.Payments.AppointmentStatus = AppointmentStatus.Confirmed;
+        fixture.Payments.HasActualWeight = false;
+
+        await AssertErrorAsync(ErrorCodes.PaymentNotDue,
+            () => fixture.Service.RecordCounterAsync(Receptionist, PaymentId, PaymentMethod.Cash, Due));
+
+        Assert.Equal(PaymentStatus.Unpaid, payment.Status);
     }
 
     [Fact]

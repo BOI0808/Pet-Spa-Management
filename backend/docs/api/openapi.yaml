@@ -1176,7 +1176,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: "DUPLICATE_CAGE_CODE (đề xuất) — trùng mã chuồng."
+          description: "DUPLICATE_CAGE_CODE (trùng mã chuồng) hoặc CAGE_CONFLICT (đổi loài/nhóm kích cỡ khi chuồng còn lịch Đã xác nhận hoặc Đang lưu trú)."
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/ProblemDetails' } } }
   /cages/{id}/status:
     patch:

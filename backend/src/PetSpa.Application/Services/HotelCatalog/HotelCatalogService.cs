@@ -24,6 +24,20 @@ public sealed class HotelCatalogService(IHotelCatalogRepository repository)
 
     public async Task UpdateCageAsync(Guid cageId, CageUpdateInput input, CancellationToken ct = default)
     {
+        var cage = await repository.FindCageAsync(cageId, ct)
+            ?? throw new BusinessException(ErrorCodes.NotFound);
+
+        var targetSpecies = input.Species ?? cage.Species;
+        var targetSizeGroup = input.SizeGroup ?? cage.SizeGroup;
+
+        if ((targetSpecies != cage.Species || targetSizeGroup != cage.SizeGroup)
+            && await repository.HasIncompatibleActiveStayAsync(cageId, targetSpecies, targetSizeGroup, ct))
+        {
+            throw new BusinessException(
+                ErrorCodes.CageConflict,
+                "Không thể đổi loài hoặc nhóm kích cỡ vì chuồng đang có lịch lưu trú đã xác nhận hoặc đang lưu trú không tương thích.");
+        }
+
         var updated = await repository.UpdateCageAsync(cageId, input.Code?.Trim(), input.Species, input.SizeGroup, ct);
         if (!updated) throw new BusinessException(ErrorCodes.NotFound);
     }

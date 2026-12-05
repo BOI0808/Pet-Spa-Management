@@ -35,7 +35,7 @@ public sealed class CagesController(HotelCatalogService hotelCatalog) : Controll
     [HttpPut("{id}")]
     [Authorize(Policy = AuthorizationPolicies.Manager)]
     [EndpointSummary("Cập nhật chuồng")]
-    [EndpointDescription("Chỉ quản lý. Chỉ các trường được gửi mới được đổi. Mã chuồng trùng chuồng khác thì trả 409 DUPLICATE_CAGE_CODE.")]
+    [EndpointDescription("Chỉ quản lý. Chỉ các trường được gửi mới được đổi. Mã chuồng trùng chuồng khác trả 409 DUPLICATE_CAGE_CODE; đổi loài hoặc nhóm kích cỡ khi chuồng đang có lịch Đã xác nhận hoặc Đang lưu trú không tương thích trả 409 CAGE_CONFLICT.")]
     public async Task<IActionResult> Update(Guid id, CageUpdateRequest request, CancellationToken ct)
     {
         await hotelCatalog.UpdateCageAsync(id, request.ToInput(), ct);

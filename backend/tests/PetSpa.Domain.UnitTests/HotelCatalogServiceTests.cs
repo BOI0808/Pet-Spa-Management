@@ -14,6 +14,7 @@ public class HotelCatalogServiceTests
     {
         public List<Cage> Cages { get; set; } = [];
         public List<CageStatus> CageStatuses { get; set; } = [];
+        public List<(Guid CageId, AppointmentStatus Status, Species PetSpecies, SizeGroup SizeGroup)> AssignedStays { get; set; } = [];
 
         public Task AddCageAsync(Cage cage, CancellationToken ct = default)
         {
@@ -23,6 +24,16 @@ public class HotelCatalogServiceTests
             Cages.Add(cage);
             return Task.CompletedTask;
         }
+
+        public Task<Cage?> FindCageAsync(Guid cageId, CancellationToken ct = default) =>
+            Task.FromResult(Cages.FirstOrDefault(c => c.CageId == cageId));
+
+        public Task<bool> HasIncompatibleActiveStayAsync(
+            Guid cageId, Species targetSpecies, SizeGroup targetSizeGroup, CancellationToken ct = default) =>
+            Task.FromResult(AssignedStays.Any(s =>
+                s.CageId == cageId
+                && (s.Status == AppointmentStatus.Confirmed || s.Status == AppointmentStatus.InStay)
+                && (s.PetSpecies != targetSpecies || s.SizeGroup != targetSizeGroup)));
 
         public Task<bool> UpdateCageAsync(
             Guid cageId, string? code, Species? species, SizeGroup? sizeGroup, CancellationToken ct = default)
@@ -129,6 +140,72 @@ public class HotelCatalogServiceTests
             sut.SetCageActiveAsync(Guid.NewGuid(), false));
 
         Assert.Equal(ErrorCodes.NotFound, ex.Code);
+    }
+
+    [Fact]
+    public async Task UpdateCageAsync_WhenChangingSizeGroupWithInStay_ThrowsCageConflict()
+    {
+        var repo = new FakeHotelCatalogRepository();
+        var cage = new Cage { CageId = Guid.NewGuid(), Code = "QA-S01", Species = Species.Dog, SizeGroup = SizeGroup.Small, IsActive = true };
+        repo.Cages.Add(cage);
+        repo.AssignedStays.Add((cage.CageId, AppointmentStatus.InStay, Species.Dog, SizeGroup.Small));
+
+        var sut = new HotelCatalogService(repo);
+
+        var ex = await Assert.ThrowsAsync<BusinessException>(() =>
+            sut.UpdateCageAsync(cage.CageId, new CageUpdateInput(null, null, SizeGroup.Large)));
+
+        Assert.Equal(ErrorCodes.CageConflict, ex.Code);
+        Assert.Equal(SizeGroup.Small, cage.SizeGroup);
+    }
+
+    [Fact]
+    public async Task UpdateCageAsync_WhenChangingSpeciesWithConfirmedStay_ThrowsCageConflict()
+    {
+        var repo = new FakeHotelCatalogRepository();
+        var cage = new Cage { CageId = Guid.NewGuid(), Code = "QA-S02", Species = Species.Dog, SizeGroup = SizeGroup.Small, IsActive = true };
+        repo.Cages.Add(cage);
+        repo.AssignedStays.Add((cage.CageId, AppointmentStatus.Confirmed, Species.Dog, SizeGroup.Small));
+
+        var sut = new HotelCatalogService(repo);
+
+        var ex = await Assert.ThrowsAsync<BusinessException>(() =>
+            sut.UpdateCageAsync(cage.CageId, new CageUpdateInput(null, Species.Cat, null)));
+
+        Assert.Equal(ErrorCodes.CageConflict, ex.Code);
+        Assert.Equal(Species.Dog, cage.Species);
+    }
+
+    [Fact]
+    public async Task UpdateCageAsync_WhenOnlyChangingCodeWithInStay_UpdatesCode()
+    {
+        var repo = new FakeHotelCatalogRepository();
+        var cage = new Cage { CageId = Guid.NewGuid(), Code = "QA-S01", Species = Species.Dog, SizeGroup = SizeGroup.Small, IsActive = true };
+        repo.Cages.Add(cage);
+        repo.AssignedStays.Add((cage.CageId, AppointmentStatus.InStay, Species.Dog, SizeGroup.Small));
+
+        var sut = new HotelCatalogService(repo);
+
+        await sut.UpdateCageAsync(cage.CageId, new CageUpdateInput("QA-S01-NEW", Species.Dog, SizeGroup.Small));
+
+        Assert.Equal("QA-S01-NEW", cage.Code);
+        Assert.Equal(Species.Dog, cage.Species);
+        Assert.Equal(SizeGroup.Small, cage.SizeGroup);
+    }
+
+    [Fact]
+    public async Task UpdateCageAsync_WhenOnlyCompletedStayExists_UpdatesSizeGroup()
+    {
+        var repo = new FakeHotelCatalogRepository();
+        var cage = new Cage { CageId = Guid.NewGuid(), Code = "QA-S03", Species = Species.Dog, SizeGroup = SizeGroup.Small, IsActive = true };
+        repo.Cages.Add(cage);
+        repo.AssignedStays.Add((cage.CageId, AppointmentStatus.Completed, Species.Dog, SizeGroup.Small));
+
+        var sut = new HotelCatalogService(repo);
+
+        await sut.UpdateCageAsync(cage.CageId, new CageUpdateInput(null, null, SizeGroup.Large));
+
+        Assert.Equal(SizeGroup.Large, cage.SizeGroup);
     }
 }
 
