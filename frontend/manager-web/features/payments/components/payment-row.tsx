@@ -30,6 +30,7 @@ type PaymentRowProps = {
 export function PaymentRow({ payment, onRecord }: PaymentRowProps) {
   const isPaid = payment.status === "Paid";
   const needsWeightCheck = !isPaid && payment.kind === "Stay";
+  // shortcut: Tối đa 20 lượt tải chi tiết mỗi trang để kiểm BR-23, bỏ khi danh sách khoản thu trả đủ điều kiện thu lưu trú (G-07).
   const appointment = useAppointmentDetail(payment.appointmentId, { enabled: needsWeightCheck });
   let hold: string | null = null;
   if (needsWeightCheck) {

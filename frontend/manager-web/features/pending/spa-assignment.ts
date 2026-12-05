@@ -9,11 +9,11 @@ export function getCandidates(suggestions: SpaSuggestions): StaffSuggestion[] {
  * Lựa chọn đang có hiệu lực. Chưa chọn tay (`manualIds` là `null`) thì lấy những người được đề xuất; đã chọn tay thì giữ lại,
  * bỏ người không còn trong danh sách sau khi tải lại đề xuất và không vượt quá số nhân viên lịch cần.
  */
-export function resolveSelection(suggestions: SpaSuggestions, manualIds: readonly string[] | null, additional: readonly StaffSuggestion[] = []): string[] {
+export function resolveSelection(suggestions: SpaSuggestions, manualIds: readonly string[] | null): string[] {
   if (manualIds === null) {
     return suggestions.suggested.slice(0, suggestions.staffRequired).map((staff) => staff.staffId);
   }
-  const candidateIds = new Set([...getCandidates(suggestions), ...additional].map((staff) => staff.staffId));
+  const candidateIds = new Set(getCandidates(suggestions).map((staff) => staff.staffId));
   return manualIds.filter((staffId) => candidateIds.has(staffId)).slice(0, suggestions.staffRequired);
 }
 

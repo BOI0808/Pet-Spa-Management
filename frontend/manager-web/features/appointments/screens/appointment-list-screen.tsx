@@ -18,7 +18,7 @@ import { AppointmentListRow, cellClass } from "../components/appointment-list-ro
 import { APPOINTMENT_STATUS_ORDER, buildListHref, parseListFilters, type AppointmentListFilters } from "../list-params";
 
 const headCellClass =
-  "whitespace-nowrap border-b border-line bg-mist px-2.5 py-2.5 text-left text-xs font-semibold leading-4 text-muted";
+  "border-b border-line bg-mist px-1.5 py-2.5 text-left text-xs font-semibold leading-4 text-muted xl:whitespace-nowrap xl:px-2.5";
 
 function ListSkeleton() {
   return (
@@ -160,7 +160,10 @@ export function AppointmentListScreen() {
             />
           ) : (
             <div
-              className={`relative overflow-x-auto ${query.isPlaceholderData ? "opacity-60" : ""}`}
+              className={`relative min-w-0 max-w-full overflow-x-auto ${query.isPlaceholderData ? "opacity-60" : ""}`}
+              role="region"
+              aria-label="Bảng lịch hẹn"
+              tabIndex={0}
               aria-busy={query.isPlaceholderData || undefined}
             >
               <table className="w-full border-separate border-spacing-0 text-sm">

@@ -23,9 +23,9 @@ export async function createWorkShift(body: ShiftHours & { staffId: string }) {
 }
 
 export async function updateWorkShift(shiftId: string, body: ShiftHours) {
-  await apiClient.put(`/work-shifts/${shiftId}`, body);
+  await apiClient.put(`/work-shifts/${encodeURIComponent(shiftId)}`, body);
 }
 
 export async function deleteWorkShift(shiftId: string) {
-  await apiClient.delete(`/work-shifts/${shiftId}`);
+  await apiClient.delete(`/work-shifts/${encodeURIComponent(shiftId)}`);
 }

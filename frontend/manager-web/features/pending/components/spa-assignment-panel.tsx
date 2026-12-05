@@ -10,7 +10,6 @@ import { toApiError } from "@/lib/api/errors";
 import type { Appointment, Pet } from "@/lib/api/types";
 import { formatAppointmentCode } from "@/lib/format";
 import { useConfirmSpaAppointment, useSpaSuggestions } from "@/lib/queries/appointments";
-import { useStaff } from "@/lib/queries/staff";
 import { getCandidates, resolveSelection, toggleStaff } from "../spa-assignment";
 import { OutOfShiftDialog } from "./out-of-shift-dialog";
 import { RejectAppointmentDialog } from "./reject-appointment-dialog";
@@ -32,22 +31,17 @@ type SpaAssignmentPanelProps = {
 export function SpaAssignmentPanel({ appointment, pet, onProcessed }: SpaAssignmentPanelProps) {
   const { showSuccess, showError } = useToast();
   const suggestionQuery = useSpaSuggestions(appointment.appointmentId);
-  const staffQuery = useStaff();
   const confirm = useConfirmSpaAppointment();
   const [isRejectOpen, setIsRejectOpen] = useState(false);
   // `null` = chưa chọn tay, dùng những người được đề xuất. Panel được dựng lại (key) khi đổi lịch nên không cần đặt lại theo lịch.
   const [manualIds, setManualIds] = useState<string[] | null>(null);
-  // Có giá trị khi backend báo 409 STAFF_OUT_OF_SHIFT: mở MW-04·D2 và giữ lại `detail` của lỗi (lỗi trong `confirm` bị xóa khi gửi lại).
-  const [outOfShift, setOutOfShift] = useState<{ detail: string | null } | null>(null);
+  const [outOfShift, setOutOfShift] = useState<{ staffIds: string[]; staffNames: string } | null>(null);
 
   const suggestions = suggestionQuery.data;
   const recommended = suggestions ? getCandidates(suggestions) : [];
-  const recommendedIds = new Set(recommended.map((member) => member.staffId));
-  const additional = (staffQuery.data?.items ?? []).filter((member) =>
-    member.isActive && member.staffRole === "SpaStaff" && !recommendedIds.has(member.staffId));
-  const selectedIds = suggestions ? resolveSelection(suggestions, manualIds, additional) : [];
+  const selectedIds = suggestions ? resolveSelection(suggestions, manualIds) : [];
   const hasEnoughStaff = suggestions !== undefined && selectedIds.length === suggestions.staffRequired;
-  const canConfirm = hasEnoughStaff && !suggestionQuery.isFetching;
+  const canConfirm = hasEnoughStaff && suggestionQuery.isSuccess && !suggestionQuery.isFetching;
   // Lỗi ngoài ca đã có hộp thoại riêng nên không lặp lại trong thân thẻ.
   const confirmError = confirm.error && toApiError(confirm.error).code === "STAFF_OUT_OF_SHIFT" ? null : confirm.error;
 
@@ -58,14 +52,15 @@ export function SpaAssignmentPanel({ appointment, pet, onProcessed }: SpaAssignm
   }
 
   function submitConfirm(confirmOutOfShift: boolean) {
-    if (!suggestions || !hasEnoughStaff) return;
-    const staffNames = [...recommended, ...additional]
-      .filter((staff) => selectedIds.includes(staff.staffId))
+    if (confirmOutOfShift ? !outOfShift : !canConfirm) return;
+    const staffIds = outOfShift?.staffIds ?? selectedIds;
+    const staffNames = outOfShift?.staffNames ?? recommended
+      .filter((staff) => staffIds.includes(staff.staffId))
       .map((staff) => staff.fullName)
       .join(", ");
     const request = {
       appointmentId: appointment.appointmentId,
-      staffIds: selectedIds,
+      staffIds,
       ...(confirmOutOfShift ? { confirmOutOfShift: true as const } : {}),
     };
 
@@ -76,10 +71,11 @@ export function SpaAssignmentPanel({ appointment, pet, onProcessed }: SpaAssignm
         onProcessed(appointment.appointmentId);
       },
       onError: (error) => {
-        const apiError = toApiError(error);
-        const code = apiError.code;
-        // Người ngoài ca: hỏi lại Quản lý (MW-04·D2). Gửi lại kèm `confirmOutOfShift` mà vẫn lỗi thì đóng hộp thoại, lỗi hiện ở thân thẻ.
-        setOutOfShift(code === "STAFF_OUT_OF_SHIFT" && !confirmOutOfShift ? { detail: apiError.detail } : null);
+        const code = toApiError(error).code;
+        setOutOfShift(code === "STAFF_OUT_OF_SHIFT" && !confirmOutOfShift ? { staffIds, staffNames } : null);
+        if (code === "STAFF_OUT_OF_SHIFT" && confirmOutOfShift) {
+          showError("Không thể xác nhận nhân viên ngoài ca. Vui lòng chọn lại nhân viên.");
+        }
         // Danh sách đề xuất đã được tải lại (lỗi 409): bỏ lựa chọn tay để dùng lại người được đề xuất mới.
         if (code === "STAFF_CONFLICT" || code === "STAFF_COUNT_MISMATCH") setManualIds(null);
         // Lịch không còn chờ: danh sách được tải lại và lịch biến mất cùng thông báo lỗi tại chỗ, nên báo bằng toast để người dùng kịp đọc.
@@ -94,8 +90,6 @@ export function SpaAssignmentPanel({ appointment, pet, onProcessed }: SpaAssignm
         <SpaAppointmentSummary appointment={appointment} pet={pet} />
         <SpaStaffSection
           query={suggestionQuery}
-          additional={additional}
-          additionalError={staffQuery.isError ? () => void staffQuery.refetch() : undefined}
           selectedIds={selectedIds}
           onToggle={handleToggle}
         />
@@ -114,10 +108,12 @@ export function SpaAssignmentPanel({ appointment, pet, onProcessed }: SpaAssignm
 
       {outOfShift && (
         <OutOfShiftDialog
-          detail={outOfShift.detail}
           loading={confirm.isPending}
           onConfirm={() => submitConfirm(true)}
-          onClose={() => setOutOfShift(null)}
+          onClose={() => {
+            setOutOfShift(null);
+            void suggestionQuery.refetch();
+          }}
         />
       )}
 
