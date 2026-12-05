@@ -48,7 +48,7 @@ export function PhotoUpload({
     pick(event.dataTransfer.files);
   }
 
-  let border = "border-[#A9C3C8]";
+  let border = "border-[#B3BDBA]";
   if (dragging) border = "border-lagoon bg-lagoon-25";
   else if (highlighted || error) border = "border-danger";
 
@@ -66,7 +66,7 @@ export function PhotoUpload({
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
       >
-        <span className="grid size-11 place-items-center rounded-xl border border-line bg-white text-lagoon">
+        <span className="grid size-11 place-items-center rounded-[10px] border border-line bg-white text-lagoon">
           <Icon name="camera" className="size-5" />
         </span>
         <strong className="text-ink">{title}</strong>

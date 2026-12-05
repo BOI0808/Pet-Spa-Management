@@ -10,14 +10,14 @@ const TONE_CLASS: Record<BadgeTone, string> = {
   "st-4": "bg-st-active-bg text-st-active",
   "st-5": "bg-st-completed-bg text-st-completed",
   "st-6": "bg-st-cancelled-bg text-st-cancelled",
-  "pay-0": "bg-[#fff1cc] text-[#7a4b00]",
+  "pay-0": "bg-st-pending-bg text-st-pending",
   "pay-1": "bg-success-50 text-success",
   neutral: "bg-line-soft text-muted",
 };
 
 const SIZE_CLASS = {
-  md: "h-6 px-2.5 text-xs",
-  lg: "h-7 px-3 text-[13px]",
+  md: "h-6 px-2 text-xs",
+  lg: "h-7 px-2.5 text-[13px]",
 } as const;
 
 type BadgeProps = { tone: BadgeTone; size?: keyof typeof SIZE_CLASS; children: ReactNode };
@@ -26,7 +26,7 @@ type BadgeProps = { tone: BadgeTone; size?: keyof typeof SIZE_CLASS; children: R
 export function Badge({ tone, size = "md", children }: BadgeProps) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full font-semibold leading-none before:size-1.5 before:rounded-full before:bg-current before:opacity-75 before:content-[''] ${TONE_CLASS[tone]} ${SIZE_CLASS[size]}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md font-semibold leading-none before:size-1.5 before:rounded-full before:bg-current before:content-[''] ${TONE_CLASS[tone]} ${SIZE_CLASS[size]}`}
     >
       {children}
     </span>

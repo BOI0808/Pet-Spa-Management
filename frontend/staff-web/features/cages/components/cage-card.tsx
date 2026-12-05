@@ -38,7 +38,7 @@ export function CageCard({ cage, dueToday, stayAppointmentId, today }: CageCardP
 
   return (
     <li
-      className={`flex min-h-[168px] flex-col gap-2.5 rounded-2xl border p-3.5 ${CARD_CLASS[state]} ${
+      className={`flex min-h-[168px] flex-col gap-2.5 rounded-[14px] border p-3.5 ${CARD_CLASS[state]} ${
         dueToday ? "border-apricot!" : ""
       }`}
     >

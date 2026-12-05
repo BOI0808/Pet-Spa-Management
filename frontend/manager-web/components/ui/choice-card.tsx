@@ -14,13 +14,13 @@ type ChoiceCardProps = Omit<ComponentProps<"input">, "type" | "className" | "chi
 export function ChoiceCard({ showDot = false, className = "", children, ...input }: ChoiceCardProps) {
   return (
     <label
-      className={`flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-line bg-white px-3.5 py-3 transition-colors hover:border-[#A9C6CB] has-checked:border-lagoon has-checked:bg-lagoon-25 has-checked:shadow-[inset_0_0_0_1px_var(--color-lagoon)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-lagoon/40 ${className}`}
+      className={`flex min-w-0 cursor-pointer items-center gap-3 rounded-[10px] border border-line bg-white px-3.5 py-3 transition-colors hover:border-[#C5CDCA] has-checked:border-lagoon has-checked:bg-lagoon-25 has-checked:shadow-[inset_0_0_0_1px_var(--color-lagoon)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-lagoon/40 ${className}`}
     >
       <input type="radio" className="peer sr-only" {...input} />
       {showDot && (
         <span
           aria-hidden="true"
-          className="grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] border-[#9DB3B8] bg-white after:hidden after:size-[9px] after:rounded-full after:bg-lagoon peer-checked:border-lagoon peer-checked:after:block"
+          className="grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] border-[#A3AEAB] bg-white after:hidden after:size-[9px] after:rounded-full after:bg-lagoon peer-checked:border-lagoon peer-checked:after:block"
         />
       )}
       {children}

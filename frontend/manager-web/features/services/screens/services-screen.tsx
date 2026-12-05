@@ -100,7 +100,7 @@ export function ServicesScreen() {
         </Card>
       ) : (
         <Card>
-          <div className="overflow-x-auto rounded-2xl">
+          <div className="overflow-x-auto rounded-[14px]">
             <table className="w-full border-separate border-spacing-0 text-sm">
               <thead>
                 <tr>

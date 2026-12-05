@@ -24,7 +24,7 @@ type TagProps = {
 export function Tag({ tone = "default", wrap = false, children }: TagProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[7px] px-[9px] text-xs ${
+      className={`inline-flex items-center gap-1.5 rounded-md px-2 text-xs ${
         wrap ? "min-h-6 py-[3px]" : "h-6 whitespace-nowrap"
       } ${TONE_CLASS[tone]}`}
     >

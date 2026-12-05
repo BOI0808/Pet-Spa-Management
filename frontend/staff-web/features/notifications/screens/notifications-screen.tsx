@@ -33,7 +33,7 @@ function NotificationListSkeleton() {
             key={index}
             className="grid grid-cols-[40px_minmax(0,1fr)] gap-3.5 border-b border-line-soft px-5 py-4 last:border-b-0"
           >
-            <Skeleton className="size-10 rounded-xl" />
+            <Skeleton className="size-10 rounded-[10px]" />
             <div>
               <Skeleton className="h-4 w-48 max-w-full" />
               <Skeleton className="mt-2 h-3.5 w-80 max-w-full" />

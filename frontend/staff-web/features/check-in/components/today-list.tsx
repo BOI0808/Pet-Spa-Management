@@ -29,16 +29,16 @@ function TodayItem({ appointment, today, selected }: { appointment: Appointment;
         replace
         scroll={false}
         aria-current={selected ? "true" : undefined}
-        className={`grid grid-cols-[64px_minmax(0,1fr)] items-stretch overflow-hidden rounded-xl border bg-white text-ink transition-colors hover:border-[#9ec4c9] ${
+        className={`grid grid-cols-[64px_minmax(0,1fr)] items-stretch overflow-hidden rounded-[10px] border bg-white text-ink transition-colors hover:border-[#c5cdca] ${
           selected ? "border-lagoon shadow-[inset_0_0_0_1px_var(--color-lagoon)]" : "border-line"
         }`}
       >
         <span
           className={`flex h-full flex-col items-center justify-center border-r border-dashed border-line py-2 text-center ${
-            isHotel ? "bg-[#f1effc]" : "bg-lagoon-25"
+            isHotel ? "bg-[#f0eff9]" : "bg-lagoon-25"
           }`}
         >
-          <b className={`text-[15px] tabular-nums ${isHotel ? "text-[#4a3fa6]" : "text-lagoon-700"}`}>
+          <b className={`text-[15px] tabular-nums ${isHotel ? "text-[#433b92]" : "text-lagoon-700"}`}>
             {toStoreTime(rowMoment(appointment, today).iso)}
           </b>
           <span className="text-[11px] text-muted">{stubLabel(appointment, today)}</span>
@@ -78,7 +78,7 @@ export function TodayList({ appointments, isPending, error, selectedId, today }:
     content = (
       <div aria-busy="true" aria-label="Đang tải lịch hẹn" className="flex flex-col gap-2">
         {[0, 1, 2].map((index) => (
-          <Skeleton key={index} className="h-[58px] rounded-xl" />
+          <Skeleton key={index} className="h-[58px] rounded-[10px]" />
         ))}
       </div>
     );

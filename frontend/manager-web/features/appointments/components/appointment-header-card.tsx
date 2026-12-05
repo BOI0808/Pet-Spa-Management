@@ -50,7 +50,7 @@ export function AppointmentHeaderCard({ appointment }: AppointmentHeaderCardProp
         {pet ? (
           <PetAvatar species={pet.species} size="lg" />
         ) : (
-          <span aria-hidden="true" className="size-[72px] shrink-0 rounded-[22px] bg-line-soft" />
+          <span aria-hidden="true" className="size-[72px] shrink-0 rounded-[18px] bg-line-soft" />
         )}
         <div className="min-w-40 flex-1">
           <div className="flex flex-wrap items-center gap-2.5">

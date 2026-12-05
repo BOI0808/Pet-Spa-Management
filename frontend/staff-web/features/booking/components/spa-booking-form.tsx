@@ -67,7 +67,7 @@ function ServiceCard({ pet, services, isPending, error, onRetry, selectedIds, on
     content = (
       <div aria-busy="true" aria-label="Đang tải dịch vụ" className="grid grid-cols-2 gap-2 max-[640px]:grid-cols-1">
         {[0, 1, 2, 3].map((index) => (
-          <Skeleton key={index} className="h-[70px] rounded-xl" />
+          <Skeleton key={index} className="h-[70px] rounded-[10px]" />
         ))}
       </div>
     );
@@ -251,7 +251,7 @@ export function SpaBookingForm({ customerId, pet, petCard, notice }: SpaBookingF
     slotContent = (
       <div aria-busy="true" aria-label="Đang tải khung giờ" className="grid grid-cols-5 gap-2 max-[640px]:grid-cols-3">
         {Array.from({ length: 10 }, (_, index) => (
-          <Skeleton key={index} className="h-[58px] rounded-xl" />
+          <Skeleton key={index} className="h-[58px] rounded-[10px]" />
         ))}
       </div>
     );
@@ -333,7 +333,7 @@ export function SpaBookingForm({ customerId, pet, petCard, notice }: SpaBookingF
         ) : (
           <p className="py-2 text-muted">Chưa chọn dịch vụ.</p>
         )}
-        <div className="mt-2 rounded-xl bg-mist px-3 py-2.5 text-[13px]">
+        <div className="mt-2 rounded-[10px] bg-mist px-3 py-2.5 text-[13px]">
           <SumFact label="Thời gian">{timeText}</SumFact>
           <SumFact label="Số nhân viên cần">{staffText}</SumFact>
         </div>

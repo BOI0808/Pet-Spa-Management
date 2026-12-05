@@ -44,11 +44,11 @@ export function Overlay({ labelledBy, onClose, locked = false, align = "center",
         event.preventDefault();
         if (!locked) onClose();
       }}
-      // Nền mờ `rgba(20,50,58,0.45)` theo `.overlay` của ui-demo. `dialog` phủ kín màn hình nên bấm ra ngoài khung nội dung chính là bấm vào chính nó.
+      // Nền mờ `rgba(22,32,30,0.42)` theo `.overlay` của ui-demo. `dialog` phủ kín màn hình nên bấm ra ngoài khung nội dung chính là bấm vào chính nó.
       onClick={(event) => {
         if (event.target === event.currentTarget && !locked) onClose();
       }}
-      className={`fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent text-ink backdrop:bg-[rgba(20,50,58,0.45)] ${
+      className={`fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent text-ink backdrop:bg-[rgba(22,32,30,0.42)] ${
         align === "right" ? "justify-end p-0" : "items-center justify-center p-5"
       } open:flex`}
     >

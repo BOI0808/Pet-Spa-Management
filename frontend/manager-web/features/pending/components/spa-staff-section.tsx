@@ -43,8 +43,8 @@ export function SpaStaffSection({ query, selectedIds, onToggle }: SpaStaffSectio
     if (query.isPending) {
       return (
         <div className="flex flex-col gap-2.5">
-          <Skeleton className="h-[66px] rounded-xl" />
-          <Skeleton className="h-[66px] rounded-xl" />
+          <Skeleton className="h-[66px] rounded-[10px]" />
+          <Skeleton className="h-[66px] rounded-[10px]" />
         </div>
       );
     }

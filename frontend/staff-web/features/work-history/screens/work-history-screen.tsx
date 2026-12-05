@@ -92,7 +92,7 @@ export function WorkHistoryScreen() {
         id="work-history-month"
         value={month}
         onChange={(event) => changeMonth(event.target.value)}
-        className="h-11 w-[180px] cursor-pointer rounded-xl border border-line bg-white px-3 text-sm text-ink hover:border-[#a9c6cb] max-[640px]:w-full"
+        className="h-11 w-[180px] cursor-pointer rounded-[10px] border border-line bg-white px-3 text-sm text-ink hover:border-line-strong max-[640px]:w-full"
       >
         {months.map((value) => (
           <option key={value} value={value}>

@@ -192,10 +192,10 @@ export function AppointmentDetailSkeleton() {
           <Skeleton className="mt-2 h-4 w-80 max-w-full" />
         </div>
       </div>
-      <Skeleton className="mb-4 h-24 w-full rounded-2xl" />
+      <Skeleton className="mb-4 h-24 w-full rounded-[14px]" />
       <div className={splitClass}>
-        <Skeleton className="h-56 w-full rounded-2xl" />
-        <Skeleton className="h-56 w-full rounded-2xl" />
+        <Skeleton className="h-56 w-full rounded-[14px]" />
+        <Skeleton className="h-56 w-full rounded-[14px]" />
       </div>
     </div>
   );

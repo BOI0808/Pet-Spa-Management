@@ -24,8 +24,8 @@ import {
  * Viền thẻ kết quả theo `tt-ok` / `tt-loi` của ui-demo (cùng màu viền `.alert-success` / `.alert-danger`, như
  * `components/feedback/alert.tsx`). Chưa có token `@theme` cho viền này nên giữ đúng giá trị ui-demo ở một chỗ.
  */
-const SUCCESS_BORDER = "border-[#BFE0CA]";
-const DANGER_BORDER = "border-[#EFC3BE]";
+const SUCCESS_BORDER = "border-[#C6E0CF]";
+const DANGER_BORDER = "border-[#EFCCC7]";
 
 export type PaymentCheckState = "checking" | "paid" | "unpaid";
 
@@ -90,7 +90,7 @@ export function PaymentResultCard({ appointment, state, spaPayment, canPayOnline
       <div
         role="status"
         aria-live="polite"
-        className="mb-4 flex items-center gap-4 rounded-2xl border border-line bg-white p-5"
+        className="mb-4 flex items-center gap-4 rounded-[14px] border border-line bg-white p-5"
       >
         <span aria-hidden="true" className="size-6 shrink-0 animate-spin rounded-full border-[3px] border-lagoon/30 border-t-lagoon" />
         <div>
@@ -107,7 +107,7 @@ export function PaymentResultCard({ appointment, state, spaPayment, canPayOnline
     return (
       <div
         role="status"
-        className={`mb-4 flex items-center gap-4 rounded-2xl border ${SUCCESS_BORDER} bg-success-50 p-5 max-[640px]:flex-col max-[640px]:items-start`}
+        className={`mb-4 flex items-center gap-4 rounded-[14px] border ${SUCCESS_BORDER} bg-success-50 p-5 max-[640px]:flex-col max-[640px]:items-start`}
       >
         <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full bg-success text-white">
           <Icon name="check" className="size-7" />
@@ -132,7 +132,7 @@ export function PaymentResultCard({ appointment, state, spaPayment, canPayOnline
   return (
     <div
       role="alert"
-      className={`mb-4 flex items-center gap-4 rounded-2xl border ${DANGER_BORDER} bg-danger-50 p-5 max-[640px]:flex-col max-[640px]:items-start`}
+      className={`mb-4 flex items-center gap-4 rounded-[14px] border ${DANGER_BORDER} bg-danger-50 p-5 max-[640px]:flex-col max-[640px]:items-start`}
     >
       <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full bg-danger text-white">
         <Icon name="x" className="size-7" />

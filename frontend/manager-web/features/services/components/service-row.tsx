@@ -39,7 +39,7 @@ export function ServiceRow({ service, onEdit, onStop }: ServiceRowProps) {
 
   return (
     // Rê chuột đổi nền cả dòng: `.table tbody tr:hover td` của ui-demo.
-    <tr className={`[&:hover>td]:bg-[#F8FBFB] ${service.isActive ? "" : "opacity-70"}`}>
+    <tr className={`[&:hover>td]:bg-[#F8FAF9] ${service.isActive ? "" : "opacity-70"}`}>
       <td className={cellClass}>
         <div className="font-semibold">{service.name}</div>
         {service.description && <div className="text-xs text-muted">{service.description}</div>}

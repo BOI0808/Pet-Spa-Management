@@ -48,7 +48,7 @@ export function HotelCageSection({ query, nights, cages, selectedCageId, onSelec
   }, [isInvalidTransition, queryClient]);
 
   function renderContent() {
-    if (query.isPending) return <Skeleton className="h-[66px] rounded-xl" />;
+    if (query.isPending) return <Skeleton className="h-[66px] rounded-[10px]" />;
 
     if (query.isError) {
       if (isForbiddenError(query.error)) {
@@ -124,7 +124,7 @@ export function HotelCageSection({ query, nights, cages, selectedCageId, onSelec
               </ChoiceCard>
             ) : (
               // Chuồng cùng loài khác nhóm: chỉ để tham khảo, không chọn được.
-              <div key={item.cageId} className="flex min-w-0 items-center gap-3 rounded-xl border border-line bg-white px-3.5 py-3 opacity-50">
+              <div key={item.cageId} className="flex min-w-0 items-center gap-3 rounded-[10px] border border-line bg-white px-3.5 py-3 opacity-50">
                 <div className="min-w-0 grow">
                   <span className="text-base font-semibold">{item.code}</span>
                   <div className="break-words text-xs text-muted">{describe(item)}</div>

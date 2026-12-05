@@ -17,7 +17,7 @@ export function DateStrip({ name, label, dates, value, onChange }: DateStripProp
       {dates.map((date) => (
         <label
           key={date}
-          className="relative w-[78px] flex-none cursor-pointer rounded-xl border border-line bg-white py-2.5 text-center text-ink transition-colors hover:border-[#A9C6CB] has-checked:border-lagoon has-checked:bg-lagoon has-checked:text-white has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-lagoon/40"
+          className="relative w-[76px] flex-none cursor-pointer rounded-[10px] border border-line bg-white py-2.5 text-center text-ink transition-colors hover:border-line-strong has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-lagoon/40"
         >
           <input
             type="radio"
@@ -28,10 +28,10 @@ export function DateStrip({ name, label, dates, value, onChange }: DateStripProp
             aria-label={formatWeekdayDayMonth(date)}
             className="peer sr-only"
           />
-          <span className="block text-xs leading-4 text-muted peer-checked:text-[#BFE3E6]">
+          <span className="block text-xs leading-4 text-muted peer-checked:text-[#B4BEBB]">
             {formatWeekdayShort(date)}
           </span>
-          <span className="block text-[17px] font-bold leading-6 tabular-nums">{formatDayMonth(date)}</span>
+          <span className="block text-lg font-semibold leading-6 tracking-[-0.01em] tabular-nums">{formatDayMonth(date)}</span>
         </label>
       ))}
     </div>

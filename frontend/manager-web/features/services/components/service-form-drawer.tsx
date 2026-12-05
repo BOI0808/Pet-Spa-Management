@@ -128,7 +128,7 @@ export function ServiceFormDrawer({ service, onClose }: ServiceFormDrawerProps) 
                 // `.chip` của ui-demo: nút tròn, đang chọn thì nền Ink; input thật ẩn bên trong để bàn phím chọn được (Design-System 4.1).
                 <label
                   key={species}
-                  className="inline-flex h-[34px] cursor-pointer items-center whitespace-nowrap rounded-full border border-line bg-white px-3.5 text-[13px] font-medium hover:border-[#A9C6CB] has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:outline-[3px] has-focus-visible:outline-lagoon/40"
+                  className="inline-flex h-[34px] cursor-pointer items-center whitespace-nowrap rounded-lg border border-line bg-white px-3.5 text-[13px] font-medium hover:border-[#C5CDCA] has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:outline-[3px] has-focus-visible:outline-lagoon/40"
                 >
                   <input
                     type="checkbox"

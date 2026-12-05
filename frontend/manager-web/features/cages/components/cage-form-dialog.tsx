@@ -99,10 +99,10 @@ export function CageFormDialog({ cage, onClose }: CageFormDialogProps) {
   return (
     <Overlay labelledBy={titleId} onClose={onClose} locked={isPending}>
       {/* Khung `.modal` của ui-demo, cùng kích thước và hoạt ảnh với ConfirmDialog. */}
-      <div className="max-h-[calc(100vh-40px)] w-full max-w-[480px] animate-pop-in overflow-auto rounded-2xl bg-white shadow-pop">
+      <div className="max-h-[calc(100vh-40px)] w-full max-w-[480px] animate-pop-in overflow-auto rounded-[14px] bg-white shadow-pop">
         <div className="flex items-start gap-3.5 px-5 pt-5">
           {/* Ô biểu tượng tông teal: `.mh-icon.teal` của ui-demo. */}
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-lagoon-50 text-lagoon">
+          <span className="grid size-11 shrink-0 place-items-center rounded-[10px] bg-lagoon-50 text-lagoon">
             <Icon name="grid" className="size-[22px]" />
           </span>
           <div className="min-w-0">

@@ -73,7 +73,7 @@ export function LockedCustomersScreen() {
           {customers?.length === 0 ? (
             <EmptyState icon="lock" title="Không có khách nào bị khóa." description="Khách vắng mặt quá 3 lần trong 30 ngày sẽ hiện ở đây." />
           ) : (
-            <div className="overflow-x-auto rounded-2xl">
+            <div className="overflow-x-auto rounded-[14px]">
               <table className="w-full border-separate border-spacing-0 text-sm">
                 <thead>
                   <tr>
