@@ -10,6 +10,7 @@ import { toApiError } from "@/lib/api/errors";
 import type { Appointment, Pet } from "@/lib/api/types";
 import { formatAppointmentCode } from "@/lib/format";
 import { useConfirmSpaAppointment, useSpaSuggestions } from "@/lib/queries/appointments";
+import { useStaff } from "@/lib/queries/staff";
 import { getCandidates, resolveSelection, toggleStaff } from "../spa-assignment";
 import { OutOfShiftDialog } from "./out-of-shift-dialog";
 import { RejectAppointmentDialog } from "./reject-appointment-dialog";
@@ -31,6 +32,7 @@ type SpaAssignmentPanelProps = {
 export function SpaAssignmentPanel({ appointment, pet, onProcessed }: SpaAssignmentPanelProps) {
   const { showSuccess, showError } = useToast();
   const suggestionQuery = useSpaSuggestions(appointment.appointmentId);
+  const staffQuery = useStaff();
   const confirm = useConfirmSpaAppointment();
   const [isRejectOpen, setIsRejectOpen] = useState(false);
   // `null` = chưa chọn tay, dùng những người được đề xuất. Panel được dựng lại (key) khi đổi lịch nên không cần đặt lại theo lịch.
@@ -39,7 +41,11 @@ export function SpaAssignmentPanel({ appointment, pet, onProcessed }: SpaAssignm
   const [outOfShift, setOutOfShift] = useState<{ detail: string | null } | null>(null);
 
   const suggestions = suggestionQuery.data;
-  const selectedIds = suggestions ? resolveSelection(suggestions, manualIds) : [];
+  const recommended = suggestions ? getCandidates(suggestions) : [];
+  const recommendedIds = new Set(recommended.map((member) => member.staffId));
+  const additional = (staffQuery.data?.items ?? []).filter((member) =>
+    member.isActive && member.staffRole === "SpaStaff" && !recommendedIds.has(member.staffId));
+  const selectedIds = suggestions ? resolveSelection(suggestions, manualIds, additional) : [];
   const hasEnoughStaff = suggestions !== undefined && selectedIds.length === suggestions.staffRequired;
   const canConfirm = hasEnoughStaff && !suggestionQuery.isFetching;
   // Lỗi ngoài ca đã có hộp thoại riêng nên không lặp lại trong thân thẻ.
@@ -53,7 +59,7 @@ export function SpaAssignmentPanel({ appointment, pet, onProcessed }: SpaAssignm
 
   function submitConfirm(confirmOutOfShift: boolean) {
     if (!suggestions || !hasEnoughStaff) return;
-    const staffNames = getCandidates(suggestions)
+    const staffNames = [...recommended, ...additional]
       .filter((staff) => selectedIds.includes(staff.staffId))
       .map((staff) => staff.fullName)
       .join(", ");
@@ -86,7 +92,13 @@ export function SpaAssignmentPanel({ appointment, pet, onProcessed }: SpaAssignm
     <>
       <div className="flex flex-col gap-5 border-t border-line-soft p-5">
         <SpaAppointmentSummary appointment={appointment} pet={pet} />
-        <SpaStaffSection query={suggestionQuery} selectedIds={selectedIds} onToggle={handleToggle} />
+        <SpaStaffSection
+          query={suggestionQuery}
+          additional={additional}
+          additionalError={staffQuery.isError ? () => void staffQuery.refetch() : undefined}
+          selectedIds={selectedIds}
+          onToggle={handleToggle}
+        />
         <ErrorAlert error={confirmError} />
       </div>
 

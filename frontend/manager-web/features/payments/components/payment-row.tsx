@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/button";
 import type { Payment } from "@/lib/api/types";
 import { formatAppointmentCode, formatDayMonth, formatMoney } from "@/lib/format";
 import { PAYMENT_KIND_LABELS, PAYMENT_METHOD_LABELS } from "@/lib/labels";
+import { useAppointmentDetail } from "@/lib/queries/appointments";
 import { ROUTES } from "@/lib/routes";
 import { toStoreDate, toStoreTime } from "@/lib/time";
+import { getStayPaymentHold } from "../eligibility";
 
 export const cellClass = "border-b border-line-soft px-3.5 py-3 align-middle";
 
@@ -23,10 +25,18 @@ type PaymentRowProps = {
 /**
  * Một dòng của bảng MW-10 (vùng 3). `Payment` chưa có tên thú cưng, tên khách, người xác nhận (G-07)
  * nên cột Lịch hẹn chỉ có mã, liên kết sang MW-05; cột Ghi nhận chỉ có phương thức và thời điểm.
- * Khoản `Unpaid` có nút “Ghi nhận”; backend quyết định có đến thời điểm thu chưa (BR-07), web không tự chặn.
+ * Khoản lưu trú chưa thu dùng dữ liệu chi tiết để kiểm bước đối chiếu cân nặng (BR-23).
  */
 export function PaymentRow({ payment, onRecord }: PaymentRowProps) {
   const isPaid = payment.status === "Paid";
+  const needsWeightCheck = !isPaid && payment.kind === "Stay";
+  const appointment = useAppointmentDetail(payment.appointmentId, { enabled: needsWeightCheck });
+  let hold: string | null = null;
+  if (needsWeightCheck) {
+    if (appointment.isError) hold = "Chưa kiểm tra được điều kiện thu";
+    else if (appointment.data) hold = getStayPaymentHold(payment, appointment.data);
+    else hold = "Đang kiểm tra điều kiện thu…";
+  }
 
   return (
     // Rê chuột đổi nền cả dòng: `.table tbody tr:hover td` của ui-demo.
@@ -52,7 +62,9 @@ export function PaymentRow({ payment, onRecord }: PaymentRowProps) {
         )}
       </td>
       <td className={`${cellClass} whitespace-nowrap text-right`}>
-        {!isPaid && (
+        {hold ? (
+          <span className="block min-w-32 whitespace-normal text-xs text-muted">{hold}</span>
+        ) : !isPaid && (
           <Button variant="secondary" size="sm" onClick={() => onRecord(payment)}>
             Ghi nhận
           </Button>

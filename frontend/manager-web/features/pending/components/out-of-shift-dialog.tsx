@@ -18,6 +18,7 @@ type OutOfShiftDialogProps = {
  * Hiện khi xác nhận lịch spa bị 409 STAFF_OUT_OF_SHIFT; “Vẫn xác nhận” gửi lại cùng danh sách nhân viên kèm `confirmOutOfShift: true`.
  */
 export function OutOfShiftDialog({ detail, loading, onConfirm, onClose }: OutOfShiftDialogProps) {
+  const message = detail?.replace(/\s*Gửi confirmOutOfShift\s*=\s*true[\s\S]*$/u, "").trim();
   return (
     <ConfirmDialog
       title="Nhân viên ngoài ca làm"
@@ -29,8 +30,8 @@ export function OutOfShiftDialog({ detail, loading, onConfirm, onClose }: OutOfS
       onConfirm={onConfirm}
       onClose={onClose}
     >
-      <p>Nhân viên này nằm ngoài ca làm, bạn vẫn muốn chọn?</p>
-      {detail && <p className="mt-2 text-muted">{detail}</p>}
+      <p>Có nhân viên không có ca làm phủ khung giờ này. Bạn vẫn muốn phân công?</p>
+      {message && <p className="mt-2 text-muted">{message}</p>}
     </ConfirmDialog>
   );
 }
