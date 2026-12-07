@@ -201,8 +201,8 @@ export function ServicesCard({
     complete.mutate(appointmentId, {
       onSuccess: () => {
         showSuccess(`Đã hoàn tất ${formatAppointmentCode(appointmentId)}. Bàn giao ${petName} ra quầy.`);
-        // UI-Screens: hoàn tất → SW-12 Lịch sử công việc. SW-12 làm ở thẻ 132; tới lúc đó về SW-02 Lịch hẹn.
-        router.push(ROUTES.appointments);
+        // UI-Screens SW-11 “Hành vi”: hoàn tất → SW-12 Lịch sử công việc.
+        router.push(ROUTES.workHistory);
       },
       onError: handleActionError("complete"),
     });
