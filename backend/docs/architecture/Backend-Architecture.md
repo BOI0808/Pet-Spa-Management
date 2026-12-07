@@ -1,6 +1,8 @@
 # Backend Architecture – Hệ thống quản lý spa thú cưng
 
-Kiến trúc backend ASP.NET Core Web API · Phiên bản 1.0 · Ngày lập: 15/10/2026
+Kiến trúc backend ASP.NET Core Web API · Phiên bản 1.1 · Ngày lập: 15/10/2026 · Cập nhật bàn giao: 07/12/2026 (ID 181 – WBS 1.9.2)
+
+> **Bản 1.1 (bàn giao):** đối chiếu với mã nguồn nhánh `develop` tại commit `02fe540`. Cấu trúc solution (3.6) ghi theo mã nguồn thật; hiện trạng từng hạng mục và các điểm thiết kế chưa hiện thực tổng hợp ở mục 15. Các mục khác giữ nguyên nội dung thiết kế, chỗ nào khác mã nguồn có ghi chú "Hiện trạng".
 
 Căn cứ: *Requirements & Business Analysis v2* (viết tắt **R2**) và *System Analysis & UI Design v1.3* (viết tắt **SA**). Mã FR, BR, BP, A, C, R, D, UC, X-xx giữ nguyên theo hai tài liệu; số mục dẫn kèm tiền tố (ví dụ SA 4.2, R2 5.2).
 
@@ -144,19 +146,51 @@ Nhóm theo SA 3.1; phân bổ use case theo BP của SA 2.2 (Đề xuất – t�
 | Giao dịch và khóa đồng thời | Bắt đầu/kết thúc giao dịch; khóa theo ngày hoặc theo loài/nhóm kích cỡ; khóa dòng. | Giao dịch EF Core; `pg_advisory_xact_lock`; `SELECT … FOR UPDATE` |
 | Danh tính và token | Kiểm tra mật khẩu; phát hành, xoay vòng, thu hồi token. | ASP.NET Core Identity + JWT |
 | Lưu trữ ảnh | Tải lên và truy cập ảnh minh chứng. | Supabase Storage |
-| Cổng thanh toán | Tạo yêu cầu thanh toán; xác minh chữ ký webhook. | Adapter VNPAY / MoMo (sandbox) |
+| Cổng thanh toán | Tạo yêu cầu thanh toán; xác minh chữ ký webhook. | Adapter VNPAY / MoMo (sandbox). **Hiện trạng:** chỉ có `VnpayPaymentGateway` (mục 15). |
 
-### 3.6 Cấu trúc solution (Đề xuất – tài liệu này)
+### 3.6 Cấu trúc solution (theo mã nguồn khi bàn giao)
 
-Bốn project tương ứng bốn tầng; tham chiếu giữa các project tuân theo mục 3.2.
+Solution `backend/PetSpa.sln`, .NET 9 (SDK ghim ở `backend/global.json`). Bốn project tương ứng bốn tầng, tham chiếu giữa các project tuân theo mục 3.2; hai project test.
 
 ```
-Domain/          Entities/ · StateMachine/ · Services/ (SlotService, PricingService)
-Application/     Services/ (theo 6 nhóm ở 3.4) · Ports/
-Infrastructure/  Persistence/ (DbContext, Repositories, Migrations) · Identity/ · Storage/
-                 · Payments/ (VNPAY, MoMo) · BackgroundJobs/
-Api/             Controllers/ · Dtos/ · Validators/ · Middleware/ · Program.cs (composition root)
+backend/
+├── src/
+│   ├── PetSpa.Domain/          Entities/ (Appointments, Catalog, Notifications, Payments, Pets, Settings, Users)
+│   │                           Enums/ · Exceptions/ (BusinessException, ErrorCodes)
+│   │                           StateMachine/AppointmentLifecycle
+│   │                           Services/ (SlotService, PricingService, HotelCapacityService,
+│   │                                      WeightComparisonService, PhotoRules)
+│   ├── PetSpa.Application/     Ports/ (26 interface: I*Repository, IConcurrencyGuard, IPaymentGateway,
+│   │                                   IPhotoStorage, IIdentityTokenService, IStoreTimeZoneProvider…)
+│   │                           Services/ Auth · Pets · ServiceCatalog · HotelCatalog · StaffManagement
+│   │                                     · Booking · Assignment · Payments · Notifications
+│   ├── PetSpa.Infrastructure/  Persistence/ (AppDbContext, Configurations, Repositories, Migrations,
+│   │                                         PostgresConcurrencyGuard, DatabaseSeeder)
+│   │                           Identity/ (IdentityTokenService, StaffRoleReader) · Storage/ (SupabasePhotoStorage)
+│   │                           Payments/ (VnpayPaymentGateway) · BackgroundJobs/ (AutoCancelBackgroundService)
+│   │                           DependencyInjection.cs
+│   └── PetSpa.Api/             Controllers/ (16) · Dtos/ · Validators/ (FluentValidation) · Filters/
+│                               Middleware/ (ExceptionHandlingMiddleware, ErrorCatalog)
+│                               Security/ (AuthorizationPolicies, RateLimitPolicies, JobsOptions…)
+│                               Program.cs (composition root)
+├── tests/
+│   ├── PetSpa.Domain.UnitTests/          Domain và Application Services (fake viết tay)
+│   └── PetSpa.Infrastructure.UnitTests/  Dịch truy vấn EF, PostgresConcurrencyGuard, VnpayPaymentGateway
+├── docs/                       api/ · architecture/ · database/ · requirements/ · security/
+├── scripts/seed-shifts-and-appointments.sql
+└── Dockerfile
 ```
+
+Application Services theo nhóm ở 3.4:
+
+| Nhóm (3.4) | Lớp trong mã nguồn |
+| --- | --- |
+| Auth | `AuthService`, `AccountService` |
+| Pet / Catalog / Staff / Config | `PetService`, `ServiceCatalogService`, `HotelCatalogService`, `StaffService`, `WorkShiftService` (chưa có service cấu hình, mục 15) |
+| Booking / Slot | `BookingService`, `HotelBookingService`, `AppointmentQueryService`, `AppointmentChangeService` |
+| Assignment / Lifecycle / Shift | `AssignmentService`, `HotelAssignmentService`, `CheckInService`, `WeightCheckService`, `CostConfirmationService`, `SpaProgressService`, `AppointmentPhotoService`, `CheckOutService`, `AutoCancelService` |
+| Pricing / Payment | `PaymentAmountService`, `PaymentService` (dùng `PricingService` của Domain) |
+| Notification | `NotificationService`, `AppointmentNotifier` |
 
 ---
 
@@ -394,6 +428,7 @@ Cơ chế (Đề xuất; chốt tại mục 14 – R-04; kiểm chứng bằng k
 - `POST /internal/jobs/run` do cron-job.org gọi mỗi 5 phút, kèm `X-Job-Secret`, không JWT; trả `200 { processed }`, sai secret trả 401. Lần gọi cũng giữ backend không ngủ và tạo hoạt động DB nhẹ để Supabase không tạm dừng (cần kiểm chứng khi chạy thật).
 - `BackgroundService` trong cùng backend (Infrastructure), quét mỗi 1 phút (Đề xuất – tài liệu này); cron-job.org bảo đảm quét tối thiểu mỗi 5 phút và đánh thức backend khi ngủ.
 - Endpoint và BackgroundService chỉ gọi Application Services, không chứa logic xử lý.
+- **Hiện trạng:** cả hai cách đã hiện thực: `JobsController.Run` (so sánh `X-Job-Secret` với `Jobs__Secret` theo thời gian cố định; chưa cấu hình secret thì luôn trả 401) và `AutoCancelBackgroundService` (`PeriodicTimer` 1 phút), cùng gọi `AutoCancelService`. Khi chạy bộ Postman tuần tự, tác vụ 1 phút có thể xử lý trước một số lịch thử (xem `Postman-Regression-Report.md` mục 2).
 
 **Bảo đảm độ tin cậy (R2 4.3)**
 
@@ -407,6 +442,8 @@ Cơ chế (Đề xuất; chốt tại mục 14 – R-04; kiểm chứng bằng k
 ## 9. Tích hợp và thông báo
 
 ### 9.1 Cổng thanh toán VNPAY / MoMo (sandbox) – FR-PAY-03
+
+> **Hiện trạng:** chỉ có adapter VNPAY (`VnpayPaymentGateway`, webhook `GET /payments/ipn/vnpay`, xác minh HMAC-SHA512 theo tài liệu sandbox VNPAY). `PaymentService` từ chối cổng khác cổng đã đăng ký bằng 400 `VALIDATION_ERROR`; chưa có `POST /payments/ipn/momo` (mục 15).
 
 1. Khách gọi `POST /payments/{id}/online { gateway }`.
 2. PaymentService kiểm tra: lịch thuộc khách (BR-16), `Kind = Spa`, lịch Completed, `Payment` Unpaid. Lịch lưu trú bị từ chối (chỉ thanh toán tại quầy, BR-09).
@@ -549,7 +586,11 @@ Giữ ràng buộc C-04: web → backend → CSDL. Thông số gói miễn phí 
 
 Gói miễn phí không cam kết thời gian hoạt động. Khi chạy thật cho cửa hàng nên nâng gói backend để hết ngủ (không cần đổi mã).
 
+**Hiện trạng đóng gói (ID 180):** `backend/Dockerfile` build 2 giai đoạn (`dotnet/sdk:9.0` → `dotnet/aspnet:9.0`), chạy `PetSpa.Api.dll` ở cổng `10000` (`ASPNETCORE_HTTP_PORTS=10000`, cổng mặc định của Render). Chuỗi kết nối đặt bằng biến `ConnectionStrings__Default`. Mỗi Web Next.js chỉ cần biến `NEXT_PUBLIC_API_BASE_URL` (xem `.env.example` của từng Web). Khi khởi động, `DatabaseSeeder` khởi tạo bảng `SystemConfig`, `SizeRule`, `WeightTolerance` nếu còn trống và tạo tài khoản Quản lý đầu tiên từ `Seed__*`.
+
 ### 12.2 Tham số nghiệp vụ trong DB (bảng `SystemConfig`, FR-CFG-01)
+
+> **Hiện trạng:** chưa có `GET/PUT /config` và màn MW-13 (mục 15). Backend đọc các tham số dưới đây từ bảng `SystemConfig` ở mỗi thao tác cần dùng; giá trị mặc định do `DatabaseSeeder` ghi khi khởi tạo. Muốn đổi tham số trước khi có màn hình thì sửa trực tiếp bảng `SystemConfig`.
 
 Quản lý chỉnh qua `GET/PUT /config` (riêng `Hotel.LateFeePerBlock` chỉnh cùng giá lưu trú ở `PUT /hotel/pricing`); backend kiểm tra khoảng hợp lệ (ngoài khoảng → 400); có hiệu lực ngay cho thao tác sau đó; lịch hẹn đã tạo giữ giá trị đã chốt.
 
@@ -576,7 +617,7 @@ Bảng mốc kích cỡ (`SizeRule`, BR-19) và ngưỡng dung sai (`WeightToler
 | JWT | `Jwt__SigningKey`, `Jwt__AccessTokenMinutes` (đề xuất 15), `Jwt__RefreshTokenDays` (đề xuất 7) |
 | Web | `Cors__AllowedOrigins` (đúng 3 origin) |
 | Rate limiting | `RateLimit__*` (giá trị đề xuất ở mục 6.4) |
-| Cổng thanh toán | `Payment__Vnpay__*`, `Payment__Momo__*` (mã đối tác, khóa/secret, URL trả về, URL webhook) |
+| Cổng thanh toán | `Payment__Vnpay__TmnCode`, `Payment__Vnpay__HashSecret`, `Payment__Vnpay__ReturnUrl`; `Payment__Momo__*` dành cho adapter MoMo (chưa hiện thực, mục 15) |
 | Lưu ảnh | `Storage__Url`, `Storage__ServiceKey`, `Storage__Bucket` |
 | Tác vụ nền | `Jobs__Secret` |
 | Hệ thống | `Serilog__MinimumLevel`, `App__TimeZone`, `Seed__ManagerUserName`, `Seed__ManagerPassword` |
@@ -588,7 +629,7 @@ Bảng mốc kích cỡ (`SizeRule`, BR-19) và ngưỡng dung sai (`WeightToler
 | Hạng mục | Thiết kế |
 | --- | --- |
 | Log | Serilog; mức log theo `Serilog__MinimumLevel`; không ghi mật khẩu, token, secret; ghi sự kiện bảo mật (mục 6.4). |
-| Health check | Có điểm kiểm tra sức khỏe cho giám sát (SA 2.4); đường dẫn đề xuất `GET /health`, không JWT, không trả dữ liệu nghiệp vụ (Đề xuất – tài liệu này). |
+| Health check | Có điểm kiểm tra sức khỏe cho giám sát (SA 2.4); đường dẫn đề xuất `GET /health`, không JWT, không trả dữ liệu nghiệp vụ (Đề xuất – tài liệu này). **Hiện trạng:** chưa hiện thực (mục 15). |
 | API | Swagger/OpenAPI; kiểm thử API bằng Postman (C-03). |
 
 ---
@@ -619,3 +660,46 @@ Các quyết định dưới đây là đề xuất của tài liệu này (D-01
 | Thêm `confirmOutOfShift` và `STAFF_OUT_OF_SHIFT` vào API. | SA 5.1.2, 5.1.3 |
 | R2 và SA không có chức năng đổi hoặc đặt lại mật khẩu; tài liệu này không bổ sung (C-04). | R2 / SA |
 | FR-SVC-02 (đổi giá áp dụng cho lượt đặt tiếp theo) cần ghi rõ cùng với FR-PAY-01 và SA 4.2.12 (tính theo đơn giá hiện có lúc ghi nhận, không lưu giá lúc đặt): backend theo SA 4.2.12, nên thay đổi giá có hiệu lực ngay cả với lịch chưa thanh toán; muốn giữ giá lúc đặt phải thêm cột giá vào lược đồ, nằm ngoài phạm vi tài liệu này. | R2 / SA |
+
+---
+
+## 15. Hiện trạng khi bàn giao (bổ sung bản 1.1)
+
+Đối chiếu ngày 07/12/2026 với nhánh `develop` tại commit `02fe540`. Truy vết đầy đủ FR → màn hình → API → kiểm thử ở `backend/docs/requirements/Traceability-Matrix.md`.
+
+### 15.1 Các quyết định ở mục 14 trong mã nguồn
+
+| # | Quyết định (mục 14) | Hiện trạng | Nơi hiện thực |
+| --- | --- | --- | --- |
+| 1 | JWT + Identity; access 15 phút, refresh 7 ngày, xoay vòng | Đã áp dụng | `IdentityTokenService`, `JwtOptions`; giá trị trong `appsettings.json` |
+| 2 | Tài khoản Quản lý đầu tiên từ `Seed__*` | Đã áp dụng | `DatabaseSeeder.SeedManagerAsync` (chạy khi khởi động) |
+| 3 | Chỉ tiêu định lượng (2.2) | Chưa đo | Chưa có kiểm thử tải; chỉ có kiểm thử đồng thời (dòng 4) |
+| 4 | Cơ chế đồng thời X-03 | Đã áp dụng, đã kiểm thử | `PostgresConcurrencyGuard` (`pg_advisory_xact_lock`, `SELECT … FOR UPDATE`); ràng buộc `EXCLUDE USING gist` trên `AppointmentStaff` (nhân viên), `WorkShift` (ca), `Appointment` (chuồng theo đêm) trong migration `AddBusinessEntities`; `Concurrency-Test-Report.md` (12.S, 12.H đạt 3/3 lượt) |
+| 5 | Xác minh chữ ký webhook | Đã áp dụng cho VNPAY | `VnpayPaymentGateway` (HMAC-SHA512), `PaymentService` đối chiếu `TxnRef`, kết quả, số tiền |
+| 6 | Rate limit 10/phút; BackgroundService 1 phút; `GET /health` | Hai mục đầu đã áp dụng; health check chưa có | `RateLimitPolicies`, `AutoCancelBackgroundService` |
+| 7 | Kiểm tra `IsActive` mỗi request | Đã áp dụng | `OnTokenValidated` trong `Infrastructure/DependencyInjection.cs` |
+| 8 | Quầy: nhận ≥ phải trả; trực tuyến: bằng đúng | Đã áp dụng | `Payment.MarkPaid` (409 `AMOUNT_MISMATCH`), `PaymentService` (webhook lệch số tiền giữ Unpaid) |
+| 9 | `confirmOutOfShift` + 409 `STAFF_OUT_OF_SHIFT` | Đã áp dụng | `AssignmentService`; đã có trong SA 5.1.2 và `openapi.yaml` |
+| 10 | Lịch lưu trú Pending tính vào sức chứa | Đã áp dụng | `HotelCapacityService` (Domain) đếm các lịch đang giữ chuồng; `HotelBookingRepository` lấy cả lịch Pending |
+| 11 | Lý do hủy khi InProgress/InStay | Đã áp dụng | `AppointmentChangeService` (quản lý hủy) |
+
+### 15.2 Thiết kế chưa hiện thực
+
+| Hạng mục | Thiết kế | Hiện trạng | Ảnh hưởng |
+| --- | --- | --- | --- |
+| Cấu hình tham số (FR-CFG-01, UC-36) | `GET/PUT /config`, service Config, màn MW-13 | Chưa có endpoint và service; tham số đọc từ bảng `SystemConfig` do `DatabaseSeeder` khởi tạo | Đổi tham số phải sửa trực tiếp CSDL |
+| Cổng MoMo (FR-PAY-03, R-05) | Adapter MoMo, `POST /payments/ipn/momo` | Chưa có; chọn MoMo trả 400 `VALIDATION_ERROR` | Thanh toán trực tuyến chỉ qua VNPAY sandbox |
+| Health check | `GET /health` | Chưa có | Không có điểm kiểm tra sức khỏe riêng |
+| Kiểm thử tích hợp API với PostgreSQL thật (`TestingStrategy.md` của nhóm, chưa đưa vào repo: `PetSpaApiFactory`) | Project test tích hợp | Chưa có project; kiểm thử API thực hiện bằng bộ Postman trên CSDL thật | Hồi quy API chạy bằng Postman/newman |
+
+### 15.3 Số liệu mã nguồn
+
+| Hạng mục | Số lượng |
+| --- | --- |
+| Endpoint (Controllers) | 60, khớp method, đường dẫn và vai trò với `openapi.yaml` (64 operation; 4 chưa hiện thực ở 15.2) |
+| Application Services | 24 lớp (*Service, `AppointmentNotifier`) trong 9 thư mục (3.6) |
+| Port | 26 interface trong `PetSpa.Application/Ports` |
+| Bảng nghiệp vụ (SA 4.2) | 21 bảng theo SA 4.2 (Identity dùng bảng `AspNet*`); 4 migration EF Core (`InitialIdentity`, `AddBusinessEntities`, `AddRefreshToken`, `AddRefreshTokenUserIdIndex`) |
+| Mã lỗi nghiệp vụ | 25 mã trong `ErrorCodes`, đều có trong SA 5.1.2 và `openapi.yaml` |
+| Unit test | 516 phương thức (`[Fact]` 444, `[Theory]` 72) trong 2 project test |
+| Postman | 12 folder, 822 request (`Pet-Spa-Management-API.postman_collection.json`) |

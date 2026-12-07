@@ -238,3 +238,36 @@ SA 5.1.3 và các nguồn không quy định các điểm dưới đây; `openap
 - Với cả 63 endpoint: mọi mã HTTP, tên mã lỗi và mã FR ghi ở dòng tương ứng của SA 5.1.3 đều có trong `openapi.yaml`; tên trường request/response đã đối chiếu từng endpoint. Phần thêm so với SA (mã HTTP, mã lỗi) là các đề xuất ở mục 8 và mã lỗi chung theo SA 5.1.2 / BC 7.1.
 - Vai trò `x-roles` khớp Auth mục 8; các cột dữ liệu dùng trong schema khớp SA 4.2 và DB.
 - Chưa chạy bộ kiểm tra OpenAPI chuyên dụng (môi trường không có mạng); nên dán vào Swagger Editor hoặc import vào Postman (C-03) để kiểm tra lại.
+
+---
+
+## 10. Hiện trạng khi bàn giao (07/12/2026)
+
+Đối chiếu `openapi.yaml` 1.1.0 với mã nguồn nhánh `develop` tại commit `02fe540` (ID 181 – WBS 1.9.2).
+
+### 10.1 Endpoint
+
+| Hạng mục | Kết quả |
+| --- | --- |
+| Operation trong `openapi.yaml` | 64 |
+| Có trong mã nguồn (`backend/src/PetSpa.Api/Controllers`, 16 controller) | 60, khớp method và đường dẫn; không có endpoint nào trong mã nguồn mà thiếu trong `openapi.yaml`. |
+| Vai trò | Chính sách `[Authorize(Policy = …)]` / `[AllowAnonymous]` của cả 60 endpoint khớp `x-roles` (phần ghi chú phạm vi trong ngoặc như "của mình", "được phân công" do service kiểm tra theo BR-16). |
+| Chưa hiện thực (`x-implemented: false`) | `GET /config`, `PUT /config` (FR-CFG-01); `GET /health` (đề xuất); `POST /payments/ipn/momo` (FR-PAY-03). |
+| Thanh toán trực tuyến | `POST /payments/{id}/online` chỉ nhận `gateway = VNPAY`; gửi `MoMo` trả 400 `VALIDATION_ERROR` ("Hiện chỉ hỗ trợ thanh toán trực tuyến qua cổng VNPAY."). |
+
+Bảng đầy đủ endpoint → controller → vai trò → FR: `backend/docs/requirements/Traceability-Matrix.md` mục 6.
+
+### 10.2 Mã lỗi
+
+25 mã trong `PetSpa.Domain/Exceptions/ErrorCodes.cs` đều có trong mục 7, SA 5.1.2 và `openapi.yaml`. Ánh xạ mã lỗi sang HTTP status nằm ở `ErrorCatalog`; mọi lỗi trả theo error envelope `application/problem+json` (mục 7).
+
+### 10.3 Sửa trong lần cập nhật này
+
+- `POST /appointments/{id}/check-in`, phản hồi 409: đặt mô tả trong ngoặc kép. Bản trước có dấu `: ` trong chuỗi không có ngoặc nên `openapi.yaml` không phân tích được (lỗi "bad indentation of a mapping entry"), Swagger Editor và Postman không import được.
+- Thêm nhãn `x-implemented: false` cho 4 operation chưa hiện thực, ghi chú MoMo ở `POST /payments/{id}/online`, nâng `info.version` lên 1.1.0.
+
+### 10.4 Kiểm tra đã thực hiện
+
+- Phân tích `openapi.yaml` bằng js-yaml: hợp lệ, 64 operation, mọi `$ref` trỏ tới thành phần có thật.
+- So danh sách `[Http*]` + `[Route]` của 16 controller với khóa `paths:`; so chính sách vai trò với `x-roles`; so 25 mã lỗi với mục 7, SA 5.1.2 và `openapi.yaml`.
+- Kết quả chạy bộ Postman trên backend thật: `Postman-Regression-Report.md`, `BusinessRule-Test-Report.md`, `Concurrency-Test-Report.md`.
