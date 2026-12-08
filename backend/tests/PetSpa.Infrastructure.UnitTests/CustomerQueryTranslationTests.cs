@@ -55,4 +55,19 @@ public class CustomerQueryTranslationTests
         Assert.Contains("PlannedCheckIn", sql);
         Assert.Contains("PlannedCheckOut", sql);
     }
+
+    [Fact]
+    public void CustomerStatsTotalPaidAndPetsQueries_TranslateToSql()
+    {
+        using var db = CreateDbContext();
+        var customerId = Guid.NewGuid();
+
+        var statsSql = AccountRepository.BuildCustomerStatsQuery(db, customerId).ToQueryString();
+        var totalPaidSql = AccountRepository.BuildCustomerTotalPaidQuery(db, customerId).ToQueryString();
+        var petsSql = AccountRepository.BuildCustomerPetsQuery(db, customerId).ToQueryString();
+
+        Assert.Contains("Appointment", statsSql);
+        Assert.Contains("Paid", totalPaidSql);
+        Assert.Contains("Pet", petsSql);
+    }
 }

@@ -278,44 +278,11 @@ public sealed class AccountRepository(UserManager<AppUser> userManager, AppDbCon
 
         if (customerRow is null) return null;
 
-        var apptStats = await db.Set<Appointment>().AsNoTracking()
-            .Where(a => a.CustomerId == customerId)
-            .GroupBy(_ => 1)
-            .Select(g => new
-            {
-                TotalAppointments = g.Count(),
-                Upcoming = g.Count(a => a.Status == AppointmentStatus.Pending
-                    || a.Status == AppointmentStatus.Confirmed
-                    || a.Status == AppointmentStatus.Received
-                    || a.Status == AppointmentStatus.InProgress
-                    || a.Status == AppointmentStatus.InStay),
-                Completed = g.Count(a => a.Status == AppointmentStatus.Completed),
-                Cancelled = g.Count(a => a.Status == AppointmentStatus.Cancelled),
-                NoShowTotal = g.Count(a => a.CancelReason == CancelReason.NoShow)
-            })
-            .FirstOrDefaultAsync(ct);
+        var apptStats = await BuildCustomerStatsQuery(db, customerId).FirstOrDefaultAsync(ct);
 
-        var totalPaid = await (
-            from p in db.Set<Payment>().AsNoTracking()
-            join a in db.Set<Appointment>().AsNoTracking() on p.AppointmentId equals a.AppointmentId
-            where a.CustomerId == customerId && p.Status == PaymentStatus.Paid
-            select (decimal?)p.Amount)
-            .SumAsync(ct) ?? 0m;
+        var totalPaid = await BuildCustomerTotalPaidQuery(db, customerId).SumAsync(ct) ?? 0m;
 
-        var pets = await db.Set<Pet>().AsNoTracking()
-            .Where(p => p.CustomerId == customerId)
-            .OrderByDescending(p => p.IsActive)
-            .ThenBy(p => p.Name)
-            .ThenBy(p => p.PetId)
-            .Select(p => new CustomerPetItem(
-                p.PetId,
-                p.Name,
-                p.Species,
-                p.Breed,
-                p.SizeGroup,
-                p.WeightKg,
-                p.IsActive))
-            .ToListAsync(ct);
+        var pets = await BuildCustomerPetsQuery(db, customerId).ToListAsync(ct);
 
         var recentAppointments = await BuildRecentAppointmentsQuery(db, customerId)
             .Take(10)
@@ -353,6 +320,56 @@ public sealed class AccountRepository(UserManager<AppUser> userManager, AppDbCon
             pets,
             recentAppointments);
     }
+
+    internal sealed class CustomerAppointmentStatsRow
+    {
+        public int TotalAppointments { get; init; }
+        public int Upcoming { get; init; }
+        public int Completed { get; init; }
+        public int Cancelled { get; init; }
+        public int NoShowTotal { get; init; }
+    }
+
+    internal static IQueryable<CustomerAppointmentStatsRow> BuildCustomerStatsQuery(
+        AppDbContext db, Guid customerId) =>
+        db.Set<Appointment>().AsNoTracking()
+            .Where(a => a.CustomerId == customerId)
+            .GroupBy(_ => 1)
+            .Select(g => new CustomerAppointmentStatsRow
+            {
+                TotalAppointments = g.Count(),
+                Upcoming = g.Count(a => a.Status == AppointmentStatus.Pending
+                    || a.Status == AppointmentStatus.Confirmed
+                    || a.Status == AppointmentStatus.Received
+                    || a.Status == AppointmentStatus.InProgress
+                    || a.Status == AppointmentStatus.InStay),
+                Completed = g.Count(a => a.Status == AppointmentStatus.Completed),
+                Cancelled = g.Count(a => a.Status == AppointmentStatus.Cancelled),
+                NoShowTotal = g.Count(a => a.CancelReason == CancelReason.NoShow)
+            });
+
+    internal static IQueryable<decimal?> BuildCustomerTotalPaidQuery(
+        AppDbContext db, Guid customerId) =>
+        from p in db.Set<Payment>().AsNoTracking()
+        join a in db.Set<Appointment>().AsNoTracking() on p.AppointmentId equals a.AppointmentId
+        where a.CustomerId == customerId && p.Status == PaymentStatus.Paid
+        select (decimal?)p.Amount;
+
+    internal static IQueryable<CustomerPetItem> BuildCustomerPetsQuery(
+        AppDbContext db, Guid customerId) =>
+        db.Set<Pet>().AsNoTracking()
+            .Where(p => p.CustomerId == customerId)
+            .OrderByDescending(p => p.IsActive)
+            .ThenBy(p => p.Name)
+            .ThenBy(p => p.PetId)
+            .Select(p => new CustomerPetItem(
+                p.PetId,
+                p.Name,
+                p.Species,
+                p.Breed,
+                p.SizeGroup,
+                p.WeightKg,
+                p.IsActive));
 
     internal static IQueryable<CustomerAppointmentItem> BuildRecentAppointmentsQuery(
         AppDbContext db, Guid customerId) =>
