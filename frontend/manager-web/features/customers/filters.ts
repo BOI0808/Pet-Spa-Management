@@ -88,6 +88,21 @@ export function buildCustomersHref(filters: CustomerFilters) {
   return query ? `${ROUTES.customers}?${query}` : ROUTES.customers;
 }
 
+/**
+ * Đường dẫn MW-14 của một khách. Đang lọc ở MW-09 thì gửi kèm `?from=` để liên kết “Khách hàng” ở MW-14 quay về đúng bộ lọc
+ * (Quan-ly-khach-hang/03 mục 3 vùng 1).
+ */
+export function buildCustomerDetailHref(customerId: string, listHref: string = ROUTES.customers) {
+  const detailHref = ROUTES.customerDetail(customerId);
+  return listHref === ROUTES.customers ? detailHref : `${detailHref}?from=${encodeURIComponent(listHref)}`;
+}
+
+/** `?from=` của MW-14 → đường dẫn MW-09 để quay lại. Chỉ nhận đường dẫn MW-09 trong web này; giá trị khác về danh sách gốc. */
+export function getCustomersBackHref(from: string | null) {
+  if (from && (from === ROUTES.customers || from.startsWith(`${ROUTES.customers}?`))) return from;
+  return ROUTES.customers;
+}
+
 /** Bộ lọc trên URL → tham số GET /customers. */
 export function toListParams(filters: CustomerFilters): Omit<CustomerListParams, "pageSize"> {
   return {

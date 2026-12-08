@@ -168,6 +168,65 @@ export type CustomerCounts = {
 /** GET /customers của Quản lý: một trang khách kèm `counts` (lễ tân không có `counts`). */
 export type CustomerPage = Page<Customer> & { counts?: CustomerCounts | null };
 
+/** Số liệu lịch hẹn và thanh toán của một khách trong GET /customers/{id} (Quan-ly-khach-hang/02 mục 3.2). */
+export type CustomerStats = {
+  totalAppointments: number;
+  /** Lịch Chờ xác nhận, Đã xác nhận, Đã tiếp nhận, Đang thực hiện, Đang lưu trú. */
+  upcoming: number;
+  completed: number;
+  cancelled: number;
+  /** Mọi lịch bị hủy vì vắng mặt. */
+  noShowTotal: number;
+  /** Tổng các khoản Đã thanh toán, số nguyên VND. */
+  totalPaid: number;
+};
+
+/** Một hồ sơ thú cưng trong `pets` của GET /customers/{id}; gồm cả hồ sơ đã gỡ (`isActive = false`, BR-25). */
+export type CustomerPet = {
+  petId: string;
+  name: string;
+  species: Species;
+  breed?: string | null;
+  sizeGroup: SizeGroup;
+  weightKg: number;
+  isActive: boolean;
+};
+
+/** Một lịch trong `recentAppointments` của GET /customers/{id}: 10 lịch mới nhất theo `startAt`. */
+export type CustomerRecentAppointment = {
+  appointmentId: string;
+  type: AppointmentType;
+  petName: string;
+  status: AppointmentStatus;
+  cancelReason?: CancelReason | null;
+  /** Giờ bắt đầu lịch spa hoặc ngày nhận lưu trú. */
+  startAt: string;
+  /** Giờ kết thúc lịch spa hoặc ngày trả lưu trú. */
+  endAt?: string | null;
+};
+
+/** GET /customers/{id} – chỉ Quản lý (FR-ACC-06; Quan-ly-khach-hang/02 mục 3.2). */
+export type CustomerDetail = {
+  customerId: string;
+  fullName: string;
+  phone: string;
+  email?: string | null;
+  createdAt: string;
+  hasAccount: boolean;
+  accountStatus: CustomerAccountStatus;
+  /** Có khi tài khoản đang bị khóa (FR-ACC-07, BR-28). */
+  accountLockedAt?: string | null;
+  accountLockReason?: string | null;
+  isBookingLocked: boolean;
+  bookingLockedAt?: string | null;
+  /** Số lần vắng mặt trong `noShowWindowDays` ngày gần nhất (cùng cách đếm với tác vụ tự khóa FR-BOOK-06). */
+  noShowCountInWindow: number;
+  noShowWindowDays: number;
+  stats: CustomerStats;
+  pets: CustomerPet[];
+  recentAppointments: CustomerRecentAppointment[];
+};
+
 // ── Nhân viên (FR-STF-01 → 03) ──
 
 /** Một nhân viên trong `items` của GET /staff (gồm cả người đã vô hiệu hóa). Chưa có ngày tạo, ngày vô hiệu hóa (UI-Screens G-09). */

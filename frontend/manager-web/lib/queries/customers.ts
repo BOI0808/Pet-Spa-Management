@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { listCustomers, unlockCustomerBooking } from "@/lib/api/endpoints/customers";
+import { getCustomer, listCustomers, unlockCustomerBooking } from "@/lib/api/endpoints/customers";
 import type { ApiError } from "@/lib/api/errors";
 import type { CustomerListParams } from "@/lib/api/types";
 
@@ -9,7 +9,13 @@ export const CUSTOMER_LIST_PAGE_SIZE = 20;
 export const customerKeys = {
   all: ["customers"] as const,
   list: (params: CustomerListParams) => ["customers", "list", params] as const,
+  detail: (customerId: string) => ["customers", "detail", customerId] as const,
 };
+
+/** GET /customers/{id} của Quản lý (MW-14). Nằm dưới khóa `["customers"]` nên gỡ khóa tự đặt lịch xong là tự tải lại. */
+export function useCustomer(customerId: string) {
+  return useQuery({ queryKey: customerKeys.detail(customerId), queryFn: () => getCustomer(customerId) });
+}
 
 /** GET /customers của Quản lý (MW-09). Đổi trang hoặc bộ lọc thì giữ dữ liệu cũ, làm mờ bảng cho đến khi có trang mới. */
 export function useCustomers(params: Omit<CustomerListParams, "pageSize">) {

@@ -14,6 +14,8 @@ const TONE: Record<AlertTone, { box: string; icon: string; iconName: IconName }>
 type AlertProps = {
   /** Mặc định `danger` để các nơi đang dùng `<Alert>` không đổi giao diện. */
   tone?: AlertTone;
+  /** Thay biểu tượng mặc định của tông, ví dụ `ban` cho “Tài khoản bị khóa” ở MW-14. */
+  icon?: IconName;
   className?: string;
   children: ReactNode;
 };
@@ -22,7 +24,7 @@ type AlertProps = {
  * Cảnh báo nghiệp vụ nội tuyến do web tự phát hiện (khác `ErrorAlert`: không nhận lỗi từ API).
  * Có tông danger, info và neutral; thêm tông warn / success khi có màn cần (Design-System 4.2).
  */
-export function Alert({ tone = "danger", className = "", children }: AlertProps) {
+export function Alert({ tone = "danger", icon, className = "", children }: AlertProps) {
   const style = TONE[tone];
   return (
     // Chỉ lỗi mới cần trình đọc màn hình đọc ngay; ghi chú tĩnh (info) thì không.
@@ -30,7 +32,7 @@ export function Alert({ tone = "danger", className = "", children }: AlertProps)
       role={tone === "danger" ? "alert" : undefined}
       className={`flex items-start gap-3 rounded-xl border px-4 py-3.5 leading-5 ${style.box} ${className}`}
     >
-      <Icon name={style.iconName} className={`mt-px size-[18px] ${style.icon}`} />
+      <Icon name={icon ?? style.iconName}className={`mt-px size-[18px] ${style.icon}`} />
       <div>{children}</div>
     </div>
   );
