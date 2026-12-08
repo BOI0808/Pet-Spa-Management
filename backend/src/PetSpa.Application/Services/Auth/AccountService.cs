@@ -63,6 +63,24 @@ public sealed class AccountService(IAccountRepository accounts)
         return accounts.SearchCustomersAsync(term.Length == 0 ? null : term, lockedOnly, page, pageSize, ct);
     }
 
+    public async Task<CustomerPageResult> ListCustomersForManagerAsync(
+        CustomerListFilter filter, CancellationToken ct = default)
+    {
+        var page = Math.Max(1, filter.Page);
+        var pageSize = Math.Clamp(filter.PageSize, 1, 100);
+        var normalizedFilter = filter with
+        {
+            Search = string.IsNullOrWhiteSpace(filter.Search) ? null : filter.Search.Trim(),
+            Page = page,
+            PageSize = pageSize
+        };
+
+        var result = await accounts.ListCustomersForManagerAsync(normalizedFilter, ct);
+        var counts = await accounts.GetCustomerCountsAsync(ct);
+
+        return new CustomerPageResult(result.Items, result.Page, result.PageSize, result.Total, counts);
+    }
+
     // FR-BOOK-07 (BR-15): quản lý gỡ khóa quyền tự đặt lịch trực tuyến cho khách đang bị khóa.
     public async Task UnlockBookingAsync(Guid customerId, CancellationToken ct = default)
     {

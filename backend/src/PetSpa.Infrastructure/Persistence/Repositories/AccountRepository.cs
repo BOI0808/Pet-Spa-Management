@@ -185,6 +185,145 @@ public sealed class AccountRepository(UserManager<AppUser> userManager, AppDbCon
                 .SetProperty(c => c.IsBookingLocked, false)
                 .SetProperty(c => c.BookingLockedAt, (DateTimeOffset?)null), ct);
 
+    public async Task<PagedResult<CustomerListItem>> ListCustomersForManagerAsync(
+        CustomerListFilter filter, CancellationToken ct = default)
+    {
+        var query = BuildManagerCustomerQuery(db, filter);
+        var total = await query.CountAsync(ct);
+        var rows = await query
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .ToListAsync(ct);
+
+        var items = rows.Select(x => new CustomerListItem(
+            x.Customer.CustomerId,
+            x.Customer.FullName,
+            x.Customer.Phone,
+            x.Customer.Email,
+            x.Customer.UserId != null,
+            x.Customer.UserId == null
+                ? CustomerAccountStatus.NoAccount
+                : x.IsActive == true ? CustomerAccountStatus.Active : CustomerAccountStatus.Locked,
+            x.Customer.IsBookingLocked,
+            x.Customer.CreatedAt,
+            x.PetCount,
+            x.AppointmentCount,
+            x.LastAppointmentAt)).ToList();
+
+        return new PagedResult<CustomerListItem>(items, filter.Page, filter.PageSize, total);
+    }
+
+    public async Task<CustomerCounts> GetCustomerCountsAsync(CancellationToken ct = default)
+    {
+        var rows = await (
+            from c in db.Set<Customer>().AsNoTracking()
+            join u in db.Users.AsNoTracking() on c.UserId equals u.Id into users
+            from u in users.DefaultIfEmpty()
+            group new { c, u } by new
+            {
+                HasAccount = c.UserId != null,
+                IsActive = u != null ? (bool?)u.IsActive : null,
+                c.IsBookingLocked
+            } into g
+            select new
+            {
+                g.Key.HasAccount,
+                g.Key.IsActive,
+                g.Key.IsBookingLocked,
+                Count = g.Count()
+            })
+            .ToListAsync(ct);
+
+        var all = 0;
+        var active = 0;
+        var locked = 0;
+        var noAccount = 0;
+        var bookingLocked = 0;
+
+        foreach (var row in rows)
+        {
+            all += row.Count;
+            if (!row.HasAccount) noAccount += row.Count;
+            else if (row.IsActive == true) active += row.Count;
+            else locked += row.Count;
+
+            if (row.IsBookingLocked) bookingLocked += row.Count;
+        }
+
+        return new CustomerCounts(all, active, locked, noAccount, bookingLocked);
+    }
+
+    internal sealed class ManagerCustomerRow
+    {
+        public required Customer Customer { get; init; }
+        public bool? IsActive { get; init; }
+        public int PetCount { get; init; }
+        public int AppointmentCount { get; init; }
+        public DateTimeOffset? LastAppointmentAt { get; init; }
+    }
+
+    internal static IQueryable<ManagerCustomerRow> BuildManagerCustomerQuery(
+        AppDbContext db, CustomerListFilter filter)
+    {
+        var query = db.Set<Customer>().AsNoTracking()
+            .Select(c => new ManagerCustomerRow
+            {
+                Customer = c,
+                IsActive = c.UserId == null
+                    ? (bool?)null
+                    : db.Users.Where(u => u.Id == c.UserId).Select(u => (bool?)u.IsActive).FirstOrDefault(),
+                PetCount = db.Set<Pet>().Count(p => p.CustomerId == c.CustomerId && p.IsActive),
+                AppointmentCount = db.Set<Appointment>().Count(a => a.CustomerId == c.CustomerId),
+                LastAppointmentAt = db.Set<Appointment>()
+                    .Where(a => a.CustomerId == c.CustomerId)
+                    .Max(a => a is SpaAppointment
+                        ? (DateTimeOffset?)((SpaAppointment)a).SlotStart
+                        : ((HotelAppointment)a).PlannedCheckIn)
+            });
+
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var trimmed = filter.Search.Trim();
+            var likePattern = $"%{EscapeLikePattern(trimmed)}%";
+            var phoneTerm = PhoneNumber.Normalize(trimmed);
+            query = query.Where(x =>
+                EF.Functions.ILike(EF.Functions.Unaccent(x.Customer.FullName), EF.Functions.Unaccent(likePattern), "\\")
+                || (phoneTerm.Length > 0 && x.Customer.Phone.Contains(phoneTerm))
+                || (x.Customer.Email != null && EF.Functions.ILike(x.Customer.Email, likePattern, "\\")));
+        }
+
+        if (filter.AccountStatus is { } status)
+        {
+            query = status switch
+            {
+                CustomerAccountStatus.Active => query.Where(x => x.Customer.UserId != null && x.IsActive == true),
+                CustomerAccountStatus.Locked => query.Where(x => x.Customer.UserId != null && x.IsActive == false),
+                CustomerAccountStatus.NoAccount => query.Where(x => x.Customer.UserId == null),
+                _ => query
+            };
+        }
+
+        if (filter.BookingLocked is { } bookingLocked)
+            query = query.Where(x => x.Customer.IsBookingLocked == bookingLocked);
+
+        return filter.Sort switch
+        {
+            CustomerSort.NameAsc => query
+                .OrderBy(x => x.Customer.FullName)
+                .ThenBy(x => x.Customer.CustomerId),
+            CustomerSort.LastAppointmentDesc => query
+                .OrderBy(x => x.LastAppointmentAt == null)
+                .ThenByDescending(x => x.LastAppointmentAt)
+                .ThenBy(x => x.Customer.CustomerId),
+            _ => query
+                .OrderByDescending(x => x.Customer.CreatedAt)
+                .ThenBy(x => x.Customer.CustomerId),
+        };
+    }
+
+    private static string EscapeLikePattern(string value) =>
+        value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+
     private static BusinessException ToBusinessException(IdentityResult result)
     {
         if (result.Errors.Any(e => e.Code == "DuplicateUserName"))

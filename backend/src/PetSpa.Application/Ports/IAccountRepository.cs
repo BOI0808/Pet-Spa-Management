@@ -9,6 +9,36 @@ public sealed record MeProfile(
 
 public sealed record CustomerSummary(Guid CustomerId, string FullName, string Phone, string? Email, bool IsBookingLocked);
 
+public sealed record CustomerListFilter(
+    string? Search,
+    CustomerAccountStatus? AccountStatus,
+    bool? BookingLocked,
+    CustomerSort Sort,
+    int Page,
+    int PageSize);
+
+public sealed record CustomerListItem(
+    Guid CustomerId,
+    string FullName,
+    string Phone,
+    string? Email,
+    bool HasAccount,
+    CustomerAccountStatus AccountStatus,
+    bool IsBookingLocked,
+    DateTimeOffset CreatedAt,
+    int PetCount,
+    int AppointmentCount,
+    DateTimeOffset? LastAppointmentAt);
+
+public sealed record CustomerCounts(int All, int Active, int Locked, int NoAccount, int BookingLocked);
+
+public sealed record CustomerPageResult(
+    IReadOnlyList<CustomerListItem> Items,
+    int Page,
+    int PageSize,
+    int Total,
+    CustomerCounts Counts);
+
 public interface IAccountRepository
 {
     // Tạo AppUser (Role = Customer) và Customer trong một giao dịch.
@@ -39,4 +69,9 @@ public interface IAccountRepository
 
     // Đặt Customer.IsBookingLocked = false (FR-BOOK-07).
     Task UnlockBookingAsync(Guid customerId, CancellationToken ct = default);
+
+    Task<PagedResult<CustomerListItem>> ListCustomersForManagerAsync(
+        CustomerListFilter filter, CancellationToken ct = default);
+
+    Task<CustomerCounts> GetCustomerCountsAsync(CancellationToken ct = default);
 }

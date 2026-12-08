@@ -59,6 +59,13 @@ public class AccountServiceMeTests
 
         public Task UnlockBookingAsync(Guid customerId, CancellationToken ct = default) =>
             throw new NotImplementedException();
+
+        public Task<PagedResult<CustomerListItem>> ListCustomersForManagerAsync(
+            CustomerListFilter filter, CancellationToken ct = default) =>
+            throw new NotImplementedException();
+
+        public Task<CustomerCounts> GetCustomerCountsAsync(CancellationToken ct = default) =>
+            throw new NotImplementedException();
     }
 
     [Fact]

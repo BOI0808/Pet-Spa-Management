@@ -54,6 +54,19 @@ public class AccountServiceUnlockBookingTests
 
         public Task<Guid> CreateWalkInAsync(string fullName, string phone, CancellationToken ct = default) =>
             throw new NotImplementedException();
+
+        public CustomerListFilter? LastManagerFilter { get; private set; }
+        public CustomerCounts CountsToReturn { get; set; } = new(0, 0, 0, 0, 0);
+
+        public Task<PagedResult<CustomerListItem>> ListCustomersForManagerAsync(
+            CustomerListFilter filter, CancellationToken ct = default)
+        {
+            LastManagerFilter = filter;
+            return Task.FromResult(new PagedResult<CustomerListItem>([], filter.Page, filter.PageSize, 0));
+        }
+
+        public Task<CustomerCounts> GetCustomerCountsAsync(CancellationToken ct = default) =>
+            Task.FromResult(CountsToReturn);
     }
 
     [Fact]
@@ -111,5 +124,44 @@ public class AccountServiceUnlockBookingTests
         await service.SearchCustomersAsync(new CurrentUser(Guid.NewGuid(), UserRole.Staff), "0900", 1, 20);
 
         Assert.False(accounts.LastLockedOnly);
+    }
+
+    [Fact]
+    public async Task ListCustomersForManagerAsync_ClampsPagingAndTrimsSearch_ReturnsCounts()
+    {
+        var accounts = new FakeAccountRepository
+        {
+            CountsToReturn = new CustomerCounts(10, 6, 1, 3, 2)
+        };
+        var service = new AccountService(accounts);
+
+        var result = await service.ListCustomersForManagerAsync(
+            new CustomerListFilter("  anh  ", CustomerAccountStatus.Active, true, CustomerSort.LastAppointmentDesc, 0, 500));
+
+        Assert.NotNull(accounts.LastManagerFilter);
+        Assert.Equal("anh", accounts.LastManagerFilter!.Search);
+        Assert.Equal(1, accounts.LastManagerFilter.Page);
+        Assert.Equal(100, accounts.LastManagerFilter.PageSize);
+        Assert.Equal(CustomerAccountStatus.Active, accounts.LastManagerFilter.AccountStatus);
+        Assert.True(accounts.LastManagerFilter.BookingLocked);
+        Assert.Equal(CustomerSort.LastAppointmentDesc, accounts.LastManagerFilter.Sort);
+        Assert.Equal(10, result.Counts.All);
+        Assert.Equal(6, result.Counts.Active);
+        Assert.Equal(1, result.Counts.Locked);
+        Assert.Equal(3, result.Counts.NoAccount);
+        Assert.Equal(2, result.Counts.BookingLocked);
+    }
+
+    [Fact]
+    public async Task ListCustomersForManagerAsync_WhitespaceSearch_BecomesNull()
+    {
+        var accounts = new FakeAccountRepository();
+        var service = new AccountService(accounts);
+
+        await service.ListCustomersForManagerAsync(
+            new CustomerListFilter("   ", null, null, CustomerSort.CreatedAtDesc, 1, 20));
+
+        Assert.NotNull(accounts.LastManagerFilter);
+        Assert.Null(accounts.LastManagerFilter!.Search);
     }
 }
