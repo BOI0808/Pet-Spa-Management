@@ -1,7 +1,7 @@
 "use client";
 
 // MW-14 Chi tiết khách hàng – Quan-ly-khach-hang/03 mục 3 (UC-38, UC-22; FR-ACC-06, FR-BOOK-07). `/khach-hang/[customerId]`.
-// Nút “Khóa tài khoản” / “Mở khóa tài khoản” và hộp thoại D2, D3 thuộc thẻ 190: truyền `onLockAccount`, `onUnlockAccount` cho đầu trang.
+// Đầu trang có nút “Khóa tài khoản” / “Mở khóa tài khoản” (MW-09·D2, D3 – FR-ACC-07); thẻ Đặt lịch trực tuyến mở MW-09·D1.
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -19,6 +19,8 @@ import { CustomerDetailHeader } from "../components/customer-detail/customer-det
 import { CustomerPetsCard } from "../components/customer-detail/customer-pets-card";
 import { CustomerRecentAppointmentsCard } from "../components/customer-detail/customer-recent-appointments-card";
 import { CustomerStatTiles } from "../components/customer-detail/customer-stat-tiles";
+import { LockAccountDialog } from "../components/lock-account-dialog";
+import { UnlockAccountDialog } from "../components/unlock-account-dialog";
 import { UnlockBookingDialog } from "../components/unlock-booking-dialog";
 import { getCustomersBackHref } from "../filters";
 
@@ -60,6 +62,8 @@ export function CustomerDetailScreen() {
   const query = useCustomer(customerId);
   const customer = query.data;
   const [unlockingBooking, setUnlockingBooking] = useState(false);
+  const [lockingAccount, setLockingAccount] = useState(false);
+  const [unlockingAccount, setUnlockingAccount] = useState(false);
 
   // Đường dẫn trên cùng như `.crumb` của ui-demo: “Khách hàng › <tên>”; quay về MW-09 giữ nguyên bộ lọc.
   const backLink = (
@@ -78,7 +82,11 @@ export function CustomerDetailScreen() {
 
       {customer ? (
         <>
-          <CustomerDetailHeader customer={customer} />
+          <CustomerDetailHeader
+            customer={customer}
+            onLockAccount={() => setLockingAccount(true)}
+            onUnlockAccount={() => setUnlockingAccount(true)}
+          />
           <CustomerStatTiles stats={customer.stats} />
           <div className={splitClass}>
             <div className="flex min-w-0 flex-col gap-4">
@@ -91,6 +99,14 @@ export function CustomerDetailScreen() {
             </aside>
           </div>
           {unlockingBooking && <UnlockBookingDialog customer={customer} onClose={() => setUnlockingBooking(false)} />}
+          {lockingAccount && (
+            <LockAccountDialog
+              customer={customer}
+              upcomingCount={customer.stats.upcoming}
+              onClose={() => setLockingAccount(false)}
+            />
+          )}
+          {unlockingAccount && <UnlockAccountDialog customer={customer} onClose={() => setUnlockingAccount(false)} />}
         </>
       ) : query.isError ? (
         isForbiddenError(query.error) ? (

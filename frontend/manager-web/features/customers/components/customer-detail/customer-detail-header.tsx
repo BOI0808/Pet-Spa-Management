@@ -11,9 +11,9 @@ import { formatDateTime } from "./detail-format";
 
 type CustomerDetailHeaderProps = {
   customer: CustomerDetail;
-  /** Mở MW-09·D2 “Khóa tài khoản?” (thẻ 190). Chưa truyền thì chưa hiện nút. */
+  /** Mở MW-09·D2 “Khóa tài khoản?”. Không truyền thì không hiện nút. */
   onLockAccount?: () => void;
-  /** Mở MW-09·D3 “Mở khóa tài khoản?” (thẻ 190). Chưa truyền thì chưa hiện nút. */
+  /** Mở MW-09·D3 “Mở khóa tài khoản?”. Không truyền thì không hiện nút. */
   onUnlockAccount?: () => void;
 };
 

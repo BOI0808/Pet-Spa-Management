@@ -30,13 +30,18 @@ type CustomerRowProps = {
   /** Đường dẫn MW-09 kèm bộ lọc hiện tại, để MW-14 quay lại đúng chỗ. */
   listHref: string;
   onUnlockBooking: () => void;
+  /** Mở MW-09·D2 “Khóa tài khoản?” – chỉ khách có tài khoản đang hoạt động. */
+  onLockAccount: () => void;
+  /** Mở MW-09·D3 “Mở khóa tài khoản?” – chỉ tài khoản đang bị khóa. */
+  onUnlockAccount: () => void;
 };
 
 /**
  * Một dòng của bảng MW-09 (vùng 4, 5). Bấm cả dòng hoặc “Xem” để mở MW-14; tài khoản bị khóa hiển thị mờ, avatar xám như nhân viên
- * đã vô hiệu hóa ở MW-08. Nút “Khóa” / “Mở khóa” tài khoản thuộc thẻ 190 (MW-09·D2, D3) nên chưa có ở đây.
+ * đã vô hiệu hóa ở MW-08. Nút theo tình trạng (UI demo MW-09): đang hoạt động có “Khóa”, bị khóa có “Mở khóa”, bị khóa tự đặt lịch
+ * có thêm “Gỡ khóa đặt lịch”; khách vãng lai chỉ có “Xem”.
  */
-export function CustomerRow({ customer, listHref, onUnlockBooking }: CustomerRowProps) {
+export function CustomerRow({ customer, listHref, onUnlockBooking, onLockAccount, onUnlockAccount }: CustomerRowProps) {
   const router = useRouter();
   const detailHref = buildCustomerDetailHref(customer.customerId, listHref);
   const isLocked = customer.accountStatus === "Locked";
@@ -76,6 +81,16 @@ export function CustomerRow({ customer, listHref, onUnlockBooking }: CustomerRow
           {customer.isBookingLocked && (
             <Button size="sm" onClick={onUnlockBooking}>
               Gỡ khóa đặt lịch<span className="sr-only"> của {customer.fullName}</span>
+            </Button>
+          )}
+          {customer.accountStatus === "Active" && (
+            <Button size="sm" variant="ghost" onClick={onLockAccount}>
+              Khóa<span className="sr-only"> tài khoản {customer.fullName}</span>
+            </Button>
+          )}
+          {isLocked && (
+            <Button size="sm" onClick={onUnlockAccount}>
+              Mở khóa<span className="sr-only"> tài khoản {customer.fullName}</span>
             </Button>
           )}
         </div>

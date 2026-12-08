@@ -1,7 +1,7 @@
 "use client";
 
 // MW-09 Khách hàng – Quan-ly-khach-hang/03 mục 2 (UC-37, UC-22; FR-ACC-05, FR-BOOK-07; BR-15). Thay màn “Khách bị khóa tự đặt lịch”.
-// Tìm, lọc, sắp xếp, phân trang đều nằm trên URL. Khóa / mở khóa tài khoản (D2, D3) thuộc thẻ 190; MW-14 thuộc thẻ 189.
+// Tìm, lọc, sắp xếp, phân trang đều nằm trên URL. Mỗi dòng mở được MW-09·D1 (gỡ khóa tự đặt lịch), D2 (khóa tài khoản), D3 (mở khóa).
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Alert } from "@/components/feedback/alert";
@@ -19,6 +19,8 @@ import { useCustomers } from "@/lib/queries/customers";
 import { CustomerFilterChips } from "../components/customer-filter-chips";
 import { CustomerRow, cellClass, countColumnClass, lastVisitColumnClass } from "../components/customer-row";
 import { CustomerToolbar } from "../components/customer-toolbar";
+import { LockAccountDialog } from "../components/lock-account-dialog";
+import { UnlockAccountDialog } from "../components/unlock-account-dialog";
 import { UnlockBookingDialog } from "../components/unlock-booking-dialog";
 import { buildCustomersHref, hasActiveFilter, parseCustomerFilters, toListParams, type CustomerFilters } from "../filters";
 
@@ -69,6 +71,8 @@ export function CustomersScreen() {
   const filtered = hasActiveFilter(filters);
   const listHref = buildCustomersHref(filters);
   const [unlocking, setUnlocking] = useState<Customer | null>(null);
+  const [lockingAccount, setLockingAccount] = useState<Customer | null>(null);
+  const [unlockingAccount, setUnlockingAccount] = useState<Customer | null>(null);
 
   const query = useCustomers(toListParams(filters));
   const data = query.data;
@@ -191,6 +195,8 @@ export function CustomersScreen() {
                           customer={customer}
                           listHref={listHref}
                           onUnlockBooking={() => setUnlocking(customer)}
+                          onLockAccount={() => setLockingAccount(customer)}
+                          onUnlockAccount={() => setUnlockingAccount(customer)}
                         />
                       ))
                     ) : (
@@ -222,6 +228,8 @@ export function CustomersScreen() {
       </Alert>
 
       {unlocking && <UnlockBookingDialog customer={unlocking} onClose={() => setUnlocking(null)} />}
+      {lockingAccount && <LockAccountDialog customer={lockingAccount} onClose={() => setLockingAccount(null)} />}
+      {unlockingAccount && <UnlockAccountDialog customer={unlockingAccount} onClose={() => setUnlockingAccount(null)} />}
     </>
   );
 }
