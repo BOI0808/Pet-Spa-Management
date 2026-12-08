@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons";
 
-type AlertTone = "danger" | "info";
+type AlertTone = "danger" | "info" | "neutral";
 
 // `.alert-*` của ui-demo: nền, viền và màu biểu tượng theo tông (cùng bộ màu với Alert của customer-web).
 const TONE: Record<AlertTone, { box: string; icon: string; iconName: IconName }> = {
   danger: { box: "border-[#EFC3BE] bg-danger-50", icon: "text-danger", iconName: "x-circle" },
   info: { box: "border-[#C7DAF1] bg-info-50", icon: "text-info", iconName: "info" },
+  // `.alert-neutral`: ghi chú trung tính nền Mist (MW-09 vùng 7).
+  neutral: { box: "border-line bg-mist", icon: "text-muted", iconName: "info" },
 };
 
 type AlertProps = {
@@ -18,7 +20,7 @@ type AlertProps = {
 
 /**
  * Cảnh báo nghiệp vụ nội tuyến do web tự phát hiện (khác `ErrorAlert`: không nhận lỗi từ API).
- * Có tông danger và info; thêm tông warn / success khi có màn cần (Design-System 4.2).
+ * Có tông danger, info và neutral; thêm tông warn / success khi có màn cần (Design-System 4.2).
  */
 export function Alert({ tone = "danger", className = "", children }: AlertProps) {
   const style = TONE[tone];
