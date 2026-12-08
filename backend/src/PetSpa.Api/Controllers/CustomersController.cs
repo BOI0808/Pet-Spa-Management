@@ -65,4 +65,26 @@ public sealed class CustomersController(AccountService accountService) : Control
         await accountService.UnlockBookingAsync(id, ct);
         return NoContent();
     }
+
+    [HttpPost("{id}/lock-account")]
+    [Authorize(Policy = AuthorizationPolicies.Manager)]
+    [EndpointSummary("Quản lý khóa tài khoản khách hàng")]
+    [EndpointDescription("Đặt AppUser.IsActive = false, lưu thời điểm và lý do khóa (5–500 ký tự), thu hồi mọi refresh token của khách hàng (FR-ACC-07, BR-28). Không thay đổi lịch hẹn hiện có và không đổi trạng thái khóa tự đặt lịch. Không tìm thấy trả 404 NOT_FOUND; khách vãng lai trả 409 CUSTOMER_NO_ACCOUNT; tài khoản đã bị khóa trả 409 ACCOUNT_ALREADY_LOCKED. Trả về số lịch hẹn sắp tới.")]
+    public async Task<IActionResult> LockAccount(
+        Guid id, [FromBody] LockAccountRequest request, CancellationToken ct)
+    {
+        var upcomingAppointmentCount = await accountService.LockAccountAsync(
+            id, request.Reason, User.ToCurrentUser().UserId, ct);
+        return Ok(new LockAccountResponse(upcomingAppointmentCount));
+    }
+
+    [HttpPost("{id}/unlock-account")]
+    [Authorize(Policy = AuthorizationPolicies.Manager)]
+    [EndpointSummary("Quản lý mở khóa tài khoản khách hàng")]
+    [EndpointDescription("Đặt AppUser.IsActive = true, xóa thời điểm và lý do khóa để khách hàng đăng nhập lại (FR-ACC-07, BR-28). Không đổi trạng thái khóa tự đặt lịch. Không tìm thấy trả 404 NOT_FOUND; khách vãng lai trả 409 CUSTOMER_NO_ACCOUNT; tài khoản đang hoạt động trả 409 ACCOUNT_NOT_LOCKED. Thành công trả 204.")]
+    public async Task<IActionResult> UnlockAccount(Guid id, CancellationToken ct)
+    {
+        await accountService.UnlockAccountAsync(id, User.ToCurrentUser().UserId, ct);
+        return NoContent();
+    }
 }

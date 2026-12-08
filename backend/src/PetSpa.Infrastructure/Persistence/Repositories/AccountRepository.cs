@@ -1,5 +1,7 @@
+using System.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using PetSpa.Application.Ports;
 using PetSpa.Domain.Entities;
@@ -12,7 +14,10 @@ namespace PetSpa.Infrastructure.Persistence.Repositories;
 
 // Adapter của IAccountRepository. Thao tác chạm cả AppUser và Customer chạy trong một giao dịch (X-02).
 // Email lưu ở Customer.Email cho khách hàng và AppUser.Email cho quản lý (MW-11).
-public sealed class AccountRepository(UserManager<AppUser> userManager, AppDbContext db) : IAccountRepository
+public sealed class AccountRepository(
+    UserManager<AppUser> userManager,
+    AppDbContext db,
+    IIdentityTokenService identity) : IAccountRepository
 {
     public async Task<Guid> CreateCustomerAccountAsync(
         string phone, string fullName, string? email, string password, CancellationToken ct = default)
@@ -184,6 +189,112 @@ public sealed class AccountRepository(UserManager<AppUser> userManager, AppDbCon
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(c => c.IsBookingLocked, false)
                 .SetProperty(c => c.BookingLockedAt, (DateTimeOffset?)null), ct);
+
+    public Task<CustomerAccountLockState?> GetAccountLockStateAsync(Guid customerId, CancellationToken ct = default) =>
+        (from c in db.Set<Customer>().AsNoTracking()
+         join u in db.Users.AsNoTracking() on c.UserId equals u.Id into users
+         from u in users.DefaultIfEmpty()
+         where c.CustomerId == customerId
+         select new CustomerAccountLockState(
+             c.CustomerId,
+             c.UserId,
+             u != null && u.IsActive))
+        .FirstOrDefaultAsync(ct);
+
+    public async Task<int> LockAccountAsync(
+        Guid customerId, string reason, DateTimeOffset now, CancellationToken ct = default)
+    {
+        Guid userId;
+        int upcomingCount;
+
+        await using (var transaction = await db.Database.BeginTransactionAsync(ct))
+        {
+            var state = await LockAndGetAccountStateAsync(customerId, ct);
+            if (state.IsActive != true)
+                throw new BusinessException(ErrorCodes.AccountAlreadyLocked);
+
+            userId = state.UserId!.Value;
+
+            var updatedUsers = await db.Users
+                .Where(u => u.Id == userId && u.IsActive)
+                .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsActive, false), ct);
+            if (updatedUsers == 0)
+                throw new BusinessException(ErrorCodes.AccountAlreadyLocked);
+
+            await db.Set<Customer>()
+                .Where(c => c.CustomerId == customerId)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(c => c.AccountLockedAt, (DateTimeOffset?)now)
+                    .SetProperty(c => c.AccountLockReason, (string?)reason), ct);
+
+            upcomingCount = await BuildUpcomingAppointmentsQuery(db, customerId).CountAsync(ct);
+            await transaction.CommitAsync(ct);
+        }
+
+        await identity.RevokeAllAsync(userId, ct);
+        return upcomingCount;
+    }
+
+    public async Task UnlockAccountAsync(Guid customerId, CancellationToken ct = default)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+
+        var state = await LockAndGetAccountStateAsync(customerId, ct);
+        if (state.IsActive)
+            throw new BusinessException(ErrorCodes.AccountNotLocked);
+
+        var userId = state.UserId!.Value;
+
+        var updatedUsers = await db.Users
+            .Where(u => u.Id == userId && !u.IsActive)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsActive, true), ct);
+        if (updatedUsers == 0)
+            throw new BusinessException(ErrorCodes.AccountNotLocked);
+
+        await db.Set<Customer>()
+            .Where(c => c.CustomerId == customerId)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(c => c.AccountLockedAt, (DateTimeOffset?)null)
+                .SetProperty(c => c.AccountLockReason, (string?)null), ct);
+
+        await transaction.CommitAsync(ct);
+    }
+
+    private async Task<CustomerAccountLockState> LockAndGetAccountStateAsync(Guid customerId, CancellationToken ct)
+    {
+        var connection = db.Database.GetDbConnection();
+        if (connection.State != ConnectionState.Open)
+            await connection.OpenAsync(ct);
+
+        await using var command = connection.CreateCommand();
+        command.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
+        command.CommandText = "SELECT 1 FROM \"Customer\" WHERE \"CustomerId\" = @id FOR UPDATE";
+
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = "@id";
+        parameter.Value = customerId;
+        command.Parameters.Add(parameter);
+
+        if (await command.ExecuteScalarAsync(ct) is null)
+            throw new BusinessException(ErrorCodes.NotFound);
+
+        var state = await GetAccountLockStateAsync(customerId, ct)
+            ?? throw new BusinessException(ErrorCodes.NotFound);
+
+        if (!state.HasAccount)
+            throw new BusinessException(ErrorCodes.CustomerNoAccount);
+
+        return state;
+    }
+
+    internal static IQueryable<Appointment> BuildUpcomingAppointmentsQuery(AppDbContext db, Guid customerId) =>
+        db.Set<Appointment>().AsNoTracking()
+            .Where(a => a.CustomerId == customerId
+                && (a.Status == AppointmentStatus.Pending
+                    || a.Status == AppointmentStatus.Confirmed
+                    || a.Status == AppointmentStatus.Received
+                    || a.Status == AppointmentStatus.InProgress
+                    || a.Status == AppointmentStatus.InStay));
 
     public async Task<PagedResult<CustomerListItem>> ListCustomersForManagerAsync(
         CustomerListFilter filter, CancellationToken ct = default)

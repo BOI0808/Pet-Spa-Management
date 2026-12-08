@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using PetSpa.Application.Common;
 using PetSpa.Application.Ports;
 using PetSpa.Application.Security;
@@ -72,6 +73,16 @@ public class AccountServiceUnlockBookingTests
 
         public Task<CustomerDetail?> GetCustomerDetailAsync(Guid customerId, CancellationToken ct = default) =>
             Task.FromResult(DetailToReturn);
+
+        public Task<CustomerAccountLockState?> GetAccountLockStateAsync(Guid customerId, CancellationToken ct = default) =>
+            throw new NotImplementedException();
+
+        public Task<int> LockAccountAsync(
+            Guid customerId, string reason, DateTimeOffset now, CancellationToken ct = default) =>
+            throw new NotImplementedException();
+
+        public Task UnlockAccountAsync(Guid customerId, CancellationToken ct = default) =>
+            throw new NotImplementedException();
     }
 
     private sealed class FakeAutoCancelRepository : IAutoCancelRepository
@@ -95,7 +106,7 @@ public class AccountServiceUnlockBookingTests
     public async Task UnlockBookingAsync_LockedCustomer_Unlocks()
     {
         var accounts = new FakeAccountRepository { LockState = true };
-        var service = new AccountService(accounts, new FakeAutoCancelRepository());
+        var service = new AccountService(accounts, new FakeAutoCancelRepository(), NullLogger<AccountService>.Instance);
 
         await service.UnlockBookingAsync(CustomerId);
 
@@ -106,7 +117,7 @@ public class AccountServiceUnlockBookingTests
     public async Task UnlockBookingAsync_CustomerNotLocked_ThrowsCustomerNotLocked()
     {
         var accounts = new FakeAccountRepository { LockState = false };
-        var service = new AccountService(accounts, new FakeAutoCancelRepository());
+        var service = new AccountService(accounts, new FakeAutoCancelRepository(), NullLogger<AccountService>.Instance);
 
         var ex = await Assert.ThrowsAsync<BusinessException>(() => service.UnlockBookingAsync(CustomerId));
 
@@ -118,7 +129,7 @@ public class AccountServiceUnlockBookingTests
     public async Task UnlockBookingAsync_CustomerNotFound_ThrowsNotFound()
     {
         var accounts = new FakeAccountRepository { LockState = null };
-        var service = new AccountService(accounts, new FakeAutoCancelRepository());
+        var service = new AccountService(accounts, new FakeAutoCancelRepository(), NullLogger<AccountService>.Instance);
 
         var ex = await Assert.ThrowsAsync<BusinessException>(() => service.UnlockBookingAsync(CustomerId));
 
@@ -130,7 +141,7 @@ public class AccountServiceUnlockBookingTests
     public async Task SearchCustomersAsync_Manager_OnlyLockedCustomers()
     {
         var accounts = new FakeAccountRepository();
-        var service = new AccountService(accounts, new FakeAutoCancelRepository());
+        var service = new AccountService(accounts, new FakeAutoCancelRepository(), NullLogger<AccountService>.Instance);
 
         await service.SearchCustomersAsync(new CurrentUser(Guid.NewGuid(), UserRole.Manager), null, 1, 20);
 
@@ -141,7 +152,7 @@ public class AccountServiceUnlockBookingTests
     public async Task SearchCustomersAsync_Receptionist_AllCustomers()
     {
         var accounts = new FakeAccountRepository();
-        var service = new AccountService(accounts, new FakeAutoCancelRepository());
+        var service = new AccountService(accounts, new FakeAutoCancelRepository(), NullLogger<AccountService>.Instance);
 
         await service.SearchCustomersAsync(new CurrentUser(Guid.NewGuid(), UserRole.Staff), "0900", 1, 20);
 
@@ -155,7 +166,7 @@ public class AccountServiceUnlockBookingTests
         {
             CountsToReturn = new CustomerCounts(10, 6, 1, 3, 2)
         };
-        var service = new AccountService(accounts, new FakeAutoCancelRepository());
+        var service = new AccountService(accounts, new FakeAutoCancelRepository(), NullLogger<AccountService>.Instance);
 
         var result = await service.ListCustomersForManagerAsync(
             new CustomerListFilter("  anh  ", CustomerAccountStatus.Active, true, CustomerSort.LastAppointmentDesc, 0, 500));
@@ -178,7 +189,7 @@ public class AccountServiceUnlockBookingTests
     public async Task ListCustomersForManagerAsync_WhitespaceSearch_BecomesNull()
     {
         var accounts = new FakeAccountRepository();
-        var service = new AccountService(accounts, new FakeAutoCancelRepository());
+        var service = new AccountService(accounts, new FakeAutoCancelRepository(), NullLogger<AccountService>.Instance);
 
         await service.ListCustomersForManagerAsync(
             new CustomerListFilter("   ", null, null, CustomerSort.CreatedAtDesc, 1, 20));
@@ -215,7 +226,7 @@ public class AccountServiceUnlockBookingTests
             Rule = new NoShowLockRule(3, 30),
             NoShowCount = 2
         };
-        var service = new AccountService(accounts, autoCancel);
+        var service = new AccountService(accounts, autoCancel, NullLogger<AccountService>.Instance);
 
         var detail = await service.GetCustomerDetailAsync(CustomerId);
 
@@ -229,7 +240,7 @@ public class AccountServiceUnlockBookingTests
     public async Task GetCustomerDetailAsync_NotFound_ThrowsNotFound()
     {
         var accounts = new FakeAccountRepository { DetailToReturn = null };
-        var service = new AccountService(accounts, new FakeAutoCancelRepository());
+        var service = new AccountService(accounts, new FakeAutoCancelRepository(), NullLogger<AccountService>.Instance);
 
         var ex = await Assert.ThrowsAsync<BusinessException>(() => service.GetCustomerDetailAsync(CustomerId));
 

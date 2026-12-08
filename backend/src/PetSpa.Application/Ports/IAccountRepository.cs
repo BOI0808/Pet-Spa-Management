@@ -83,6 +83,11 @@ public sealed record CustomerDetail(
     IReadOnlyList<CustomerPetItem> Pets,
     IReadOnlyList<CustomerAppointmentItem> RecentAppointments);
 
+public sealed record CustomerAccountLockState(Guid CustomerId, Guid? UserId, bool IsActive)
+{
+    public bool HasAccount => UserId.HasValue;
+}
+
 public interface IAccountRepository
 {
     // Tạo AppUser (Role = Customer) và Customer trong một giao dịch.
@@ -120,4 +125,10 @@ public interface IAccountRepository
     Task<CustomerCounts> GetCustomerCountsAsync(CancellationToken ct = default);
 
     Task<CustomerDetail?> GetCustomerDetailAsync(Guid customerId, CancellationToken ct = default);
+
+    Task<CustomerAccountLockState?> GetAccountLockStateAsync(Guid customerId, CancellationToken ct = default);
+
+    Task<int> LockAccountAsync(Guid customerId, string reason, DateTimeOffset now, CancellationToken ct = default);
+
+    Task UnlockAccountAsync(Guid customerId, CancellationToken ct = default);
 }
