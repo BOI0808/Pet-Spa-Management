@@ -7,7 +7,7 @@ using PetSpa.Domain.Exceptions;
 namespace PetSpa.Application.Services.Auth;
 
 // Nhóm Auth (Backend-Conventions 3.2): đăng ký, thông tin cá nhân, khách vãng lai.
-public sealed class AccountService(IAccountRepository accounts)
+public sealed class AccountService(IAccountRepository accounts, IAutoCancelRepository autoCancel)
 {
     // FR-ACC-01: Role luôn là Customer do adapter đặt, không nhận từ client.
     public Task<Guid> RegisterAsync(
@@ -61,6 +61,40 @@ public sealed class AccountService(IAccountRepository accounts)
         var lockedOnly = user.Role == UserRole.Manager;
 
         return accounts.SearchCustomersAsync(term.Length == 0 ? null : term, lockedOnly, page, pageSize, ct);
+    }
+
+    public async Task<CustomerPageResult> ListCustomersForManagerAsync(
+        CustomerListFilter filter, CancellationToken ct = default)
+    {
+        var page = Math.Max(1, filter.Page);
+        var pageSize = Math.Clamp(filter.PageSize, 1, 100);
+        var normalizedFilter = filter with
+        {
+            Search = string.IsNullOrWhiteSpace(filter.Search) ? null : filter.Search.Trim(),
+            Page = page,
+            PageSize = pageSize
+        };
+
+        var result = await accounts.ListCustomersForManagerAsync(normalizedFilter, ct);
+        var counts = await accounts.GetCustomerCountsAsync(ct);
+
+        return new CustomerPageResult(result.Items, result.Page, result.PageSize, result.Total, counts);
+    }
+
+    public async Task<CustomerDetail> GetCustomerDetailAsync(Guid customerId, CancellationToken ct = default)
+    {
+        var detail = await accounts.GetCustomerDetailAsync(customerId, ct)
+            ?? throw new BusinessException(ErrorCodes.NotFound);
+
+        var rule = await autoCancel.GetNoShowLockRuleAsync(ct);
+        var since = DateTimeOffset.UtcNow.AddDays(-rule.WindowDays);
+        var noShowCountInWindow = await autoCancel.CountNoShowsSinceAsync(customerId, since, ct);
+
+        return detail with
+        {
+            NoShowCountInWindow = noShowCountInWindow,
+            NoShowWindowDays = rule.WindowDays
+        };
     }
 
     // FR-BOOK-07 (BR-15): quản lý gỡ khóa quyền tự đặt lịch trực tuyến cho khách đang bị khóa.

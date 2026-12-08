@@ -12,12 +12,37 @@ public sealed class CustomersController(AccountService accountService) : Control
 {
     [HttpGet]
     [Authorize(Policy = AuthorizationPolicies.ReceptionistOrManager)]
-    [EndpointSummary("Lễ tân tìm khách hàng; quản lý xem khách bị khóa tự đặt lịch")]
-    [EndpointDescription("search là số điện thoại (khớp một phần). Lễ tân tìm trong mọi khách hàng. Quản lý chỉ nhận khách đang bị khóa quyền tự đặt lịch (isBookingLocked = true) để gỡ khóa (FR-BOOK-07). Mặc định page = 1, pageSize = 20 (tối đa 100).")]
+    [EndpointSummary("Danh sách và tìm kiếm khách hàng")]
+    [EndpointDescription("Lễ tân tìm khách theo số điện thoại. Quản lý xem toàn bộ khách hàng (FR-ACC-05), hỗ trợ tìm theo tên/SĐT/email (không dấu), lọc theo accountStatus, bookingLocked, sắp xếp theo sort và trả về số lượng counts theo nhóm. Mặc định page = 1, pageSize = 20 (tối đa 100).")]
     public async Task<IActionResult> Search([FromQuery] ListCustomersQuery query, CancellationToken ct)
     {
+        var currentUser = User.ToCurrentUser();
+        if (currentUser.Role == PetSpa.Domain.Enums.UserRole.Manager)
+        {
+            var managerResult = await accountService.ListCustomersForManagerAsync(
+                new PetSpa.Application.Ports.CustomerListFilter(
+                    query.Search,
+                    query.AccountStatus,
+                    query.BookingLocked,
+                    query.Sort ?? PetSpa.Domain.Enums.CustomerSort.CreatedAtDesc,
+                    query.Page,
+                    query.PageSize),
+                ct);
+            return Ok(managerResult);
+        }
+
         var result = await accountService.SearchCustomersAsync(
-            User.ToCurrentUser(), query.Search, query.Page, query.PageSize, ct);
+            currentUser, query.Search, query.Page, query.PageSize, ct);
+        return Ok(result);
+    }
+
+    [HttpGet("{id}")]
+    [Authorize(Policy = AuthorizationPolicies.Manager)]
+    [EndpointSummary("Quản lý xem chi tiết khách hàng")]
+    [EndpointDescription("Trả thông tin liên hệ, trạng thái tài khoản, khóa tự đặt lịch, số lần vắng mặt trong cửa sổ, thống kê lịch hẹn và thanh toán, danh sách thú cưng và 10 lịch hẹn gần nhất (FR-ACC-06). Không tìm thấy khách hàng trả 404 NOT_FOUND.")]
+    public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
+    {
+        var result = await accountService.GetCustomerDetailAsync(id, ct);
         return Ok(result);
     }
 

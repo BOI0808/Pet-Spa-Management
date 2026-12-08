@@ -59,6 +59,30 @@ public class AccountServiceMeTests
 
         public Task UnlockBookingAsync(Guid customerId, CancellationToken ct = default) =>
             throw new NotImplementedException();
+
+        public Task<PagedResult<CustomerListItem>> ListCustomersForManagerAsync(
+            CustomerListFilter filter, CancellationToken ct = default) =>
+            throw new NotImplementedException();
+
+        public Task<CustomerCounts> GetCustomerCountsAsync(CancellationToken ct = default) =>
+            throw new NotImplementedException();
+
+        public Task<CustomerDetail?> GetCustomerDetailAsync(Guid customerId, CancellationToken ct = default) =>
+            throw new NotImplementedException();
+    }
+
+    private sealed class StubAutoCancelRepository : IAutoCancelRepository
+    {
+        public Task<IReadOnlyList<Guid>> ListNoShowCandidateIdsAsync(DateTimeOffset cutoff, CancellationToken ct = default) =>
+            throw new NotImplementedException();
+        public Task<IReadOnlyList<Guid>> ListExpiredCostConfirmationAppointmentIdsAsync(DateTimeOffset now, CancellationToken ct = default) =>
+            throw new NotImplementedException();
+        public Task<NoShowLockRule> GetNoShowLockRuleAsync(CancellationToken ct = default) =>
+            throw new NotImplementedException();
+        public Task<int> CountNoShowsSinceAsync(Guid customerId, DateTimeOffset since, CancellationToken ct = default) =>
+            throw new NotImplementedException();
+        public Task LockBookingAsync(Guid customerId, CancellationToken ct = default) =>
+            throw new NotImplementedException();
     }
 
     [Fact]
@@ -68,7 +92,7 @@ public class AccountServiceMeTests
         {
             Profile = new MeProfile(UserId, "0909000001", UserRole.Manager, null, null, null, null)
         };
-        var service = new AccountService(accounts);
+        var service = new AccountService(accounts, new StubAutoCancelRepository());
         var manager = new CurrentUser(UserId, UserRole.Manager);
 
         await service.UpdateMeAsync(manager, "Ignored Name", "0909999999", "  manager@petspa.test  ");
@@ -90,7 +114,7 @@ public class AccountServiceMeTests
         {
             Profile = new MeProfile(UserId, "0909000001", UserRole.Manager, null, null, null, "old@petspa.test")
         };
-        var service = new AccountService(accounts);
+        var service = new AccountService(accounts, new StubAutoCancelRepository());
         var manager = new CurrentUser(UserId, UserRole.Manager);
 
         await service.UpdateMeAsync(manager, null, null, rawEmail);
@@ -104,7 +128,7 @@ public class AccountServiceMeTests
     public async Task UpdateMeAsync_Staff_UpdatesFullNameOnly()
     {
         var accounts = new FakeAccountRepository();
-        var service = new AccountService(accounts);
+        var service = new AccountService(accounts, new StubAutoCancelRepository());
         var staff = new CurrentUser(UserId, UserRole.Staff);
 
         await service.UpdateMeAsync(staff, "  Nguyễn Văn An  ", "0909999999", "staff@petspa.test");
@@ -118,7 +142,7 @@ public class AccountServiceMeTests
     public async Task UpdateMeAsync_Customer_RequiresFullName()
     {
         var accounts = new FakeAccountRepository();
-        var service = new AccountService(accounts);
+        var service = new AccountService(accounts, new StubAutoCancelRepository());
         var customer = new CurrentUser(UserId, UserRole.Customer);
 
         var ex = await Assert.ThrowsAsync<BusinessException>(
