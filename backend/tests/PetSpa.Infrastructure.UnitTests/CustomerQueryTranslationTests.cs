@@ -70,4 +70,20 @@ public class CustomerQueryTranslationTests
         Assert.Contains("Paid", totalPaidSql);
         Assert.Contains("Pet", petsSql);
     }
+
+    [Fact]
+    public void UpcomingAppointmentsQuery_TranslatesToSql()
+    {
+        using var db = CreateDbContext();
+        var sql = AccountRepository.BuildUpcomingAppointmentsQuery(db, Guid.NewGuid()).ToQueryString();
+
+        Assert.Contains("Appointment", sql);
+        Assert.Contains("'Pending'", sql);
+        Assert.Contains("'Confirmed'", sql);
+        Assert.Contains("'Received'", sql);
+        Assert.Contains("'InProgress'", sql);
+        Assert.Contains("'InStay'", sql);
+        Assert.DoesNotContain("'Completed'", sql);
+        Assert.DoesNotContain("'Cancelled'", sql);
+    }
 }
