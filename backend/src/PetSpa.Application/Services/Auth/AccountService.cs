@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using PetSpa.Application.Common;
 using PetSpa.Application.Ports;
 using PetSpa.Application.Security;
@@ -7,7 +8,10 @@ using PetSpa.Domain.Exceptions;
 namespace PetSpa.Application.Services.Auth;
 
 // Nhóm Auth (Backend-Conventions 3.2): đăng ký, thông tin cá nhân, khách vãng lai.
-public sealed class AccountService(IAccountRepository accounts, IAutoCancelRepository autoCancel)
+public sealed class AccountService(
+    IAccountRepository accounts,
+    IAutoCancelRepository autoCancel,
+    ILogger<AccountService> logger)
 {
     // FR-ACC-01: Role luôn là Customer do adapter đặt, không nhận từ client.
     public Task<Guid> RegisterAsync(
@@ -107,6 +111,51 @@ public sealed class AccountService(IAccountRepository accounts, IAutoCancelRepos
             throw new BusinessException(ErrorCodes.CustomerNotLocked);
 
         await accounts.UnlockBookingAsync(customerId, ct);
+    }
+
+    public async Task<int> LockAccountAsync(
+        Guid customerId, string? reason, Guid managerUserId, CancellationToken ct = default)
+    {
+        var trimmedReason = ValidateLockReason(reason);
+
+        var state = await accounts.GetAccountLockStateAsync(customerId, ct)
+            ?? throw new BusinessException(ErrorCodes.NotFound);
+
+        if (!state.HasAccount)
+            throw new BusinessException(ErrorCodes.CustomerNoAccount);
+        if (!state.IsActive)
+            throw new BusinessException(ErrorCodes.AccountAlreadyLocked);
+
+        var upcomingCount = await accounts.LockAccountAsync(customerId, trimmedReason, DateTimeOffset.UtcNow, ct);
+        logger.LogInformation("CustomerAccountLocked {CustomerId} by {ManagerUserId}", customerId, managerUserId);
+        return upcomingCount;
+    }
+
+    public async Task UnlockAccountAsync(
+        Guid customerId, Guid managerUserId, CancellationToken ct = default)
+    {
+        var state = await accounts.GetAccountLockStateAsync(customerId, ct)
+            ?? throw new BusinessException(ErrorCodes.NotFound);
+
+        if (!state.HasAccount)
+            throw new BusinessException(ErrorCodes.CustomerNoAccount);
+        if (state.IsActive)
+            throw new BusinessException(ErrorCodes.AccountNotLocked);
+
+        await accounts.UnlockAccountAsync(customerId, ct);
+        logger.LogInformation("CustomerAccountUnlocked {CustomerId} by {ManagerUserId}", customerId, managerUserId);
+    }
+
+    private static string ValidateLockReason(string? reason)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new BusinessException(ErrorCodes.ValidationError, "Vui lòng nhập lý do khóa tài khoản.");
+
+        var trimmed = reason.Trim();
+        if (trimmed.Length is < 5 or > 500)
+            throw new BusinessException(ErrorCodes.ValidationError, "Lý do khóa tài khoản phải từ 5 đến 500 ký tự.");
+
+        return trimmed;
     }
     
     private static string? NormalizeEmail(string? email) =>

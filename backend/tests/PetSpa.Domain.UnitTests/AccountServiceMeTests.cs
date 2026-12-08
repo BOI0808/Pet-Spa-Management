@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using PetSpa.Application.Common;
 using PetSpa.Application.Ports;
 using PetSpa.Application.Security;
@@ -69,6 +70,16 @@ public class AccountServiceMeTests
 
         public Task<CustomerDetail?> GetCustomerDetailAsync(Guid customerId, CancellationToken ct = default) =>
             throw new NotImplementedException();
+
+        public Task<CustomerAccountLockState?> GetAccountLockStateAsync(Guid customerId, CancellationToken ct = default) =>
+            throw new NotImplementedException();
+
+        public Task<int> LockAccountAsync(
+            Guid customerId, string reason, DateTimeOffset now, CancellationToken ct = default) =>
+            throw new NotImplementedException();
+
+        public Task UnlockAccountAsync(Guid customerId, CancellationToken ct = default) =>
+            throw new NotImplementedException();
     }
 
     private sealed class StubAutoCancelRepository : IAutoCancelRepository
@@ -92,7 +103,7 @@ public class AccountServiceMeTests
         {
             Profile = new MeProfile(UserId, "0909000001", UserRole.Manager, null, null, null, null)
         };
-        var service = new AccountService(accounts, new StubAutoCancelRepository());
+        var service = new AccountService(accounts, new StubAutoCancelRepository(), NullLogger<AccountService>.Instance);
         var manager = new CurrentUser(UserId, UserRole.Manager);
 
         await service.UpdateMeAsync(manager, "Ignored Name", "0909999999", "  manager@petspa.test  ");
@@ -114,7 +125,7 @@ public class AccountServiceMeTests
         {
             Profile = new MeProfile(UserId, "0909000001", UserRole.Manager, null, null, null, "old@petspa.test")
         };
-        var service = new AccountService(accounts, new StubAutoCancelRepository());
+        var service = new AccountService(accounts, new StubAutoCancelRepository(), NullLogger<AccountService>.Instance);
         var manager = new CurrentUser(UserId, UserRole.Manager);
 
         await service.UpdateMeAsync(manager, null, null, rawEmail);
@@ -128,7 +139,7 @@ public class AccountServiceMeTests
     public async Task UpdateMeAsync_Staff_UpdatesFullNameOnly()
     {
         var accounts = new FakeAccountRepository();
-        var service = new AccountService(accounts, new StubAutoCancelRepository());
+        var service = new AccountService(accounts, new StubAutoCancelRepository(), NullLogger<AccountService>.Instance);
         var staff = new CurrentUser(UserId, UserRole.Staff);
 
         await service.UpdateMeAsync(staff, "  Nguyễn Văn An  ", "0909999999", "staff@petspa.test");
@@ -142,7 +153,7 @@ public class AccountServiceMeTests
     public async Task UpdateMeAsync_Customer_RequiresFullName()
     {
         var accounts = new FakeAccountRepository();
-        var service = new AccountService(accounts, new StubAutoCancelRepository());
+        var service = new AccountService(accounts, new StubAutoCancelRepository(), NullLogger<AccountService>.Instance);
         var customer = new CurrentUser(UserId, UserRole.Customer);
 
         var ex = await Assert.ThrowsAsync<BusinessException>(
