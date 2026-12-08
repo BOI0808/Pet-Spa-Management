@@ -39,6 +39,50 @@ public sealed record CustomerPageResult(
     int Total,
     CustomerCounts Counts);
 
+public sealed record CustomerStats(
+    int TotalAppointments,
+    int Upcoming,
+    int Completed,
+    int Cancelled,
+    int NoShowTotal,
+    decimal TotalPaid);
+
+public sealed record CustomerPetItem(
+    Guid PetId,
+    string Name,
+    Species Species,
+    string Breed,
+    SizeGroup SizeGroup,
+    decimal WeightKg,
+    bool IsActive);
+
+public sealed record CustomerAppointmentItem(
+    Guid AppointmentId,
+    AppointmentType Type,
+    string PetName,
+    AppointmentStatus Status,
+    CancelReason? CancelReason,
+    DateTimeOffset StartAt,
+    DateTimeOffset EndAt);
+
+public sealed record CustomerDetail(
+    Guid CustomerId,
+    string FullName,
+    string Phone,
+    string? Email,
+    DateTimeOffset CreatedAt,
+    bool HasAccount,
+    CustomerAccountStatus AccountStatus,
+    DateTimeOffset? AccountLockedAt,
+    string? AccountLockReason,
+    bool IsBookingLocked,
+    DateTimeOffset? BookingLockedAt,
+    int NoShowCountInWindow,
+    int NoShowWindowDays,
+    CustomerStats Stats,
+    IReadOnlyList<CustomerPetItem> Pets,
+    IReadOnlyList<CustomerAppointmentItem> RecentAppointments);
+
 public interface IAccountRepository
 {
     // Tạo AppUser (Role = Customer) và Customer trong một giao dịch.
@@ -74,4 +118,6 @@ public interface IAccountRepository
         CustomerListFilter filter, CancellationToken ct = default);
 
     Task<CustomerCounts> GetCustomerCountsAsync(CancellationToken ct = default);
+
+    Task<CustomerDetail?> GetCustomerDetailAsync(Guid customerId, CancellationToken ct = default);
 }

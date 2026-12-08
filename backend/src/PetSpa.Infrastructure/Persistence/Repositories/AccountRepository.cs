@@ -253,6 +253,128 @@ public sealed class AccountRepository(UserManager<AppUser> userManager, AppDbCon
         return new CustomerCounts(all, active, locked, noAccount, bookingLocked);
     }
 
+    public async Task<CustomerDetail?> GetCustomerDetailAsync(Guid customerId, CancellationToken ct = default)
+    {
+        var customerRow = await (
+            from c in db.Set<Customer>().AsNoTracking()
+            join u in db.Users.AsNoTracking() on c.UserId equals u.Id into users
+            from u in users.DefaultIfEmpty()
+            where c.CustomerId == customerId
+            select new
+            {
+                c.CustomerId,
+                c.FullName,
+                c.Phone,
+                c.Email,
+                c.CreatedAt,
+                HasAccount = c.UserId != null,
+                IsActive = u != null ? (bool?)u.IsActive : null,
+                c.AccountLockedAt,
+                c.AccountLockReason,
+                c.IsBookingLocked,
+                c.BookingLockedAt
+            })
+            .FirstOrDefaultAsync(ct);
+
+        if (customerRow is null) return null;
+
+        var apptStats = await db.Set<Appointment>().AsNoTracking()
+            .Where(a => a.CustomerId == customerId)
+            .GroupBy(_ => 1)
+            .Select(g => new
+            {
+                TotalAppointments = g.Count(),
+                Upcoming = g.Count(a => a.Status == AppointmentStatus.Pending
+                    || a.Status == AppointmentStatus.Confirmed
+                    || a.Status == AppointmentStatus.Received
+                    || a.Status == AppointmentStatus.InProgress
+                    || a.Status == AppointmentStatus.InStay),
+                Completed = g.Count(a => a.Status == AppointmentStatus.Completed),
+                Cancelled = g.Count(a => a.Status == AppointmentStatus.Cancelled),
+                NoShowTotal = g.Count(a => a.CancelReason == CancelReason.NoShow)
+            })
+            .FirstOrDefaultAsync(ct);
+
+        var totalPaid = await (
+            from p in db.Set<Payment>().AsNoTracking()
+            join a in db.Set<Appointment>().AsNoTracking() on p.AppointmentId equals a.AppointmentId
+            where a.CustomerId == customerId && p.Status == PaymentStatus.Paid
+            select (decimal?)p.Amount)
+            .SumAsync(ct) ?? 0m;
+
+        var pets = await db.Set<Pet>().AsNoTracking()
+            .Where(p => p.CustomerId == customerId)
+            .OrderByDescending(p => p.IsActive)
+            .ThenBy(p => p.Name)
+            .ThenBy(p => p.PetId)
+            .Select(p => new CustomerPetItem(
+                p.PetId,
+                p.Name,
+                p.Species,
+                p.Breed,
+                p.SizeGroup,
+                p.WeightKg,
+                p.IsActive))
+            .ToListAsync(ct);
+
+        var recentAppointments = await BuildRecentAppointmentsQuery(db, customerId)
+            .Take(10)
+            .ToListAsync(ct);
+
+        var accountStatus = !customerRow.HasAccount
+            ? CustomerAccountStatus.NoAccount
+            : customerRow.IsActive == true ? CustomerAccountStatus.Active : CustomerAccountStatus.Locked;
+
+        var stats = apptStats is null
+            ? new CustomerStats(0, 0, 0, 0, 0, totalPaid)
+            : new CustomerStats(
+                apptStats.TotalAppointments,
+                apptStats.Upcoming,
+                apptStats.Completed,
+                apptStats.Cancelled,
+                apptStats.NoShowTotal,
+                totalPaid);
+
+        return new CustomerDetail(
+            customerRow.CustomerId,
+            customerRow.FullName,
+            customerRow.Phone,
+            customerRow.Email,
+            customerRow.CreatedAt,
+            customerRow.HasAccount,
+            accountStatus,
+            customerRow.AccountLockedAt,
+            customerRow.AccountLockReason,
+            customerRow.IsBookingLocked,
+            customerRow.BookingLockedAt,
+            0,
+            0,
+            stats,
+            pets,
+            recentAppointments);
+    }
+
+    internal static IQueryable<CustomerAppointmentItem> BuildRecentAppointmentsQuery(
+        AppDbContext db, Guid customerId) =>
+        from a in db.Set<Appointment>().AsNoTracking()
+        join p in db.Set<Pet>().AsNoTracking() on a.PetId equals p.PetId
+        where a.CustomerId == customerId
+        let startAt = a is SpaAppointment
+            ? ((SpaAppointment)a).SlotStart
+            : ((HotelAppointment)a).PlannedCheckIn
+        let endAt = a is SpaAppointment
+            ? ((SpaAppointment)a).SlotEnd
+            : ((HotelAppointment)a).PlannedCheckOut
+        orderby startAt descending, a.AppointmentId
+        select new CustomerAppointmentItem(
+            a.AppointmentId,
+            a is SpaAppointment ? AppointmentType.Spa : AppointmentType.Hotel,
+            p.Name,
+            a.Status,
+            a.CancelReason,
+            startAt,
+            endAt);
+
     internal sealed class ManagerCustomerRow
     {
         public required Customer Customer { get; init; }

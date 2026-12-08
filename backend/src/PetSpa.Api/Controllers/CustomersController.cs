@@ -36,6 +36,16 @@ public sealed class CustomersController(AccountService accountService) : Control
         return Ok(result);
     }
 
+    [HttpGet("{id}")]
+    [Authorize(Policy = AuthorizationPolicies.Manager)]
+    [EndpointSummary("Quản lý xem chi tiết khách hàng")]
+    [EndpointDescription("Trả thông tin liên hệ, trạng thái tài khoản, khóa tự đặt lịch, số lần vắng mặt trong cửa sổ, thống kê lịch hẹn và thanh toán, danh sách thú cưng và 10 lịch hẹn gần nhất (FR-ACC-06). Không tìm thấy khách hàng trả 404 NOT_FOUND.")]
+    public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
+    {
+        var result = await accountService.GetCustomerDetailAsync(id, ct);
+        return Ok(result);
+    }
+
     [HttpPost("walk-in")]
     [Authorize(Policy = AuthorizationPolicies.Receptionist)]
     [EndpointSummary("Lễ tân ghi nhận khách vãng lai")]

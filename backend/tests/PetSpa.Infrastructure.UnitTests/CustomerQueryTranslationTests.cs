@@ -41,4 +41,18 @@ public class CustomerQueryTranslationTests
         Assert.Contains("SlotStart", sql);
         Assert.Contains("PlannedCheckIn", sql);
     }
+
+    [Fact]
+    public void RecentAppointmentsQuery_TranslatesToSql()
+    {
+        using var db = CreateDbContext();
+        var query = AccountRepository.BuildRecentAppointmentsQuery(db, Guid.NewGuid()).Take(10);
+        var sql = query.ToQueryString();
+
+        Assert.NotNull(sql);
+        Assert.Contains("SlotStart", sql);
+        Assert.Contains("SlotEnd", sql);
+        Assert.Contains("PlannedCheckIn", sql);
+        Assert.Contains("PlannedCheckOut", sql);
+    }
 }

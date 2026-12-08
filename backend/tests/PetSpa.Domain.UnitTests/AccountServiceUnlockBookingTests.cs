@@ -67,13 +67,35 @@ public class AccountServiceUnlockBookingTests
 
         public Task<CustomerCounts> GetCustomerCountsAsync(CancellationToken ct = default) =>
             Task.FromResult(CountsToReturn);
+
+        public CustomerDetail? DetailToReturn { get; set; }
+
+        public Task<CustomerDetail?> GetCustomerDetailAsync(Guid customerId, CancellationToken ct = default) =>
+            Task.FromResult(DetailToReturn);
+    }
+
+    private sealed class FakeAutoCancelRepository : IAutoCancelRepository
+    {
+        public NoShowLockRule Rule { get; set; } = new(3, 30);
+        public int NoShowCount { get; set; }
+
+        public Task<IReadOnlyList<Guid>> ListNoShowCandidateIdsAsync(DateTimeOffset cutoff, CancellationToken ct = default) =>
+            throw new NotImplementedException();
+        public Task<IReadOnlyList<Guid>> ListExpiredCostConfirmationAppointmentIdsAsync(DateTimeOffset now, CancellationToken ct = default) =>
+            throw new NotImplementedException();
+        public Task<NoShowLockRule> GetNoShowLockRuleAsync(CancellationToken ct = default) =>
+            Task.FromResult(Rule);
+        public Task<int> CountNoShowsSinceAsync(Guid customerId, DateTimeOffset since, CancellationToken ct = default) =>
+            Task.FromResult(NoShowCount);
+        public Task LockBookingAsync(Guid customerId, CancellationToken ct = default) =>
+            throw new NotImplementedException();
     }
 
     [Fact]
     public async Task UnlockBookingAsync_LockedCustomer_Unlocks()
     {
         var accounts = new FakeAccountRepository { LockState = true };
-        var service = new AccountService(accounts);
+        var service = new AccountService(accounts, new FakeAutoCancelRepository());
 
         await service.UnlockBookingAsync(CustomerId);
 
@@ -84,7 +106,7 @@ public class AccountServiceUnlockBookingTests
     public async Task UnlockBookingAsync_CustomerNotLocked_ThrowsCustomerNotLocked()
     {
         var accounts = new FakeAccountRepository { LockState = false };
-        var service = new AccountService(accounts);
+        var service = new AccountService(accounts, new FakeAutoCancelRepository());
 
         var ex = await Assert.ThrowsAsync<BusinessException>(() => service.UnlockBookingAsync(CustomerId));
 
@@ -96,7 +118,7 @@ public class AccountServiceUnlockBookingTests
     public async Task UnlockBookingAsync_CustomerNotFound_ThrowsNotFound()
     {
         var accounts = new FakeAccountRepository { LockState = null };
-        var service = new AccountService(accounts);
+        var service = new AccountService(accounts, new FakeAutoCancelRepository());
 
         var ex = await Assert.ThrowsAsync<BusinessException>(() => service.UnlockBookingAsync(CustomerId));
 
@@ -108,7 +130,7 @@ public class AccountServiceUnlockBookingTests
     public async Task SearchCustomersAsync_Manager_OnlyLockedCustomers()
     {
         var accounts = new FakeAccountRepository();
-        var service = new AccountService(accounts);
+        var service = new AccountService(accounts, new FakeAutoCancelRepository());
 
         await service.SearchCustomersAsync(new CurrentUser(Guid.NewGuid(), UserRole.Manager), null, 1, 20);
 
@@ -119,7 +141,7 @@ public class AccountServiceUnlockBookingTests
     public async Task SearchCustomersAsync_Receptionist_AllCustomers()
     {
         var accounts = new FakeAccountRepository();
-        var service = new AccountService(accounts);
+        var service = new AccountService(accounts, new FakeAutoCancelRepository());
 
         await service.SearchCustomersAsync(new CurrentUser(Guid.NewGuid(), UserRole.Staff), "0900", 1, 20);
 
@@ -133,7 +155,7 @@ public class AccountServiceUnlockBookingTests
         {
             CountsToReturn = new CustomerCounts(10, 6, 1, 3, 2)
         };
-        var service = new AccountService(accounts);
+        var service = new AccountService(accounts, new FakeAutoCancelRepository());
 
         var result = await service.ListCustomersForManagerAsync(
             new CustomerListFilter("  anh  ", CustomerAccountStatus.Active, true, CustomerSort.LastAppointmentDesc, 0, 500));
@@ -156,12 +178,61 @@ public class AccountServiceUnlockBookingTests
     public async Task ListCustomersForManagerAsync_WhitespaceSearch_BecomesNull()
     {
         var accounts = new FakeAccountRepository();
-        var service = new AccountService(accounts);
+        var service = new AccountService(accounts, new FakeAutoCancelRepository());
 
         await service.ListCustomersForManagerAsync(
             new CustomerListFilter("   ", null, null, CustomerSort.CreatedAtDesc, 1, 20));
 
         Assert.NotNull(accounts.LastManagerFilter);
         Assert.Null(accounts.LastManagerFilter!.Search);
+    }
+
+    [Fact]
+    public async Task GetCustomerDetailAsync_ExistingCustomer_EnrichesNoShowWindow()
+    {
+        var accounts = new FakeAccountRepository
+        {
+            DetailToReturn = new CustomerDetail(
+                CustomerId,
+                "Nguyễn Thị Lan",
+                "0901234567",
+                "lan@example.com",
+                DateTimeOffset.UtcNow,
+                true,
+                CustomerAccountStatus.Active,
+                null,
+                null,
+                false,
+                null,
+                0,
+                0,
+                new CustomerStats(5, 1, 3, 1, 1, 500000m),
+                [],
+                [])
+        };
+        var autoCancel = new FakeAutoCancelRepository
+        {
+            Rule = new NoShowLockRule(3, 30),
+            NoShowCount = 2
+        };
+        var service = new AccountService(accounts, autoCancel);
+
+        var detail = await service.GetCustomerDetailAsync(CustomerId);
+
+        Assert.Equal(CustomerId, detail.CustomerId);
+        Assert.Equal(2, detail.NoShowCountInWindow);
+        Assert.Equal(30, detail.NoShowWindowDays);
+        Assert.Equal(500000m, detail.Stats.TotalPaid);
+    }
+
+    [Fact]
+    public async Task GetCustomerDetailAsync_NotFound_ThrowsNotFound()
+    {
+        var accounts = new FakeAccountRepository { DetailToReturn = null };
+        var service = new AccountService(accounts, new FakeAutoCancelRepository());
+
+        var ex = await Assert.ThrowsAsync<BusinessException>(() => service.GetCustomerDetailAsync(CustomerId));
+
+        Assert.Equal(ErrorCodes.NotFound, ex.Code);
     }
 }
