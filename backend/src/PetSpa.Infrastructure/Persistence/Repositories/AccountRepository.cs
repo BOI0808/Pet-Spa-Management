@@ -181,7 +181,9 @@ public sealed class AccountRepository(UserManager<AppUser> userManager, AppDbCon
     public Task UnlockBookingAsync(Guid customerId, CancellationToken ct = default) =>
         db.Set<Customer>()
             .Where(c => c.CustomerId == customerId)
-            .ExecuteUpdateAsync(setters => setters.SetProperty(c => c.IsBookingLocked, false), ct);
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(c => c.IsBookingLocked, false)
+                .SetProperty(c => c.BookingLockedAt, (DateTimeOffset?)null), ct);
 
     private static BusinessException ToBusinessException(IdentityResult result)
     {
