@@ -18,15 +18,15 @@ export function KpiTile({ icon, label, value, note, accent = false, href }: KpiT
   return (
     <Link
       href={href}
-      className={`flex flex-col gap-1.5 rounded-2xl border px-[18px] py-4 ${
-        accent ? "border-[#F1D9A2] bg-apricot-50" : "border-line bg-white hover:border-[#A9C6CB]"
+      className={`flex flex-col gap-1.5 rounded-[14px] border px-5 py-[18px] ${
+        accent ? "border-[#EBCF97] bg-white shadow-[inset_0_3px_0_var(--color-apricot)]" : "border-line bg-white hover:border-line-strong"
       }`}
     >
       <span className="flex items-center gap-2 text-[13px] text-muted">
-        <Icon name={icon} className={`size-[18px] ${accent ? "text-[#B87400]" : "text-lagoon"}`} />
+        <Icon name={icon} className={`size-[18px] ${accent ? "text-warning" : "text-muted"}`} />
         {label}
       </span>
-      <span className="text-[28px] font-bold leading-[34px] tabular-nums">{value}</span>
+      <span className="text-[32px] font-semibold leading-[38px] tracking-[-0.025em] tabular-nums">{value}</span>
       <span className="text-xs leading-4 text-muted">{note}</span>
     </Link>
   );

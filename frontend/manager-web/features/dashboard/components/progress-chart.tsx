@@ -146,7 +146,7 @@ export function ProgressChart({ rows, nowPercent, nowLabel }: ProgressChartProps
         </div>
       </div>
       {blocks.length > 0 && (
-        <details className="mt-3 rounded-xl border border-line-soft bg-mist px-3 py-2.5">
+        <details className="mt-3 rounded-[10px] border border-line-soft bg-mist px-3 py-2.5">
           <summary className="cursor-pointer font-semibold">Xem tên và trạng thái các lịch trên biểu đồ</summary>
           <ul className="mt-2 divide-y divide-line-soft">
             {blocks.map((block) => (

@@ -20,13 +20,13 @@ export function ErrorAlert({ error, message, className = "" }: ErrorAlertProps) 
   return (
     <div
       role="alert"
-      className={`flex items-start gap-3 rounded-xl border px-4 py-3.5 leading-5 ${
-        rateLimited ? "border-[#F1D9A2] bg-[#FFF6E3]" : "border-[#EFC3BE] bg-danger-50"
+      className={`flex items-start gap-3 rounded-[10px] border px-4 py-3.5 leading-5 ${
+        rateLimited ? "border-[#EEDCB6] bg-warning-50" : "border-[#EFCCC7] bg-danger-50"
       } ${className}`}
     >
       <Icon
         name={rateLimited ? "timer" : "x-circle"}
-        className={`mt-px size-[18px] ${rateLimited ? "text-[#B87400]" : "text-danger"}`}
+        className={`mt-px size-[18px] ${rateLimited ? "text-warning" : "text-danger"}`}
       />
       <div>{rateLimited || !message ? getErrorMessage(error) : message}</div>
     </div>

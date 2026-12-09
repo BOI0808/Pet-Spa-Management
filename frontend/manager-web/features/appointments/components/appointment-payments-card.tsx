@@ -23,7 +23,7 @@ export function AppointmentPaymentsCard({ appointment }: { appointment: Appointm
   const section = useRef<HTMLDivElement>(null);
 
   return (
-    <div id={APPOINTMENT_PAYMENTS_ANCHOR} ref={section} tabIndex={-1} className="scroll-mt-4 rounded-2xl">
+    <div id={APPOINTMENT_PAYMENTS_ANCHOR} ref={section} tabIndex={-1} className="scroll-mt-4 rounded-[14px]">
       <Card>
         <CardHeader title="Thanh toán của lịch hẹn" />
         <CardBody>

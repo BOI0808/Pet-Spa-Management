@@ -37,8 +37,8 @@ export function ChangeAppointmentSkeleton() {
       <Skeleton className="mb-2 h-4 w-64 max-w-full" />
       <Skeleton className="mb-6 h-8 w-56 max-w-full" />
       <div className="grid grid-cols-[minmax(0,1fr)_360px] items-start gap-6 max-[1180px]:grid-cols-[minmax(0,1fr)]">
-        <Skeleton className="h-72 w-full rounded-2xl" />
-        <Skeleton className="h-72 w-full rounded-2xl" />
+        <Skeleton className="h-72 w-full rounded-[14px]" />
+        <Skeleton className="h-72 w-full rounded-[14px]" />
       </div>
     </div>
   );

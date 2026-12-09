@@ -39,17 +39,17 @@ function CustomerDetailSkeleton() {
       </div>
       <div className="mb-4 grid grid-cols-4 gap-4 max-[1180px]:grid-cols-2">
         {Array.from({ length: 4 }, (_, index) => (
-          <Skeleton key={index} className="h-[106px] rounded-2xl" />
+          <Skeleton key={index} className="h-[106px] rounded-[14px]" />
         ))}
       </div>
       <div className={splitClass}>
         <div className="flex min-w-0 flex-col gap-4">
-          <Skeleton className="h-40 rounded-2xl" />
-          <Skeleton className="h-72 rounded-2xl" />
+          <Skeleton className="h-40 rounded-[14px]" />
+          <Skeleton className="h-72 rounded-[14px]" />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
-          <Skeleton className="h-56 rounded-2xl" />
-          <Skeleton className="h-36 rounded-2xl" />
+          <Skeleton className="h-56 rounded-[14px]" />
+          <Skeleton className="h-36 rounded-[14px]" />
         </div>
       </div>
     </div>

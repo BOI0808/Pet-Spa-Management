@@ -34,7 +34,7 @@ export function Drawer({ title, locked = false, onClose, narrow = false, footer,
             aria-label="Đóng"
             onClick={onClose}
             disabled={locked}
-            className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl text-ink hover:bg-mist disabled:cursor-not-allowed disabled:opacity-50"
+            className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-[10px] text-ink hover:bg-mist disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Icon name="x" />
           </button>

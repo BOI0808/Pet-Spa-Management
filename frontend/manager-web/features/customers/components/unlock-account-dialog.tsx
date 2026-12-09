@@ -59,7 +59,7 @@ export function UnlockAccountDialog({ customer, onClose }: UnlockAccountDialogPr
         <p>Khách đăng nhập lại được ngay sau khi mở khóa.</p>
         {customer.accountLockReason && (
           // `.surface-soft` của ui-demo.
-          <div className="rounded-xl bg-mist px-4 py-3.5">
+          <div className="rounded-[10px] bg-mist px-4 py-3.5">
             <div className="text-xs text-muted">
               Lý do khóa trước đó{customer.accountLockedAt ? ` (${formatDateTime(customer.accountLockedAt)})` : ""}
             </div>

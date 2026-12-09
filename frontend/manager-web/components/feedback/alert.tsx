@@ -5,12 +5,12 @@ type AlertTone = "danger" | "info" | "neutral" | "warn";
 
 // `.alert-*` của ui-demo: nền, viền và màu biểu tượng theo tông (cùng bộ màu với Alert của customer-web).
 const TONE: Record<AlertTone, { box: string; icon: string; iconName: IconName }> = {
-  danger: { box: "border-[#EFC3BE] bg-danger-50", icon: "text-danger", iconName: "x-circle" },
-  info: { box: "border-[#C7DAF1] bg-info-50", icon: "text-info", iconName: "info" },
+  danger: { box: "border-[#EFCCC7] bg-danger-50", icon: "text-danger", iconName: "x-circle" },
+  info: { box: "border-[#CEDCEE] bg-info-50", icon: "text-info", iconName: "info" },
   // `.alert-neutral`: ghi chú trung tính nền Mist (MW-09 vùng 7).
   neutral: { box: "border-line bg-mist", icon: "text-muted", iconName: "info" },
   // `.alert-warn`: lưu ý cần để ý nhưng không phải lỗi (MW-09·D3: quyền tự đặt lịch vẫn bị khóa).
-  warn: { box: "border-[#F1D9A2] bg-[#FFF6E3]", icon: "text-[#B87400]", iconName: "alert" },
+  warn: { box: "border-[#EEDCB6] bg-warning-50", icon: "text-warning", iconName: "alert" },
 };
 
 type AlertProps = {
@@ -32,7 +32,7 @@ export function Alert({ tone = "danger", icon, className = "", children }: Alert
     // Chỉ lỗi mới cần trình đọc màn hình đọc ngay; ghi chú tĩnh (info) thì không.
     <div
       role={tone === "danger" ? "alert" : undefined}
-      className={`flex items-start gap-3 rounded-xl border px-4 py-3.5 leading-5 ${style.box} ${className}`}
+      className={`flex items-start gap-3 rounded-[10px] border px-4 py-3.5 leading-5 ${style.box} ${className}`}
     >
       <Icon name={icon ?? style.iconName}className={`mt-px size-[18px] ${style.icon}`} />
       <div>{children}</div>

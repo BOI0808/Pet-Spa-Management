@@ -33,7 +33,7 @@ function RecentAppointmentRow({ appointment }: { appointment: CustomerRecentAppo
   }
 
   return (
-    <tr onClick={handleRowClick} className="cursor-pointer [&:hover>td]:bg-[#F8FBFB]">
+    <tr onClick={handleRowClick} className="cursor-pointer [&:hover>td]:bg-[#F8FAF9]">
       <td className={`${cellClass} whitespace-nowrap`}>
         <Link href={href} className="block font-bold text-ink hover:text-lagoon-700 hover:underline">
           {code}

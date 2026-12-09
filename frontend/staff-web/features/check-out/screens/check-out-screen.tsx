@@ -33,7 +33,7 @@ function SelectedPanel({ appointmentId }: { appointmentId: string }) {
   const petId = appointment.data?.petId ?? "";
   const pet = usePet(petId, { enabled: petId !== "" });
 
-  if (appointment.isPending) return <Skeleton className="h-96 w-full rounded-2xl" />;
+  if (appointment.isPending) return <Skeleton className="h-96 w-full rounded-[14px]" />;
   if (appointment.isError) {
     if (isForbiddenError(appointment.error)) return <ForbiddenState />;
     if (appointment.error.status === 404 || appointment.error.status === 400) {
@@ -59,7 +59,7 @@ function StayRow({ stay, today }: { stay: Appointment; today: string }) {
     <li>
       <Link
         href={checkOutRoute(stay.appointmentId)}
-        className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 text-ink transition-colors hover:border-[#9ec4c9]"
+        className="flex items-center gap-3 rounded-[10px] border border-line bg-white px-4 py-3 text-ink transition-colors hover:border-[#c5cdca]"
       >
         <PetAvatar species={pet.data?.species ?? null} size="sm" />
         <span className="min-w-0 flex-1">
@@ -86,7 +86,7 @@ function StayPicker() {
     content = (
       <div aria-busy="true" aria-label="Đang tải danh sách bé đang lưu trú" className="flex flex-col gap-2">
         {[0, 1, 2].map((index) => (
-          <Skeleton key={index} className="h-[58px] rounded-xl" />
+          <Skeleton key={index} className="h-[58px] rounded-[10px]" />
         ))}
       </div>
     );

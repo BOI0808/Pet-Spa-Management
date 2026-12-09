@@ -51,7 +51,7 @@ export function PhotoViewer({ photos, index, onIndexChange, describe, onBroken }
         event.preventDefault();
         go(event.key === "ArrowRight" ? 1 : -1);
       }}
-      className="m-auto max-h-[calc(100vh-40px)] w-[calc(100%-40px)] max-w-[880px] overflow-hidden rounded-2xl bg-white p-0 text-ink shadow-pop backdrop:bg-ink/70 open:animate-pop-in"
+      className="m-auto max-h-[calc(100vh-40px)] w-[calc(100%-40px)] max-w-[880px] overflow-hidden rounded-[14px] bg-white p-0 text-ink shadow-pop backdrop:bg-ink/70 open:animate-pop-in"
     >
       {/* Cuộn ở khung trong, không ở chính dialog: bấm thanh cuộn của dialog có target là dialog nên sẽ bị coi là
           bấm nền mờ và đóng hộp thoại. */}

@@ -1,6 +1,6 @@
 # Design System – Hệ thống quản lý spa thú cưng
 
-*Màu, chữ, khoảng cách, thành phần dùng chung và quy tắc co giãn, trợ năng cho 3 web* · Phiên bản 1.0 · Ngày lập: 21/10/2026
+*Màu, chữ, khoảng cách, thành phần dùng chung và quy tắc co giãn, trợ năng cho 3 web* · Phiên bản 2.0 · Ngày lập: 21/10/2026 · Cập nhật: 01/12/2026 (Design System v2 “Grooming studio”)
 
 **Nguồn:** *System Analysis & UI Design v1.3* (**SA**: 6.1, 6.6), **UI demo** `docs/SE358_PetSpa_UI_Demo.html` (mục OV-02 “Hệ thống thiết kế dùng chung” và CSS trong `<style>`), mã nguồn `frontend/*/app/globals.css`, `components/` trên nhánh `develop`.
 **Nhãn:** **(Đề xuất)** tài liệu này đề xuất, chờ nhóm duyệt.
@@ -10,7 +10,7 @@
 
 ## 1. Nguyên tắc
 
-1. **Một hệ thống cho 3 web.** Cùng token, cùng thành phần; chỉ khác khung: web khách hàng dùng thanh trên sáng, hai web nội bộ (nhân viên, quản lý) dùng khung Lagoon đậm để nhân viên nhận ra ngay đang ở công cụ làm việc (UI demo OV-02).
+1. **Một hệ thống cho 3 web.** Cùng token, cùng thành phần; chỉ khác khung: web khách hàng dùng thanh trên sáng, hai web nội bộ (nhân viên, quản lý) dùng khung Lagoon (evergreen) đậm để nhân viên nhận ra ngay đang ở công cụ làm việc (UI demo OV-02).
 2. **Không dùng thư viện giao diện ngoài.** Thành phần tự xây trên TailwindCSS v4, mọi tài nguyên miễn phí (SA 6.1, X-07). Không thêm shadcn/ui, MUI, Ant Design, thư viện biểu tượng… nếu nhóm chưa duyệt.
 3. **Dùng token, không viết mã màu trong thành phần.** Mọi màu đi qua token ở mục 2.1 (`bg-lagoon`, `text-muted`…). Mã màu viết thẳng chỉ được phép cho giá trị UI demo chưa có token và phải ghi chú nguồn (ví dụ `border-[#EFC3BE]` của alert lỗi) – khi dùng lần thứ hai thì thêm token.
 4. **Màu luôn đi kèm chữ.** Trạng thái, cảnh báo không chỉ dựa vào màu (SA 6.1).
@@ -21,84 +21,90 @@
 
 ## 2. Design tokens
 
-Token khai báo trong `app/globals.css` của từng web bằng `@theme` (Tailwind v4); tên token sinh ra lớp tiện ích tương ứng (`--color-lagoon` → `bg-lagoon`, `text-lagoon`, `border-lagoon`…). Giá trị dưới đây đã có trong `customer-web` và `staff-web`; `manager-web` hiện mới có một phần (mục 9).
+Token khai báo trong `app/globals.css` của từng web bằng `@theme` (Tailwind v4); tên token sinh ra lớp tiện ích tương ứng (`--color-lagoon` → `bg-lagoon`, `text-lagoon`, `border-lagoon`…). Cả 3 web dùng cùng một bộ giá trị dưới đây (Design System v2, nhóm chốt 01/12/2026). Tên token giữ như v1 để không phải đổi lớp trong thành phần; chỉ giá trị thay đổi.
 
 ### 2.1 Màu
 
 | Token (`--color-…`) | Giá trị | Tương phản | Dùng cho |
 | --- | --- | --- | --- |
-| `lagoon` | #0B6E78 | chữ trắng 5,97:1 | Nút chính, liên kết, mục đang chọn, viền focus |
-| `lagoon-700` | #084F57 | chữ trắng 9,27:1 | Hover/pressed của nút chính; nền thanh trên web nhân viên; chữ trên nền Lagoon nhạt |
-| `lagoon-800` | #063F45 | – | Nền thanh bên web quản lý |
-| `lagoon-50` | #DDF1F2 | chữ `lagoon-700` đạt | Nền mục đang chọn, badge “Đang thực hiện” |
-| `lagoon-25` | #EEF8F8 | – | Nền thẻ chọn đang chọn, nút phụ khi hover, cuống phiếu hẹn spa |
-| `apricot` | #F5A524 | chữ `ink` 6,65:1 | Điểm nhấn: “Hệ thống đề xuất”, số chờ xử lý, chấm logo. **Không dùng làm màu chữ trên nền trắng.** |
-| `apricot-50` | #FFF4DC | – | Nền thẻ “Khách vãng lai”, “Ngoài ca làm”, thẻ số liệu nhấn |
-| `apricot-100` | #FCE6B6 | – | Nền avatar mặc định |
-| `apricot-700` | #7A4B00 | – | Chữ trên nền Apricot nhạt |
-| `ink` | #14323A | 13,57:1 trên trắng | Chữ chính, nền toast, chip đang chọn |
-| `muted` | #5B7178 | 5,15:1 trên trắng | Chữ phụ, nhãn, chú thích |
-| `mist` | #F5F9FA | – | Nền trang, nền ô thông tin phụ, hover dòng bảng |
-| `line` | #D6E4E7 | – | Viền ô nhập, thẻ, đường kẻ |
-| `line-soft` | #E8F0F2 | – | Đường kẻ trong thẻ, nền thẻ trung tính |
-| `success` / `success-50` | #237A47 / #E4F3E9 | chữ trắng 5,32:1 | Thành công, bước đã xong, “Đã thanh toán”, chuồng trống |
-| `danger` / `danger-50` | #B3372B / #FBEAE8 | chữ trắng 6,00:1 | Lỗi, hủy, từ chối, nút Danger |
-| `info` / `info-50` | #2F6FB5 / #E7EFFA | chữ trắng 5,17:1 | Thông tin, liên kết phụ |
+| `lagoon` | #17605A (Evergreen) | chữ trắng 7,35:1 | Nút chính, liên kết, mục đang chọn, viền focus |
+| `lagoon-700` | #114A45 | chữ trắng 10,0:1 | Hover/pressed của nút chính; nền thanh trên web nhân viên; chữ trên nền `lagoon-50` (8,5:1) |
+| `lagoon-800` | #0C3633 | – | Nền thanh bên web quản lý, hero trang chủ, khối giới thiệu đăng nhập web khách hàng |
+| `lagoon-50` | #E3EFEC | – | Nền mục đang chọn, bước đã xong |
+| `lagoon-25` | #F1F7F5 | – | Nền thẻ chọn đang chọn, nút phụ khi hover, cuống phiếu hẹn spa |
+| `apricot` | #E9A23B (Honey) | chữ `ink` 7,7:1 | Chỉ cho: “Hệ thống đề xuất”, số chờ xử lý, vạch mục đang chọn ở thanh bên, viền trên thẻ KPI cần xử lý. **Không dùng làm màu chữ trên nền trắng, không làm nền khối lớn.** |
+| `apricot-50` | #FCF4E4 | – | Nền thẻ “Khách vãng lai”, “Ngoài ca làm” |
+| `apricot-100` | #F6E2BD | – | Nền avatar mặc định |
+| `apricot-700` | #7B4A0C | 6,8:1 trên `apricot-50` | Chữ trên nền Apricot nhạt |
+| `hotel` / `hotel-50` / `hotel-700` | #5B52B0 / #F0EFF9 / #433B92 | `hotel` 6,4:1 trên trắng | Lịch lưu trú: biểu tượng giường, cuống phiếu hẹn lưu trú |
+| `ink` | #16201E | 16,6:1 trên trắng | Chữ chính, nền toast, chip và ngày đang chọn |
+| `ink-2` | #3A4643 | – | Chữ menu web khách hàng, nội dung thứ cấp |
+| `muted` | #5D6966 | 5,7:1 trên trắng · 5,2:1 trên `mist` | Chữ phụ, nhãn, chú thích |
+| `mist` | #F3F4F3 | – | Nền trang (xám đá trung tính), nền ô thông tin phụ |
+| `line` | #DDE2E0 | – | Viền thẻ, đường kẻ |
+| `line-strong` | #C5CDCA | – | Viền nút phụ, viền ô nhập, hover của thẻ |
+| `line-soft` | #ECEFEE | – | Đường kẻ trong thẻ, nền segmented |
+| `success` / `success-50` | #24764A / #E6F2EA | 4,85:1 trên `success-50` | Thành công, “Đã thanh toán”, chuồng trống |
+| `danger` / `danger-50` | #B23A2F / #FBEDEB | 5,2:1 trên `danger-50` | Lỗi, hủy, từ chối, nút Danger |
+| `warning` / `warning-50` | #A8650F / #FCF4E4 | – | Biểu tượng và nền cảnh báo, banner xác nhận chi phí, mốc giờ không nhận dịch vụ |
+| `info` / `info-50` | #2D64A6 / #EAF0F8 | 5,3:1 trên `info-50` | Thông tin, liên kết phụ |
 
 **Màu trạng thái lịch hẹn** (luôn đi kèm chữ; badge có chấm tròn cùng màu chữ):
 
 | Trạng thái (`AppointmentStatus`) | Lớp UI demo | Token nền / chữ | Giá trị | Tương phản |
 | --- | --- | --- | --- | --- |
-| Chờ xác nhận (`Pending`) | `st-1` | `st-pending-bg` / `st-pending` | #FFF1CC / #7A4B00 | 6,60:1 |
-| Đã xác nhận (`Confirmed`) | `st-2` | `st-confirmed-bg` / `st-confirmed` | #DCE9F8 / #1F4E8C | 6,75:1 |
-| Đã tiếp nhận (`Received`) | `st-3` | `st-received-bg` / `st-received` | #E6E4FA / #3E3A8F | 7,63:1 |
-| Đang thực hiện / Đang lưu trú (`InProgress`, `InStay`) | `st-4` | `st-active-bg` / `st-active` | #DDF1F2 / #0B6E78 | 5,10:1 |
-| Hoàn tất (`Completed`) | `st-5` | `st-completed-bg` / `st-completed` | #DDF1DD / #1E6B3C | 5,49:1 |
-| Đã hủy (`Cancelled`) | `st-6` | `st-cancelled-bg` / `st-cancelled` | #F8DADA / #8A1F16 | 7,01:1 |
+| Chờ xác nhận (`Pending`) | `st-1` | `st-pending-bg` / `st-pending` | #FBF0D9 / #7B4A0C | 6,6:1 |
+| Đã xác nhận (`Confirmed`) | `st-2` | `st-confirmed-bg` / `st-confirmed` | #E6EEF8 / #234F86 | 7,1:1 |
+| Đã tiếp nhận (`Received`) | `st-3` | `st-received-bg` / `st-received` | #EEECF8 / #463E96 | 7,5:1 |
+| Đang thực hiện / Đang lưu trú (`InProgress`, `InStay`) | `st-4` | `st-active-bg` / `st-active` | #E1EFEB / #145650 | 7,2:1 |
+| Hoàn tất (`Completed`) | `st-5` | `st-completed-bg` / `st-completed` | #E4F1E7 / #1F6A3E | 5,7:1 |
+| Đã hủy (`Cancelled`) | `st-6` | `st-cancelled-bg` / `st-cancelled` | #F7E6E3 / #8E2A20 | 7,0:1 |
 
 **Màu thanh toán:** Chưa thanh toán = nền `st-pending-bg`, chữ `st-pending` (`pay-0`); Đã thanh toán = nền `success-50`, chữ `success` (`pay-1`).
 
-**Sắc nền theo loài** (nền ô hình thú cưng) – chưa có token trong mã, thêm vào `@theme` **(Đề xuất)**:
+**Sắc nền theo loài** (nền ô hình thú cưng):
 
 | Token | Giá trị | Loài |
 | --- | --- | --- |
-| `sp-dog` | #FFE6B8 | Chó |
-| `sp-cat` | #D4EEF0 | Mèo |
-| `sp-rabbit` | #E6E4FA | Thỏ |
-| `sp-guinea` | #DDF1DD | Chuột lang |
+| `sp-dog` | #F7E6C9 | Chó |
+| `sp-cat` | #DCEBEB | Mèo |
+| `sp-rabbit` | #EAE8F5 | Thỏ |
+| `sp-guinea` | #E3EEDF | Chuột lang |
 
-**Màu loại lịch:** Spa dùng `lagoon` (biểu tượng giọt nước); Lưu trú dùng tím #6A5BC4 (biểu tượng giường), cuống phiếu hẹn lưu trú nền #F1EFFC, chữ #4A3FA6 – thêm token `hotel` (#6A5BC4), `hotel-50` (#F1EFFC), `hotel-700` (#4A3FA6) **(Đề xuất)**.
+**Màu loại lịch:** Spa dùng `lagoon` (biểu tượng giọt nước); Lưu trú dùng `hotel` (biểu tượng giường), cuống phiếu hẹn lưu trú nền `hotel-50`, chữ `hotel-700`.
 
-**Màu trên nền tối (thanh trên SW, thanh bên MW)** – lấy nguyên UI demo: chữ menu #CFE7E9 (SW) / #D3E7E9 (MW), chữ phụ logo #9FD0D4 (SW) / #89BDC2 (MW), hover nền trắng 8 – 10%, mục đang chọn nền trắng chữ Lagoon đậm, vòng focus Apricot (`onDarkFocusClass` trong `staff-web/components/layout/header-styles.ts`).
+**Màu trên nền tối (thanh trên SW, thanh bên MW):** chữ menu #CFE0DC, chữ phụ logo #A7C4BF (SW) / #8FB0AA (MW); hover nền trắng 6 – 8%; mục đang chọn nền trắng 12 – 14% chữ trắng (MW thêm vạch `apricot` 3px bên trái, bỏ khi màn hẹp); vòng focus Apricot (`onDarkFocusClass` trong `staff-web/components/layout/header-styles.ts`, `manager-web/components/layout/sidebar-styles.ts`; nút `hero`, `hero-ghost` trong `components/ui/button.tsx`).
 
 ### 2.2 Chữ
 
 | Hạng mục | Quy định |
 | --- | --- |
 | Phông | **Be Vietnam Pro** 400/500/600/700, tải bằng `next/font/google` (biến `--font-be-vietnam-pro`, subset `latin` + `vietnamese`, `display: swap`); dự phòng `system-ui, -apple-system, "Segoe UI", sans-serif`. |
-| H1 | 24/32, 700, `letter-spacing: -0.01em` – tiêu đề trang. Màn đăng nhập 26/34. |
-| H2 | 17/24, 600 – tiêu đề thẻ, khối. Hộp thoại 18/26. |
-| H3 | 14/20, 600 – tiêu đề nhỏ. |
-| Nội dung | 14/22, 400 (đặt ở `body`; không cần thêm lớp cỡ chữ). |
+| H1 | 28/36, 600, `letter-spacing: -0.022em` – tiêu đề trang. Màn đăng nhập 30/38. |
+| H2 | 18/26, 600, `-0.012em` – tiêu đề khối; tiêu đề thẻ, hộp thoại dùng cỡ riêng của thành phần. |
+| H3 | 15/22, 600 – tiêu đề nhỏ. |
+| Tiêu đề lớn | Hero trang chủ 36/44, 600, `-0.03em`; khối giới thiệu đăng nhập 38/46, 600, `-0.028em`. |
+| Nội dung | 14/22, 400 (đặt ở `body`). |
 | Chú thích | 12/16 (`text-xs`) – gợi ý dưới ô nhập, dòng phụ, thời gian. |
-| Nhãn ô nhập | 13/18, 600. |
-| Số lớn | Số tiền tổng 22/28 – 28/34, 700; số liệu thẻ KPI 28/34, 700; giờ trên cuống phiếu hẹn 20/24, 700. |
-| Độ đậm | 400 nội dung · 500 menu · 600 nhãn, tiêu đề nhỏ · 700 tiêu đề trang và số tiền tổng (SA 6.1). |
+| Nhãn ô nhập | 13/18, 500. |
+| Số lớn | Số KPI 32/38, 600, `-0.025em`; giờ trên cuống phiếu hẹn 21/26, 600, `-0.02em`; số ngày ở dải chọn ngày 18/24, 600. |
+| Độ đậm | 400 nội dung · 500 menu, nhãn · 600 tiêu đề và số lớn. 700 chỉ còn cho chữ cái avatar và logo cổng thanh toán. |
 | Số | Chữ số đều (`tabular-nums`) cho tiền, giờ, ngày, cột số trong bảng. |
 
-H1, H2, H3 đã có kiểu gốc trong `@layer base` của `globals.css`; dùng thẻ `h1`/`h2`/`h3` đúng cấp thay vì tự đặt cỡ chữ.
+H1, H2, H3 đã có kiểu gốc (kèm `text-wrap: balance` cho H1, H2) trong `@layer base` của `globals.css`; dùng thẻ `h1`/`h2`/`h3` đúng cấp thay vì tự đặt cỡ chữ.
 
 ### 2.3 Khoảng cách, bo góc, bóng, lớp
 
 | Hạng mục | Quy định | Lớp Tailwind |
 | --- | --- | --- |
-| Lưới khoảng cách | Bội số 4px (SA 6.1). Khoảng cách thường dùng: 4, 6, 8, 10, 12, 16, 20, 24, 32. | `gap-1` … `gap-8`, `p-5` (20px)… |
-| Bo góc | Thẻ lớn 16px · thẻ chọn, phiếu hẹn, alert 12px · nút, ô nhập 10px · chip nhỏ, mục menu thả 8px · badge, chip lọc: tròn hẳn. | `rounded-2xl` · `rounded-xl` · `rounded-[10px]` · `rounded-lg` · `rounded-full` |
-| Viền | 1px `line`; trong thẻ `line-soft`; viền nét đứt cho thẻ “Thêm…”, mốc đã kín, ô tải ảnh. | `border border-line` |
-| Bóng | Chỉ cho lớp nổi: menu thả, hộp thoại, ngăn kéo, toast – `--shadow-pop`. Thẻ thường không có bóng. | `shadow-pop` |
+| Lưới khoảng cách | Bội số 4px (SA 6.1). Khoảng cách thường dùng: 4, 6, 8, 10, 12, 16, 20, 24, 32, 40. | `gap-1` … `gap-10` |
+| Bo góc | Theo cấp, không đồng loạt: hero, hộp thoại 20px · thẻ, phiếu hẹn, bảng 14px · nút, ô nhập, thẻ chọn, alert, mốc giờ 10px · chip lọc, nút nhỏ, mục menu 8px · badge, tag, số đếm, đếm ngược 6px. Không dùng dạng viên thuốc (`rounded-full`) ngoài avatar, chấm tròn, công tắc và thanh tiến độ. | `rounded-[20px]` · `rounded-[14px]` · `rounded-[10px]` · `rounded-lg` · `rounded-md` |
+| Viền | 1px `line`; trong thẻ `line-soft`; nút phụ, ô nhập `line-strong`; viền nét đứt cho thẻ “Thêm…”, mốc đã kín, ô tải ảnh. | `border border-line` |
+| Bóng | Chỉ cho lớp nổi: menu thả, hộp thoại, ngăn kéo, toast – `--shadow-pop`. Thẻ không có bóng. | `shadow-pop` |
 | Lớp (z-index) | Thanh trên/thanh bên 40 · menu thả 70 · nền mờ hộp thoại 150 · toast 200. | `z-40`, `z-[70]`, `z-[150]`, `z-[200]` |
-| Chuyển động | Hover, focus 150 – 200ms; chuyển màn mờ dần ≤ 150ms; hộp thoại phóng nhẹ 160ms; ngăn kéo trượt 200ms; toast trượt lên 200ms; tắt hết khi người dùng bật “giảm chuyển động” (đã có trong `globals.css`). | `transition`, `animate-toast-in` |
-| Vòng focus | `outline: 3px solid rgba(11,110,120,.4)`, cách 2px (đã có trong `globals.css`); trên nền tối dùng Apricot. Ô nhập khi focus: viền `lagoon` + vòng sáng 3px `rgba(11,110,120,.18)`. | – |
+| Chuyển động | Hover, focus 120 – 180ms; hộp thoại phóng nhẹ 160ms; ngăn kéo trượt 200ms; toast trượt lên 200ms; chỉ chuyển động khi người dùng tác động; tắt hết khi bật “giảm chuyển động” (đã có trong `globals.css`). | `transition`, `animate-toast-in` |
+| Vòng focus | `outline: 2px solid var(--color-lagoon)`, cách 2px (trong `globals.css`); trên nền tối dùng Apricot. Ô nhập khi focus: viền `lagoon` + vòng 3px `rgba(23,96,90,.22)` (`--shadow-ring`); khi lỗi `rgba(178,58,47,.18)`. | – |
+| Trang trí | Không bong bóng mờ, không gradient, không chấm trên logo, không emoji. Logo: ô 32px bo 9px, chân thú trắng (hoặc ô trắng chân thú màu khung trên nền tối). | – |
 
 ---
 
@@ -106,10 +112,10 @@ H1, H2, H3 đã có kiểu gốc trong `@layer base` của `globals.css`; dùng 
 
 | Web | Khung | Kích thước |
 | --- | --- | --- |
-| Khách hàng | Thanh trên nền trắng, viền dưới `line`, dính đầu trang | Cao 68px; nội dung tối đa 1200px, đệm 28/32/72px (trên/ngang/dưới); dưới 980px đệm 20/16/56px |
+| Khách hàng | Thanh trên nền trắng, viền dưới `line`, dính đầu trang | Cao 64px; menu dạng chữ, mục đang mở gạch dưới 2px `lagoon`; nội dung tối đa 1200px, đệm 28/32/72px (trên/ngang/dưới); dưới 980px đệm 20/16/56px |
 | Nhân viên | Thanh trên nền `lagoon-700`, dính đầu trang | Cao 64px; nội dung tối đa 1320px, đệm 24/24/72px; nút cao tối thiểu 44px (nút nhỏ 36px) |
 | Quản lý | Thanh bên trái cố định nền `lagoon-800` | Rộng 248px; nội dung lệch trái 248px, tối đa 1280px, đệm 28/32/72px; dưới 980px thanh bên thành thanh ngang cuộn được |
-| Đăng nhập / đăng ký (3 web) | Không khung; lưới 2 cột: khối giới thiệu (nền Lagoon / Lagoon 700 / Lagoon 800 theo web) + form trắng tối đa 400px | Dưới 980px ẩn khối giới thiệu |
+| Đăng nhập / đăng ký (3 web) | Không khung; lưới 2 cột: khối giới thiệu (nền `lagoon-800` / `lagoon-700` / #0A2B29 theo web, không hình trang trí) + form trắng tối đa 400px | Dưới 980px ẩn khối giới thiệu |
 
 **Bố cục trong trang** (lớp UI demo → cách làm bằng Tailwind):
 
@@ -131,7 +137,7 @@ Cột “Mã nguồn” ghi thành phần đã có trên `develop` (CW: `custome
 
 | Thành phần | UI demo | Biến thể / props chính | Quy tắc | Mã nguồn |
 | --- | --- | --- | --- | --- |
-| `Button` | `.btn` | `variant`: `primary` (nền Lagoon), `secondary` (viền Lagoon, nền trắng), `danger` (viền Danger), `danger-solid` (nền Danger – nút xác nhận trong hộp thoại nguy hiểm), `ghost`, `quiet` (nền Mist); `size`: `sm` (34px) / `md` (40px) / `lg` (48px); `block`; `loading` (spinner + “Đang gửi…”, tự vô hiệu hóa); `disabledReason` (hiện lý do dưới nút); `icon`. Dạng liên kết: `ButtonLink` (bọc `next/link`). | Tối đa một `primary` mỗi màn; web nhân viên cao tối thiểu 44px; nút chỉ có biểu tượng phải có `aria-label`. | – |
+| `Button` | `.btn` | `variant`: `primary` (nền Lagoon), `secondary` (viền `line-strong`, nền trắng, chữ Lagoon đậm; hover viền Lagoon), `danger` (viền Danger), `danger-solid` (nền Danger – nút xác nhận trong hộp thoại nguy hiểm), `ghost`, `quiet` (nền Mist); `size`: `sm` (34px) / `md` (40px) / `lg` (48px); `block`; `loading` (spinner + “Đang gửi…”, tự vô hiệu hóa); `disabledReason` (hiện lý do dưới nút); `icon`. Dạng liên kết: `ButtonLink` (bọc `next/link`). | Tối đa một `primary` mỗi màn; web nhân viên cao tối thiểu 44px; nút chỉ có biểu tượng phải có `aria-label`. | – |
 | `IconButton` | `.icon-btn` | 40px (44px ở SW), `active`, `badge` (chấm đỏ số). | – | Viết thẳng trong `header-nav.tsx` (CW, SW) |
 | `LinkButton` | `.link-btn` | Chữ Lagoon đậm 600, kèm biểu tượng. | Dùng cho thao tác phụ trong thẻ (“Thêm thú cưng”, “Xem tất cả”). | – |
 | `Badge` | `.badge` | `tone`: `st-1` … `st-6`, `pay-0`, `pay-1`, `neutral`; `size`: `md` (24px) / `lg` (28px). Có chấm tròn trước chữ. | Không dùng cho nhãn không phải trạng thái. | – |
@@ -141,12 +147,12 @@ Cột “Mã nguồn” ghi thành phần đã có trên `develop` (CW: `custome
 | `Field` | `.field`, `.label`, `.hint` | `label`, `required` (dấu * đỏ), `optional` (“(không bắt buộc)”), `hint`, `error` → `FieldError`; tự gắn `htmlFor`, `aria-describedby`, `aria-invalid`. | Nhãn luôn ở trên ô (SA 6.1). | `FieldError` (CW, SW) |
 | `Input`, `Select`, `Textarea` | `.input`, `.select`, `.textarea` | Cao 42px (38px trong bảng, lọc); `prefixIcon` (`.input-wrap`); `suffix` (“kg”, “cm”, “đ”, “phút” – `.input-suffix`); trạng thái lỗi viền Danger; `readOnly` nền Mist; `disabled` nền xám. Tương thích `register` của React Hook Form (`forwardRef`). | Ô số dùng `inputMode="decimal"`/`"numeric"`, cho phép dấu phẩy thập phân. | – |
 | `ChoiceCard` | `.choice`, `.radio-dot`, `.check-box` | `type`: `radio` / `checkbox`; `selected`, `disabled`; nội dung tùy ý (hình, tiêu đề, mô tả). | Chọn loài, thú cưng, tính cách, vai trò, chuồng, cổng thanh toán. Dùng `input` thật ẩn bên trong để bàn phím chọn được. | – |
-| `SegmentedControl` | `.seg` | Danh sách lựa chọn, một lựa chọn đang bật (nền trắng, chữ Lagoon đậm). | Chọn loài (CW-03, SW-14), phương thức thanh toán, nhóm Tất cả/Spa/Lưu trú. | – |
+| `SegmentedControl` | `.seg` | Danh sách lựa chọn, một lựa chọn đang bật (nền trắng, chữ `ink`, bóng rất nhẹ; nền nhóm `line-soft`, không viền). | Chọn loài (CW-03, SW-14), phương thức thanh toán, nhóm Tất cả/Spa/Lưu trú. | – |
 | `FilterChip` | `.chip` | `active` (nền Ink), `count`. | Lọc nhanh danh sách. | – |
 | `Tabs` | `.tabs` | Gạch chân Lagoon khi chọn; `count`. Cuộn ngang khi hẹp. | Đồng bộ với `?tab=` trên URL. | – |
 | `Switch` | `.switch` | 38×22px. | Chưa có màn dùng; giữ cho bật/tắt sau này. | – |
-| `Table` | `.table`, `.table-wrap`, `.filters`, `.table-foot` | Tiêu đề cột dính, nền Mist, chữ 12px `muted`; dòng hover nền #F8FBFB; dòng chọn nền `lagoon-50` + vạch trái Lagoon; cột số `tabular-nums`; cột thao tác căn phải; vùng lọc phía trên; chân bảng “Hiển thị a – b trong n …” + `Pager`. | Bảng rộng cuộn ngang trong thẻ, không làm trang cuộn ngang. | – |
-| `Pager` | `.pager` | Nút 32px; trang hiện tại nền Lagoon; nút trước/sau có `aria-label`. | Theo `page`, `pageSize`, `total` của API. | – |
+| `Table` | `.table`, `.table-wrap`, `.filters`, `.table-foot` | Tiêu đề cột dính, nền Mist, chữ 12px `muted`; dòng hover nền #F8FAF9; dòng chọn nền `lagoon-25` + vạch trái Lagoon; cột số `tabular-nums`; cột thao tác căn phải; vùng lọc phía trên; chân bảng “Hiển thị a – b trong n …” + `Pager`. | Bảng rộng cuộn ngang trong thẻ, không làm trang cuộn ngang. | – |
+| `Pager` | `.pager` | Nút 32px; trang hiện tại nền `ink`; nút trước/sau có `aria-label`. | Theo `page`, `pageSize`, `total` của API. | – |
 | `Modal`, `ConfirmDialog` | `.overlay`, `.modal` | `Modal`: rộng 480px (`wide` 640px), đầu (biểu tượng màu theo loại `danger`/`teal`/`warn` + tiêu đề + mô tả), thân, chân (nút phải). `ConfirmDialog`: `title`, `description`, `consequences[]`, `confirmLabel`, `tone="danger"` → nút `danger-solid` + nút quay lại `ghost`. | Dùng phần tử `dialog` hoặc `role="dialog"` + `aria-modal`; khóa cuộn nền; Esc và bấm nền mờ để đóng (trừ khi đang gửi); focus nút đầu chân hộp thoại khi mở, trả focus về nút mở khi đóng. Hành động nguy hiểm bắt buộc qua `ConfirmDialog` (SA 6.6). | – |
 | `Drawer` | `.drawer` | Ngăn kéo phải, rộng 640px (520px cho form ngắn), đầu (tiêu đề + nút đóng), thân cuộn, chân nút. | Form dài: thêm/sửa dịch vụ, nhân viên. | – |
 | `Dropdown` | `.dd`, `.dd-menu` | `label`, `align` (trái/phải); đóng khi bấm ngoài, Esc, chọn mục; `dropdownItemClass`. | Menu thanh trên, menu ⋯ của thẻ. | `Dropdown` (CW, SW) |
@@ -160,7 +166,7 @@ Cột “Mã nguồn” ghi thành phần đã có trên `develop` (CW: `custome
 
 | Thành phần | UI demo | Quy tắc | Mã nguồn |
 | --- | --- | --- | --- |
-| `Alert` | `.alert-*` | `tone`: `warn` (nền #FFF6E3, viền #F1D9A2, biểu tượng #B87400), `info`, `success`, `danger`, `neutral`; `title` (600) + nội dung; biểu tượng đầu dòng. Cảnh báo nghiệp vụ nội tuyến (SA 6.1). | – (mới có `ErrorAlert`) |
+| `Alert` | `.alert-*` | `tone`: `warn` (nền `warning-50`, viền #EEDCB6, biểu tượng `warning`), `info`, `success`, `danger`, `neutral`; `title` (600) + nội dung; biểu tượng đầu dòng. Cảnh báo nghiệp vụ nội tuyến (SA 6.1). | – (mới có `ErrorAlert`) |
 | `ErrorAlert` | `.alert-danger` / `.alert-warn` + đồng hồ | Nhận lỗi bất kỳ, tự lấy câu qua `getErrorMessage`; 429 dùng kiểu cảnh báo có đồng hồ. Đặt ngay tại chỗ thao tác. | CW, SW (MW: bản rút gọn, chưa có kiểu 429) |
 | `FieldError` | `.error-text` | Dưới ô nhập, 12px Danger, biểu tượng cảnh báo; `id` để gắn `aria-describedby`. | CW, SW |
 | `ForbiddenState` | `.alert-neutral` + khiên | “Bạn không có quyền xem trang này” / “Lỗi 403…”. | CW, SW |
@@ -178,9 +184,9 @@ Cột “Mã nguồn” ghi thành phần đã có trên `develop` (CW: `custome
 | `PetLine` | `.pet-line` | `PetAvatar` + tên (600) + dòng phụ. | Bảng, tóm tắt |
 | `AppointmentTicket` | `.ticket` | “Phiếu hẹn” – yếu tố nhận diện chung: cuống trái (giờ lớn + ngày; lưu trú nền tím nhạt; đã hủy gạch ngang) ngăn bằng đường nét đứt và 2 khuyết tròn, thân (hình, tiêu đề, mô tả, thẻ cảnh báo), cột phải (badge, mã). `compact`; `selected`; là liên kết khi có `href`. Dưới 640px cột phải xuống dưới. | CW-08, SW-02 (NVS), SW-04, SW-07, SW-09, MW-04 |
 | `Lifecycle` | `.lifecycle`, `.lc` | Thanh các bước theo loại lịch; `done` (chấm Lagoon + dấu kiểm), `current` (vòng sáng), `todo` (chữ `muted`), `cancel` (chấm đỏ). Dưới 640px xếp dọc. | CW-09, SW-03, MW-05 |
-| `Stepper` | `.stepper` | Bước đánh số, bước xong nền xanh dấu kiểm, bước hiện tại nền Lagoon. | CW-06 |
+| `Stepper` | `.stepper` | Bước đánh số, bước xong nền `lagoon-50` chữ `lagoon-700`, bước hiện tại nền Lagoon. | CW-06 |
 | `Timeline` | `.timeline`, `.tl` | Dòng thời gian dọc; chấm `ok` / `warn` / `bad`. | MW-05 |
-| `DateStrip` | `.date-strip`, `.date-chip` | Dải ngày 78px (thứ + dd/MM), ngày chọn nền Lagoon, cuộn ngang. | CW-06, CW-10, SW-06 |
+| `DateStrip` | `.date-strip`, `.date-chip` | Dải ngày 76px (thứ + dd/MM), ngày chọn nền `ink`, cuộn ngang. | CW-06, CW-10, SW-06 |
 | `SlotPicker` | `.slot-group`, `.slot`, `.slot-legend` | Nhóm Sáng/Trưa/Chiều, tối (cột tên 110px + lưới 5 cột, 3 cột dưới 640px); mốc: `available` (“còn chỗ”), `selected` (“kết thúc HH:mm”), `full` (nét đứt, gạch ngang, “Đã kín”, không focus được), `not-accepted` (nền vàng, ghi chú); chú giải. Nhận `slots[]` của `GET /spa/slots`. | CW-06, CW-10, SW-06, MW-05·D1 |
 | `ServiceOption` | `.svc` | Thẻ chọn dịch vụ: ô kiểm, tên, thời lượng, “Nhận đến HH:mm”, giá. | CW-06, CW-10, SW-06 |
 | `ServiceTask` | `.svc-task` | Dòng dịch vụ có vòng tick, trạng thái xong (nền xanh nhạt), ghi chú, giá hoặc nút. | CW-09, SW-03, SW-07 (các bước lưu trú), SW-11, MW-05 |
@@ -209,7 +215,7 @@ Cột “Mã nguồn” ghi thành phần đã có trên `develop` (CW: `custome
 
 ## 5. Biểu tượng
 
-- Bộ biểu tượng nét mảnh 24×24, nét 1,75, đầu tròn, chép từ sprite của UI demo vào `components/icons.tsx` (`<Icon name="…" />`, mặc định 18px; `className` đổi cỡ 14 – 28px). Biểu tượng chỉ trang trí có `aria-hidden`; nút chỉ có biểu tượng phải có `aria-label`.
+- Bộ biểu tượng nét mảnh 24×24, nét 1,6, đầu tròn, chép từ sprite của UI demo vào `components/icons.tsx` (`<Icon name="…" />`, mặc định 18px; `className` đổi cỡ 14 – 28px). Biểu tượng chỉ trang trí có `aria-hidden`; nút chỉ có biểu tượng phải có `aria-label`.
 - Tên có trong UI demo (dùng đúng tên khi chép thêm): `alert`, `arrow-l`, `arrow-r`, `ban`, `bed`, `bell`, `calendar`, `calendar-plus`, `camera`, `card`, `cash`, `check`, `check-circle`, `chev-d`, `chev-l`, `chev-r`, `clipboard`, `clock`, `dashboard`, `dots`, `droplet`, `edit`, `eye`, `filter`, `grid`, `handover`, `heart`, `history`, `home`, `hourglass`, `image`, `info`, `key`, `list`, `lock`, `login`, `logout`, `mail`, `moon`, `note`, `paw`, `phone`, `pin`, `play`, `plus`, `qr`, `receipt`, `refresh`, `ruler`, `scale`, `scissors`, `search`, `shield`, `sliders`, `store`, `swap`, `timer`, `trash`, `unlock`, `upload`, `user`, `user-plus`, `users`, `wallet`, `x`, `x-circle`.
 - Hình minh họa thú cưng (`g-dog`, `g-cat`, `g-rabbit`, `g-guinea`) và logo dấu chân (`logo-paw` → `PawLogo`) chép nguyên từ UI demo; chỉ dùng trong `PetAvatar` và logo.
 - Hiện mỗi web chỉ chép các biểu tượng đang dùng; thêm biểu tượng mới thì chép từ UI demo, không vẽ lại, không lấy từ bộ khác.
@@ -263,8 +269,8 @@ Thiết kế cho máy tính trước rồi thu hẹp, đúng như CSS của UI d
 
 | Hạng mục | CW | SW | MW | Việc cần làm |
 | --- | --- | --- | --- | --- |
-| Token màu, trạng thái (`globals.css`) | Đủ | Đủ (giống CW) | Thiếu phần lớn (chỉ `lagoon-800`, `apricot`, `ink`, `mist`, `danger`, `danger-50`) | Chép khối `@theme` của CW sang MW; thêm `sp-*`, `hotel*` cho cả 3 web. |
-| Kiểu gốc chữ (`h1`–`h3`, `body`, focus, giảm chuyển động) | Đủ | Đủ | Thiếu `h2`, `h3`, giảm chuyển động | Đồng bộ theo CW. |
+| Token màu, trạng thái (`globals.css`) | Đủ (v2) | Đủ (v2) | Đủ (v2) | Đã đồng bộ giá trị Design System v2 cho cả 3 web ngày 01/12/2026, gồm `sp-*`, `hotel*`, `ink-2`, `line-strong`, `warning*`. |
+| Kiểu gốc chữ (`h1`–`h3`, `body`, focus, giảm chuyển động) | Đủ (v2) | Đủ (v2) | Đủ (v2) | Đã đồng bộ thang chữ v2 (H1 28/36, H2 18/26, H3 15/22). |
 | `Icon` | 17 biểu tượng | 23 biểu tượng | 9 biểu tượng (có `dashboard`, `scissors`, `lock` mà CW, SW chưa có); `Icon` chỉ nhận `name`, `className`, không nhận thuộc tính SVG khác | Gộp về một danh sách tên thống nhất, cùng chữ ký `Icon` của CW (nhận mọi thuộc tính SVG). |
 | Phản hồi (`ErrorAlert`, `FieldError`, `ForbiddenState`, `Toast`) | Đủ | Đủ | Chỉ `ErrorAlert` rút gọn | Chép bộ của CW sang MW, thêm `ToastProvider` vào `providers.tsx` của MW. |
 | Mốc co giãn | `max-[…]:` | `max-[…]:` | `narrow:` | Thống nhất `max-[…]:`. |

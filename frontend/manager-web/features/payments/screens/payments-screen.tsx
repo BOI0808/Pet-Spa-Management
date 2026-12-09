@@ -172,13 +172,13 @@ export function PaymentsScreen() {
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => selectStatus(chip.status)}
-                    className={`inline-flex h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium focus-visible:outline-[3px] focus-visible:outline-lagoon/40 ${
-                      isActive ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-[#A9C6CB]"
+                    className={`inline-flex h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-medium focus-visible:outline-[3px] focus-visible:outline-lagoon/40 ${
+                      isActive ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-[#C5CDCA]"
                     }`}
                   >
                     {chip.label}
                     {chip.status === "Unpaid" && summary && (
-                      <span className={`text-xs font-semibold ${isActive ? "text-[#A9C4C9]" : "text-muted"}`}>{summary.count}</span>
+                      <span className={`text-xs font-semibold ${isActive ? "text-[#AEB9B6]" : "text-muted"}`}>{summary.count}</span>
                     )}
                   </button>
                 );

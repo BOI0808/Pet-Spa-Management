@@ -44,7 +44,7 @@ function SearchBox({ initialValue, onSearch }: { initialValue: string; onSearch:
             placeholder="Nhập số điện thoại của khách"
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            className="h-12 w-full rounded-[10px] border border-line bg-white pl-[42px] pr-3 text-base text-ink tabular-nums hover:border-[#B7CDD1] focus:border-lagoon focus:shadow-[0_0_0_3px_rgba(11,110,120,0.18)] focus:outline-none"
+            className="h-12 w-full rounded-[10px] border border-line bg-white pl-[42px] pr-3 text-base text-ink tabular-nums hover:border-[#A9B4B1] focus:border-lagoon focus:shadow-[0_0_0_3px_rgba(23,96,90,0.22)] focus:outline-none"
           />
         </div>
         <Button type="submit" size="lg">
@@ -58,7 +58,7 @@ function SearchBox({ initialValue, onSearch }: { initialValue: string; onSearch:
 function ResultsSkeleton() {
   return (
     <div aria-busy="true" aria-label="Đang tìm khách" className="flex flex-col gap-4">
-      <Skeleton className="h-48 w-full rounded-2xl" />
+      <Skeleton className="h-48 w-full rounded-[14px]" />
     </div>
   );
 }
@@ -88,7 +88,7 @@ function SearchResults({ search }: { search: string }) {
     <div className="flex flex-col gap-4">
       {items.length === 0 ? (
         // Vùng 3 – Không tìm thấy (`.alert-neutral` của ui-demo).
-        <div role="status" className="flex items-start gap-3 rounded-xl border border-line bg-mist px-4 py-3.5 leading-5">
+        <div role="status" className="flex items-start gap-3 rounded-[10px] border border-line bg-mist px-4 py-3.5 leading-5">
           <Icon name="search" className="mt-px size-[18px] shrink-0 text-muted" />
           <div>
             Không tìm thấy khách nào với số <b className="tabular-nums">{formatPhone(search)}</b>.

@@ -38,12 +38,14 @@ function isUnder(pathname: string | null, base: string) {
   return pathname === base || pathname.startsWith(`${base}/`);
 }
 
-const navItemClass = `flex h-10 shrink-0 items-center gap-3 whitespace-nowrap rounded-[10px] px-3 ${onDarkFocusClass}`;
-const navItemActiveClass = "bg-white font-semibold text-lagoon-800";
-const navItemIdleClass = "font-medium text-[#D3E7E9] hover:bg-white/[.07] hover:text-white";
+const navItemClass = `flex h-10 shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 ${onDarkFocusClass}`;
+// Mục đang chọn: nền trắng 12% + vạch Apricot bên trái (Design System v2); màn hẹp bỏ vạch.
+const navItemActiveClass =
+  "relative bg-white/12 font-semibold text-white before:absolute before:-left-3 before:top-2.5 before:bottom-2.5 before:w-[3px] before:rounded-r-[3px] before:bg-apricot before:content-[''] max-[980px]:before:hidden";
+const navItemIdleClass = "font-medium text-[#CFE0DC] hover:bg-white/[.06] hover:text-white";
 const userLinkClass = `flex items-center gap-2.5 rounded-[10px] p-1.5 ${onDarkFocusClass}`;
 const userLinkActiveClass = "bg-white/[.08] text-white";
-const userLinkIdleClass = "text-[#D3E7E9] hover:bg-white/[.08] hover:text-white";
+const userLinkIdleClass = "text-[#CFE0DC] hover:bg-white/[.08] hover:text-white";
 
 type SidebarNavProps = {
   /** `null` khi chưa biết trang hiện tại. */
@@ -115,7 +117,7 @@ export function SidebarNav({ pathname, pendingCount, userName, onLogout }: Sideb
                   <>
                     <span
                       aria-hidden="true"
-                      className="ml-auto grid h-[22px] min-w-[22px] place-items-center rounded-full bg-apricot px-1.5 text-xs font-bold text-ink"
+                      className="ml-auto grid h-5 min-w-[22px] place-items-center rounded-md bg-apricot px-1.5 text-xs font-bold tabular-nums text-ink"
                     >
                       {count}
                     </span>
@@ -140,7 +142,7 @@ export function SidebarNav({ pathname, pendingCount, userName, onLogout }: Sideb
             </span>
             <span className="leading-[18px]">
               <span className="block break-all font-bold">{userName ?? "Tài khoản"}</span>
-              <span className="block text-xs text-[#89BDC2]">Quản lý</span>
+              <span className="block text-xs text-[#8FB0AA]">Quản lý</span>
             </span>
           </Link>
           <button

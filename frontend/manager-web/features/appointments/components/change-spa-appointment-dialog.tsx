@@ -154,7 +154,7 @@ export function ChangeSpaAppointmentDialog({ appointment, onClose, onChanged }: 
               Nhân viên spa{staffRequired > 1 ? ` (chọn ${staffRequired} người)` : ""}
             </legend>
             {staffQuery.isPending ? (
-              <Skeleton className="h-[62px] rounded-xl" />
+              <Skeleton className="h-[62px] rounded-[10px]" />
             ) : staffQuery.isError ? (
               <ErrorAlert error={staffQuery.error} />
             ) : (

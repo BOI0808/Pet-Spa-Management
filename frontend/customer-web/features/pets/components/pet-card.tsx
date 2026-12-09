@@ -22,7 +22,7 @@ function speciesLine(pet: Pet) {
 
 function Stat({ label, value, muted = false }: { label: string; value: string; muted?: boolean }) {
   return (
-    <div className="min-w-0 rounded-xl bg-mist px-3 py-2.5">
+    <div className="min-w-0 rounded-[10px] bg-mist px-3 py-2.5">
       <div className="text-xs text-muted">{label}</div>
       <div className={`break-words font-semibold tabular-nums ${muted ? "text-muted" : ""}`}>{value}</div>
     </div>
@@ -55,7 +55,7 @@ export function PetCard({ pet, onRemove }: PetCardProps) {
           <Dropdown
             align="right"
             buttonLabel={`Thêm thao tác cho ${pet.name}`}
-            buttonClassName="-mr-1 -mt-1 grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl text-ink hover:bg-mist"
+            buttonClassName="-mr-1 -mt-1 grid size-10 shrink-0 cursor-pointer place-items-center rounded-[10px] text-ink hover:bg-mist"
             label={<Icon name="dots" />}
           >
             <Link href={ROUTES.petEdit(pet.petId)} className={dropdownItemClass}>

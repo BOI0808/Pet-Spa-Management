@@ -40,10 +40,10 @@ export function ServiceExecutionSkeleton() {
       <Skeleton className="mt-2 mb-6 h-4 w-96 max-w-full" />
       <div className={splitClass}>
         <div className={photoGridClass}>
-          <Skeleton className="h-56 w-full rounded-2xl" />
-          <Skeleton className="h-56 w-full rounded-2xl" />
+          <Skeleton className="h-56 w-full rounded-[14px]" />
+          <Skeleton className="h-56 w-full rounded-[14px]" />
         </div>
-        <Skeleton className="h-72 w-full rounded-2xl" />
+        <Skeleton className="h-72 w-full rounded-[14px]" />
       </div>
     </div>
   );

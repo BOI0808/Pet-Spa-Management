@@ -8,8 +8,8 @@ export function FilterChip({ active, className = "", children, ...rest }: Filter
     <button
       type="button"
       aria-pressed={active}
-      className={`inline-flex h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium ${
-        active ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-[#a9c6cb]"
+      className={`inline-flex h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-medium ${
+        active ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-[#c5cdca]"
       } ${className}`}
       {...rest}
     >

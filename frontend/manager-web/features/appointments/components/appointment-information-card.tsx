@@ -38,7 +38,7 @@ export function AppointmentInformationCard({ appointment }: { appointment: Appoi
       <CardBody>
         <dl className="grid gap-3 sm:grid-cols-2">
           {facts.map(([label, value]) => (
-            <div key={label} className="min-w-0 rounded-xl bg-mist p-3">
+            <div key={label} className="min-w-0 rounded-[10px] bg-mist p-3">
               <dt className="text-xs text-muted">{label}</dt>
               <dd className="mt-0.5 break-words font-semibold">{value}</dd>
             </div>

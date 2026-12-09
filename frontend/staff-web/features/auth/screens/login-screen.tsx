@@ -37,9 +37,9 @@ const WRONG_WEB_ERROR = new ApiError({
 // Số đo và mã màu viết thẳng lấy từ ui-demo (.auth, .auth-art, .label, .input, .btn-lg, .btn:disabled); chưa có token.
 const labelClass = "mb-1.5 block text-[13px] font-semibold leading-[18px]";
 const inputClass =
-  "h-[42px] w-full rounded-[10px] border bg-white pl-[38px] pr-3 text-ink hover:border-[#B7CDD1] focus:border-lagoon focus:outline-none focus:ring-[3px] focus:ring-lagoon/20";
+  "h-[42px] w-full rounded-[10px] border bg-white pl-[38px] pr-3 text-ink hover:border-[#A9B4B1] focus:border-lagoon focus:outline-none focus:ring-[3px] focus:ring-lagoon/20";
 const submitClass =
-  "min-h-12 w-full rounded-[10px] bg-lagoon px-[22px] text-[15px] font-semibold text-white hover:bg-lagoon-700 disabled:cursor-not-allowed disabled:bg-[#E5ECEE] disabled:text-[#869AA0]";
+  "min-h-12 w-full rounded-[10px] bg-lagoon px-[22px] text-[15px] font-semibold text-white hover:bg-lagoon-700 disabled:cursor-not-allowed disabled:bg-[#ECEFEE] disabled:text-[#8A9592]";
 
 /**
  * Trang đích sau đăng nhập (User-Flows 4.1): `?next=` chỉ khi vai trò được vào màn đó, nếu không thì SW-02.
@@ -95,21 +95,19 @@ export function LoginScreen() {
     <div className="grid min-h-screen grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] max-[980px]:grid-cols-1">
       {/* Nền Lagoon 700 riêng của web nhân viên (`.auth-art.staff` trong ui-demo; Design-System 3). */}
       <div className="relative flex flex-col overflow-hidden bg-lagoon-700 px-14 py-12 text-white max-[980px]:hidden">
-        <span aria-hidden="true" className="absolute -right-20 -top-20 size-[360px] rounded-full bg-white/[.06]" />
-        <span aria-hidden="true" className="absolute right-[60px] top-[120px] size-40 rounded-full bg-apricot/[.18]" />
-        <div className="relative flex items-center gap-2.5 text-base font-bold">
-          <span className="relative grid size-[34px] shrink-0 place-items-center rounded-[11px] bg-white after:absolute after:-right-[3px] after:-top-[3px] after:size-[11px] after:rounded-full after:border-2 after:border-lagoon after:bg-apricot after:content-['']">
-            <PawLogo className="size-5 fill-lagoon" />
+        <div className="relative flex items-center gap-2.5 text-base font-semibold tracking-[-0.01em]">
+          <span className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-white">
+            <PawLogo className="size-[18px] fill-lagoon" />
           </span>
           <span>
             Spa thú cưng
-            <small className="block text-[11px] font-medium leading-[14px] text-[#A9D9DC]">Web nhân viên</small>
+            <small className="block text-[11px] font-medium leading-[14px] text-[#9DBDB7]">Web nhân viên</small>
           </span>
         </div>
-        <h2 className="relative mt-auto max-w-[460px] text-[34px] font-bold leading-[42px] tracking-[-0.02em]">
+        <h2 className="relative mt-auto max-w-[480px] text-[38px] font-semibold leading-[46px] tracking-[-0.028em]">
           Bắt đầu ca làm việc.
         </h2>
-        <p className="relative mt-3.5 max-w-[420px] text-[15px] leading-6 text-[#C9E9EB]">
+        <p className="relative mt-4 max-w-[420px] text-base leading-[26px] text-[#BBD2CD]">
           Lễ tân tiếp nhận, thu tiền, trả bé. Nhân viên spa xem lịch được phân công, chụp ảnh và cập nhật tiến độ. Mỗi người chỉ thấy đúng phần việc của mình.
         </p>
       </div>

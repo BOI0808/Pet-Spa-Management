@@ -27,7 +27,7 @@ export function Field({ id, label, required, hint, error, className = "", childr
 
   return (
     <div className={`flex min-w-0 flex-col ${className}`}>
-      <label htmlFor={id} className="mb-1.5 text-[13px] font-semibold leading-[18px] text-ink">
+      <label htmlFor={id} className="mb-1.5 text-[13px] font-medium leading-[18px] text-ink">
         {label}
         {required && <span className="ml-0.5 text-danger">*</span>}
       </label>
@@ -47,10 +47,10 @@ export function Field({ id, label, required, hint, error, className = "", childr
 
 // `.input` của ui-demo: cao 42px (38px trong bảng – `compact`), viền Lagoon và vòng sáng khi focus; khi lỗi viền Danger kể cả lúc rê chuột.
 const controlBaseClass =
-  "w-full rounded-[10px] border bg-white text-sm text-ink transition-[border-color,box-shadow] focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#EEF3F4] disabled:text-[#8FA2A7]";
+  "w-full rounded-[10px] border bg-white text-sm text-ink transition-[border-color,box-shadow] focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#F0F2F1] disabled:text-[#8A9592]";
 const controlNormalClass =
-  "border-line hover:border-[#B7CDD1] focus:border-lagoon focus:shadow-[0_0_0_3px_rgba(11,110,120,0.18)]";
-const controlInvalidClass = "border-danger focus:shadow-[0_0_0_3px_rgba(179,55,43,0.15)]";
+  "border-line-strong hover:border-[#A9B4B1] focus:border-lagoon focus:shadow-[0_0_0_3px_rgba(23,96,90,0.22)]";
+const controlInvalidClass = "border-danger focus:shadow-[0_0_0_3px_rgba(178,58,47,0.18)]";
 
 function isInvalid(props: { "aria-invalid"?: ComponentProps<"input">["aria-invalid"] }) {
   return props["aria-invalid"] === true || props["aria-invalid"] === "true";
@@ -59,7 +59,7 @@ function isInvalid(props: { "aria-invalid"?: ComponentProps<"input">["aria-inval
 /** Lớp của ô nhập dùng chung, cho ô tự dựng (vd. ô tìm có biểu tượng) khỏi phải chép lại màu viền / focus. */
 export function controlClass(invalid: boolean, compact: boolean | undefined, padding: string, className: string) {
   return `${controlBaseClass} ${invalid ? controlInvalidClass : controlNormalClass} ${
-    compact ? "h-[38px]" : "h-[42px]"
+    compact ? "h-[38px]" : "h-11"
   } ${padding} ${className}`;
 }
 

@@ -8,7 +8,7 @@ export const instant = false;
 // SW-10 Trả thú cưng lưu trú (chỉ lễ tân). Màn đọc `?appointmentId=` bằng useSearchParams nên phải nằm trong Suspense.
 export default function CheckOutPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-80 w-full rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-80 w-full rounded-[14px]" />}>
       <CheckOutScreen />
     </Suspense>
   );

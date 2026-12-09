@@ -5,11 +5,11 @@ import { ROUTES } from "@/lib/routes";
 import { ActiveSidebarNav, SidebarNav } from "./sidebar-nav";
 import { onDarkFocusClass } from "./sidebar-styles";
 
-/** Logo trên nền tối: ô trắng có dấu chân Lagoon 800, chấm Apricot ở góc (`.mw-side .brand-mark`). */
+/** Logo trên nền tối: ô trắng có dấu chân Lagoon 800, không chấm trang trí (Design System v2) (`.mw-side .brand-mark`). */
 function BrandMark() {
   return (
-    <span className="relative grid size-[34px] shrink-0 place-items-center rounded-[11px] bg-white after:absolute after:-right-[3px] after:-top-[3px] after:size-[11px] after:rounded-full after:border-2 after:border-lagoon-800 after:bg-apricot after:content-['']">
-      <PawLogo className="size-5 fill-lagoon-800" />
+    <span className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-white">
+      <PawLogo className="size-[18px] fill-lagoon-800" />
     </span>
   );
 }
@@ -18,15 +18,15 @@ function BrandMark() {
 // Ở màn hẹp, tên trang và nút menu nằm trên thanh điều hướng.
 export function Sidebar() {
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 flex w-62 flex-col bg-lagoon-800 text-[#CDE3E5] max-[980px]:static max-[980px]:w-auto">
+    <aside className="fixed inset-y-0 left-0 z-40 flex w-62 flex-col bg-lagoon-800 text-[#C8D9D5] max-[980px]:static max-[980px]:w-auto">
       <Link
         href={ROUTES.dashboard}
-        className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap px-5 pb-4 pt-[18px] text-base font-bold text-white max-[980px]:pb-2 ${onDarkFocusClass}`}
+        className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap px-5 pb-4 pt-5 text-base font-semibold tracking-[-0.01em] text-white max-[980px]:pb-2 ${onDarkFocusClass}`}
       >
         <BrandMark />
         <span>
           Spa thú cưng
-          <small className="block text-[11px] font-medium leading-[14px] text-[#89BDC2]">Web quản lý</small>
+          <small className="block text-[11px] font-medium leading-[14px] text-[#8FB0AA]">Web quản lý</small>
         </span>
       </Link>
       {/* Số lịch Pending ở huy hiệu (UI-Screens 2.1 vùng C) do ActiveSidebarNav tự lấy từ API. */}

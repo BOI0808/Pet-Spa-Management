@@ -54,7 +54,7 @@ export function CustomerRow({ customer, listHref, onUnlockBooking, onLockAccount
 
   return (
     // Rê chuột đổi nền cả dòng: `.table tbody tr:hover td` của ui-demo.
-    <tr onClick={handleRowClick} className={`cursor-pointer [&:hover>td]:bg-[#F8FBFB] ${isLocked ? "opacity-70" : ""}`}>
+    <tr onClick={handleRowClick} className={`cursor-pointer [&:hover>td]:bg-[#F8FAF9] ${isLocked ? "opacity-70" : ""}`}>
       <td className={cellClass}>
         <div className="flex items-center gap-3">
           <Avatar initials={getInitials(customer.fullName)} tone={isLocked ? "muted" : "apricot"} />

@@ -59,7 +59,7 @@ type SpaCheckInCardProps = {
 
 function InfoBox({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="min-w-0 rounded-xl bg-mist px-4 py-3">
+    <div className="min-w-0 rounded-[10px] bg-mist px-4 py-3">
       <div className="text-xs text-muted">{label}</div>
       <div className="break-words font-semibold">{value}</div>
       {note && <div className="break-words text-xs text-muted">{note}</div>}
@@ -200,7 +200,7 @@ export function SpaCheckInCard({ appointment, pet, outcome, onCheckedIn, nextHre
     <Card>
       {/* Vùng 2 – đầu thẻ. */}
       <div className="flex flex-wrap items-center gap-3 border-b border-line-soft px-5 py-4">
-        {pet ? <PetAvatar species={pet.species} size="lg" /> : <Skeleton className="size-[72px] rounded-[22px]" />}
+        {pet ? <PetAvatar species={pet.species} size="lg" /> : <Skeleton className="size-[72px] rounded-[18px]" />}
         <div className="min-w-0 flex-1 basis-[220px]">
           <h2 className="break-words">
             {petName}
@@ -259,7 +259,7 @@ export function SpaCheckInCard({ appointment, pet, outcome, onCheckedIn, nextHre
               </Field>
               <div className="min-w-0 flex-1 basis-[240px]">
                 <div className="mb-1.5 text-[13px] font-semibold">Kết quả đối chiếu</div>
-                <div className="flex min-h-[52px] items-center rounded-xl bg-mist px-4 text-[13px] text-muted">
+                <div className="flex min-h-[52px] items-center rounded-[10px] bg-mist px-4 text-[13px] text-muted">
                   Hệ thống đối chiếu với hồ sơ ngay khi bạn xác nhận tiếp nhận.
                 </div>
               </div>

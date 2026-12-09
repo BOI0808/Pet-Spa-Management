@@ -10,8 +10,8 @@ function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () =>
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`inline-flex h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium focus-visible:outline-[3px] focus-visible:outline-lagoon/40 ${
-        pressed ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-[#A9C6CB]"
+      className={`inline-flex h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-medium focus-visible:outline-[3px] focus-visible:outline-lagoon/40 ${
+        pressed ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-line-strong"
       }`}
     >
       {children}
@@ -21,7 +21,7 @@ function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () =>
 
 function Count({ pressed, value }: { pressed: boolean; value: number | undefined }) {
   if (value === undefined) return null;
-  return <span className={`text-xs font-semibold ${pressed ? "text-[#A9C4C9]" : "text-muted"}`}>{value}</span>;
+  return <span className={`text-xs font-semibold ${pressed ? "text-[#AEB9B6]" : "text-muted"}`}>{value}</span>;
 }
 
 type CustomerFilterChipsProps = {

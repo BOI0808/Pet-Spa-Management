@@ -45,8 +45,8 @@ function isUnder(pathname: string | null, base: string) {
 }
 
 // Vùng chạm cao 44px cho web nhân viên (mục 6.1).
-const navItemClass = `inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[10px] px-[13px] font-medium text-[#CFE7E9] hover:bg-white/10 hover:text-white max-[640px]:gap-0 max-[640px]:px-[11px] ${onDarkFocusClass}`;
-const navItemActiveClass = "bg-white font-semibold text-lagoon-700 hover:bg-white hover:text-lagoon-700";
+const navItemClass = `inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 font-medium text-[#CFE0DC] hover:bg-white/8 hover:text-white max-[640px]:gap-0 max-[640px]:px-[11px] ${onDarkFocusClass}`;
+const navItemActiveClass = "bg-white/14 font-semibold text-white hover:bg-white/14 hover:text-white";
 
 // Màn hẹp hơn 640px chỉ còn icon (như ui-demo); nhãn vẫn còn cho trình đọc màn hình.
 function NavLabel({ children }: { children: string }) {
@@ -128,10 +128,10 @@ export function HeaderNav({
             aria-label={unread > 0 ? `Thông báo, ${unread} chưa đọc` : "Thông báo"}
             title="Thông báo"
             aria-current={notificationsActive ? "page" : undefined}
-            // Chỉ một màu chữ trong mỗi trạng thái: để cả `text-white` lẫn `text-lagoon-700` thì lớp nào thắng tùy thứ tự
-            // trong CSS, và chuông đang chọn từng ra chữ trắng trên nền trắng.
-            className={`relative grid size-11 place-items-center rounded-xl ${onDarkFocusClass} ${
-              notificationsActive ? "bg-white text-lagoon-700" : "text-white hover:bg-white/10"
+            // Chỉ một bộ màu trong mỗi trạng thái: để hai lớp màu chữ cùng lúc thì lớp nào thắng tùy thứ tự trong CSS.
+            // Chuông đang chọn giống mục menu đang chọn (Design System v2): nền trắng mờ, chữ trắng.
+            className={`relative grid size-11 place-items-center rounded-[10px] text-white ${onDarkFocusClass} ${
+              notificationsActive ? "bg-white/14" : "hover:bg-white/10"
             }`}
           >
             <Icon name="bell" className="size-[22px]" />
@@ -149,7 +149,7 @@ export function HeaderNav({
         {/* Tên và vai trò người dùng (`.user-chip` và `.uc-text` trong ui-demo); màn hẹp chỉ còn biểu tượng. */}
         <Dropdown
           align="right"
-          buttonClassName={`flex h-11 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-full border border-white/25 pl-1 pr-2.5 text-sm font-medium text-white hover:border-white/50 max-[860px]:gap-1 max-[860px]:pr-1.5 ${onDarkFocusClass}`}
+          buttonClassName={`flex h-11 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-[10px] pl-1 pr-2 text-sm font-medium text-white hover:bg-white/8 max-[860px]:gap-1 max-[860px]:pr-1.5 ${onDarkFocusClass}`}
           label={
             <>
               {/* `.avatar` trong ui-demo: chữ cái đầu 12px đậm trên nền Apricot nhạt. */}

@@ -4,7 +4,7 @@ type AvatarTone = "apricot" | "teal" | "muted";
 const TONE_CLASS: Record<AvatarTone, string> = {
   apricot: "bg-apricot-100 text-apricot-700",
   teal: "bg-lagoon-50 text-lagoon-700",
-  muted: "bg-[#E5ECEE] text-[#8FA2A7]",
+  muted: "bg-[#ECEFEE] text-[#8A9592]",
 };
 
 // `.avatar` 32px và `.avatar.lg` 56px (đầu trang MW-14) của ui-demo.

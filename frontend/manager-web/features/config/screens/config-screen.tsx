@@ -8,7 +8,7 @@ import { ROUTES } from "@/lib/routes";
 
 const GROUPS = [
   { id: "booking", name: "Đặt lịch và giữ chỗ", description: "Hạn đổi hoặc hủy, mốc giờ và thời gian dọn dẹp.", href: ROUTES.workShifts, action: "Quản lý ca làm" },
-  { id: "noshow", name: "Vắng mặt và khóa", description: "Số lần vắng mặt và khoảng thời gian tính khóa tự đặt lịch.", href: ROUTES.lockedCustomers, action: "Xem khách bị khóa" },
+  { id: "noshow", name: "Vắng mặt và khóa", description: "Số lần vắng mặt và khoảng thời gian tính khóa tự đặt lịch.", href: `${ROUTES.customers}?bookingLocked=true`, action: "Xem khách bị khóa" },
   { id: "weight", name: "Cân nặng và kích cỡ", description: "Ngưỡng phân nhóm, dung sai cân nặng và thời hạn xác nhận chi phí." },
   { id: "hotel", name: "Lưu trú", description: "Thời gian miễn phí sau giờ trả và khoảng thời gian tính mỗi lần phạt.", href: `${ROUTES.cages}?tab=pricing`, action: "Sửa mức phí trả muộn" },
 ] as const;

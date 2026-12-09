@@ -27,7 +27,7 @@ export function CustomerPetsCard({ pets }: { pets: CustomerPet[] }) {
             {pets.map((pet) => (
               <li
                 key={pet.petId}
-                className={`flex items-center gap-3 rounded-xl border border-line bg-white px-3.5 py-3 ${
+                className={`flex items-center gap-3 rounded-[10px] border border-line bg-white px-3.5 py-3 ${
                   pet.isActive ? "" : "bg-mist opacity-60"
                 }`}
               >

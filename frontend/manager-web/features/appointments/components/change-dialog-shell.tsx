@@ -45,10 +45,10 @@ export function ChangeDialogShell({
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="max-h-[calc(100vh-40px)] w-full max-w-[560px] animate-pop-in overflow-auto rounded-2xl bg-white shadow-pop"
+        className="max-h-[calc(100vh-40px)] w-full max-w-[560px] animate-pop-in overflow-auto rounded-[14px] bg-white shadow-pop"
       >
         <div className="flex items-start gap-3.5 px-5 pt-5">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-lagoon-25 text-lagoon-700">
+          <span className="grid size-11 shrink-0 place-items-center rounded-[10px] bg-lagoon-25 text-lagoon-700">
             <Icon name={icon} className="size-[22px]" />
           </span>
           <div className="min-w-0">

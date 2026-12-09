@@ -34,7 +34,7 @@ export function ChangeLockedReason() {
 /** “Badge Đã hủy” trong câu của hộp thoại (`.badge.st-6`). */
 function CancelledBadge() {
   return (
-    <span className="inline-flex h-6 items-center whitespace-nowrap rounded-full bg-st-cancelled-bg px-2.5 align-middle text-xs font-semibold text-st-cancelled">
+    <span className="inline-flex h-6 items-center whitespace-nowrap rounded-md bg-st-cancelled-bg px-2 align-middle text-xs font-semibold text-st-cancelled">
       Đã hủy
     </span>
   );

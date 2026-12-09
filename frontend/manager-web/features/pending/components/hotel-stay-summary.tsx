@@ -18,7 +18,7 @@ function formatMoment(iso: string) {
 
 function Tile({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="min-w-0 rounded-xl bg-mist px-3.5 py-3">
+    <div className="min-w-0 rounded-[10px] bg-mist px-3.5 py-3">
       <dt className="text-xs leading-4 text-muted">{label}</dt>
       {children}
     </div>

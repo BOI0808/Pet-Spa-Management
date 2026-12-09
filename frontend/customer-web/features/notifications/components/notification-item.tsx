@@ -31,7 +31,7 @@ export function NotificationItem({ notification, today, onRead }: NotificationIt
 
   const content: ReactNode = (
     <>
-      <span aria-hidden="true" className={`grid size-10 place-items-center rounded-xl ${className}`}>
+      <span aria-hidden="true" className={`grid size-10 place-items-center rounded-[10px] ${className}`}>
         <Icon name={icon} />
       </span>
       <span className="min-w-0">
@@ -61,7 +61,7 @@ export function NotificationItem({ notification, today, onRead }: NotificationIt
     </>
   );
 
-  const unreadClass = isRead ? "" : "bg-[#FBFEFE]";
+  const unreadClass = isRead ? "" : "bg-[#FAFCFB]";
   const markRead = () => {
     if (!isRead) onRead(notificationId);
   };
