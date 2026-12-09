@@ -28,7 +28,7 @@ export const ERROR_CODES = [
   "DUPLICATE_CAGE_CODE",
   "COST_CONFIRMATION_EXPIRED",
   "RATE_LIMITED",
-  // Khóa / mở khóa tài khoản khách hàng (FR-ACC-07, Quan-ly-khach-hang/02 mục 5): mã đề xuất, chưa có trong SA 5.1.2.
+  // Khóa / mở khóa tài khoản khách hàng (FR-ACC-07, Quan-ly-khach-hang/02 mục 5): khớp backend ErrorCodes.cs (#121).
   "ACCOUNT_ALREADY_LOCKED",
   "ACCOUNT_NOT_LOCKED",
   "CUSTOMER_NO_ACCOUNT",
