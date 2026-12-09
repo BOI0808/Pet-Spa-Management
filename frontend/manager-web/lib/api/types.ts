@@ -227,6 +227,11 @@ export type CustomerDetail = {
   recentAppointments: CustomerRecentAppointment[];
 };
 
+/** Phản hồi 200 của POST /customers/{id}/lock-account: số lịch sắp tới của khách, giữ nguyên sau khi khóa (BR-28). */
+export type LockCustomerAccountResult = {
+  upcomingAppointmentCount: number;
+};
+
 // ── Nhân viên (FR-STF-01 → 03) ──
 
 /** Một nhân viên trong `items` của GET /staff (gồm cả người đã vô hiệu hóa). Chưa có ngày tạo, ngày vô hiệu hóa (UI-Screens G-09). */

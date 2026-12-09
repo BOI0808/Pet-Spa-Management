@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons";
 
-type AlertTone = "danger" | "info" | "neutral";
+type AlertTone = "danger" | "info" | "neutral" | "warn";
 
 // `.alert-*` của ui-demo: nền, viền và màu biểu tượng theo tông (cùng bộ màu với Alert của customer-web).
 const TONE: Record<AlertTone, { box: string; icon: string; iconName: IconName }> = {
@@ -9,6 +9,8 @@ const TONE: Record<AlertTone, { box: string; icon: string; iconName: IconName }>
   info: { box: "border-[#C7DAF1] bg-info-50", icon: "text-info", iconName: "info" },
   // `.alert-neutral`: ghi chú trung tính nền Mist (MW-09 vùng 7).
   neutral: { box: "border-line bg-mist", icon: "text-muted", iconName: "info" },
+  // `.alert-warn`: lưu ý cần để ý nhưng không phải lỗi (MW-09·D3: quyền tự đặt lịch vẫn bị khóa).
+  warn: { box: "border-[#F1D9A2] bg-[#FFF6E3]", icon: "text-[#B87400]", iconName: "alert" },
 };
 
 type AlertProps = {
@@ -22,7 +24,7 @@ type AlertProps = {
 
 /**
  * Cảnh báo nghiệp vụ nội tuyến do web tự phát hiện (khác `ErrorAlert`: không nhận lỗi từ API).
- * Có tông danger, info và neutral; thêm tông warn / success khi có màn cần (Design-System 4.2).
+ * Có tông danger, info, neutral và warn; thêm tông success khi có màn cần (Design-System 4.2).
  */
 export function Alert({ tone = "danger", icon, className = "", children }: AlertProps) {
   const style = TONE[tone];

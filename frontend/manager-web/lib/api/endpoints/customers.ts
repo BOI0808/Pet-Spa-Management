@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import type { CustomerDetail, CustomerListParams, CustomerPage } from "@/lib/api/types";
+import type { CustomerDetail, CustomerListParams, CustomerPage, LockCustomerAccountResult } from "@/lib/api/types";
 
 /**
  * GET /customers của Quản lý – FR-ACC-05 (Quan-ly-khach-hang/02 mục 3.1). Toàn bộ khách, lọc theo tìm kiếm, tình trạng tài khoản,
@@ -24,4 +24,22 @@ export async function getCustomer(customerId: string) {
 /** POST /customers/{id}/unlock-booking – FR-BOOK-07, BR-15. 204; khách không còn bị khóa → 409 CUSTOMER_NOT_LOCKED, không có khách → 404 NOT_FOUND. */
 export async function unlockCustomerBooking(customerId: string) {
   await apiClient.post(`/customers/${customerId}/unlock-booking`);
+}
+
+/**
+ * POST /customers/{id}/lock-account – FR-ACC-07, BR-28 (Quan-ly-khach-hang/02 mục 3.3), chỉ Quản lý. Lý do 5–500 ký tự sau khi bỏ khoảng trắng
+ * hai đầu, sai → 400 VALIDATION_ERROR; không có khách → 404; khách vãng lai → 409 CUSTOMER_NO_ACCOUNT; đã khóa → 409 ACCOUNT_ALREADY_LOCKED.
+ * Trả số lịch sắp tới của khách để báo cho Quản lý (lịch không bị hủy).
+ */
+export async function lockCustomerAccount(customerId: string, reason: string) {
+  const { data } = await apiClient.post<LockCustomerAccountResult>(`/customers/${customerId}/lock-account`, { reason });
+  return data;
+}
+
+/**
+ * POST /customers/{id}/unlock-account – FR-ACC-07 (Quan-ly-khach-hang/02 mục 3.4), không có body. 204; không có khách → 404;
+ * khách vãng lai → 409 CUSTOMER_NO_ACCOUNT; tài khoản đang hoạt động → 409 ACCOUNT_NOT_LOCKED.
+ */
+export async function unlockCustomerAccount(customerId: string) {
+  await apiClient.post(`/customers/${customerId}/unlock-account`);
 }

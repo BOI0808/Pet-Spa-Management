@@ -1,5 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getCustomer, listCustomers, unlockCustomerBooking } from "@/lib/api/endpoints/customers";
+import {
+  getCustomer,
+  listCustomers,
+  lockCustomerAccount,
+  unlockCustomerAccount,
+  unlockCustomerBooking,
+} from "@/lib/api/endpoints/customers";
 import type { ApiError } from "@/lib/api/errors";
 import type { CustomerListParams } from "@/lib/api/types";
 
@@ -28,17 +34,38 @@ export function useCustomers(params: Omit<CustomerListParams, "pageSize">) {
 }
 
 /**
- * POST /customers/{id}/unlock-booking (FR-BOOK-07). Sau khi gỡ khóa tải lại mọi dữ liệu khách (danh sách, số trên chip);
- * lỗi 409 (khách đã được gỡ khóa) hoặc 404 cũng tải lại để dòng đó cập nhật (Frontend-Architecture 5.1).
+ * Khóa / mở khóa tài khoản và gỡ khóa tự đặt lịch đều làm đổi cả danh sách, số trên chip và trang chi tiết, nên sau khi thành công
+ * tải lại mọi dữ liệu dưới khóa `["customers"]`. Lỗi 409 (người khác đã đổi trạng thái trước) hoặc 404 cũng tải lại để màn hình
+ * hiện đúng trạng thái mới (Frontend-Architecture 5.1).
  */
-export function useUnlockCustomerBooking() {
+function useInvalidateCustomers() {
   const queryClient = useQueryClient();
   const invalidate = () => queryClient.invalidateQueries({ queryKey: customerKeys.all });
-  return useMutation({
-    mutationFn: unlockCustomerBooking,
+  return {
     onSuccess: invalidate,
     onError: (error: ApiError) => {
       if (error.status === 409 || error.status === 404) return invalidate();
     },
+  };
+}
+
+/** POST /customers/{id}/lock-account (FR-ACC-07, BR-28). Trả số lịch sắp tới của khách để báo trong toast. */
+export function useLockCustomerAccount() {
+  return useMutation({
+    mutationFn: ({ customerId, reason }: { customerId: string; reason: string }) => lockCustomerAccount(customerId, reason),
+    ...useInvalidateCustomers(),
   });
+}
+
+/** POST /customers/{id}/unlock-account (FR-ACC-07). Không đổi trạng thái khóa tự đặt lịch. */
+export function useUnlockCustomerAccount() {
+  return useMutation({ mutationFn: unlockCustomerAccount, ...useInvalidateCustomers() });
+}
+
+/**
+ * POST /customers/{id}/unlock-booking (FR-BOOK-07). Sau khi gỡ khóa tải lại mọi dữ liệu khách (danh sách, số trên chip);
+ * lỗi 409 (khách đã được gỡ khóa) hoặc 404 cũng tải lại để dòng đó cập nhật (Frontend-Architecture 5.1).
+ */
+export function useUnlockCustomerBooking() {
+  return useMutation({ mutationFn: unlockCustomerBooking, ...useInvalidateCustomers() });
 }
