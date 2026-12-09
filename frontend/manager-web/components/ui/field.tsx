@@ -56,7 +56,8 @@ function isInvalid(props: { "aria-invalid"?: ComponentProps<"input">["aria-inval
   return props["aria-invalid"] === true || props["aria-invalid"] === "true";
 }
 
-function controlClass(invalid: boolean, compact: boolean | undefined, padding: string, className: string) {
+/** Lớp của ô nhập dùng chung, cho ô tự dựng (vd. ô tìm có biểu tượng) khỏi phải chép lại màu viền / focus. */
+export function controlClass(invalid: boolean, compact: boolean | undefined, padding: string, className: string) {
   return `${controlBaseClass} ${invalid ? controlInvalidClass : controlNormalClass} ${
     compact ? "h-[38px]" : "h-11"
   } ${padding} ${className}`;

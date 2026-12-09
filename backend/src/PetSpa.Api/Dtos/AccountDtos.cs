@@ -19,6 +19,13 @@ public sealed record WalkInResponse(Guid CustomerId);
 public sealed class ListCustomersQuery
 {
     public string? Search { get; init; }
+    public CustomerAccountStatus? AccountStatus { get; init; }
+    public bool? BookingLocked { get; init; }
+    public CustomerSort? Sort { get; init; }
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 20;
 }
+
+public sealed record LockAccountRequest(string? Reason);
+
+public sealed record LockAccountResponse(int UpcomingAppointmentCount);

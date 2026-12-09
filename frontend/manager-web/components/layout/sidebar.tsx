@@ -15,13 +15,13 @@ function BrandMark() {
 }
 
 // Thanh bên tối 248px của web quản lý (`.mw-side` trong ui-demo; UI-Screens 2.1, vùng A – D).
-// Dưới 980px thành thanh ngang cuộn được và ẩn khối tài khoản, như ui-demo.
+// Ở màn hẹp, tên trang và nút menu nằm trên thanh điều hướng.
 export function Sidebar() {
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 flex w-62 flex-col bg-lagoon-800 text-[#C8D9D5] max-[980px]:static max-[980px]:w-auto max-[980px]:flex-row max-[980px]:overflow-x-auto">
+    <aside className="fixed inset-y-0 left-0 z-40 flex w-62 flex-col bg-lagoon-800 text-[#C8D9D5] max-[980px]:static max-[980px]:w-auto">
       <Link
         href={ROUTES.dashboard}
-        className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap px-5 pb-4 pt-5 text-base font-semibold tracking-[-0.01em] text-white ${onDarkFocusClass}`}
+        className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap px-5 pb-4 pt-5 text-base font-semibold tracking-[-0.01em] text-white max-[980px]:pb-2 ${onDarkFocusClass}`}
       >
         <BrandMark />
         <span>

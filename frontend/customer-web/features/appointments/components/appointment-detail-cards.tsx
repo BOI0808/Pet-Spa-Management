@@ -6,6 +6,7 @@ import { ServiceTask } from "@/components/domain/service-task";
 import { Alert } from "@/components/feedback/alert";
 import { ErrorAlert } from "@/components/feedback/error-alert";
 import { Icon } from "@/components/icons";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { DescriptionList, KeyValue } from "@/components/ui/key-value";
@@ -186,7 +187,8 @@ export function AppointmentInfoCard({ appointment, pet }: DetailCardProps) {
   );
 }
 
-function PaymentAmount({ payment }: { payment: Payment }) {
+/** `waived`: khoản chưa thu của lịch đã hủy – không nhắc khách trả (thẻ 175, L-02). */
+function PaymentAmount({ payment, waived = false }: { payment: Payment; waived?: boolean }) {
   return (
     <>
       <div className="flex items-start justify-between gap-3">
@@ -194,7 +196,7 @@ function PaymentAmount({ payment }: { payment: Payment }) {
           <div className="text-xs text-muted">{PAYMENT_KIND_LABELS[payment.kind]}</div>
           <div className="text-[22px] font-bold leading-7 tabular-nums">{formatMoney(payment.amount)}</div>
         </div>
-        <PaymentBadge status={payment.status} />
+        {waived ? <Badge tone="neutral">Không cần thanh toán</Badge> : <PaymentBadge status={payment.status} />}
       </div>
       {payment.status === "Paid" && (
         <div className="mt-2">
@@ -289,16 +291,20 @@ function HotelPayment({ appointment, pet, payments }: DetailCardProps & { paymen
 
   const payAtCounter = "Thanh toán tại quầy khi gửi bé, trước khi bé vào chuồng.";
   // Đã trả muộn hay chưa chỉ biết chắc khi lịch kết thúc.
-  const isFinished = appointment.status === "Completed" || appointment.status === "Cancelled";
+  const isCancelled = appointment.status === "Cancelled";
+  const isFinished = appointment.status === "Completed" || isCancelled;
+  // Lịch đã hủy: backend vẫn giữ khoản tiền lưu trú tạo lúc xác nhận nhưng khách không phải trả (thẻ 175, L-02).
+  const stayWaived = isCancelled && stay?.status === "Unpaid";
+  const lateFeeWaived = isCancelled && lateFee?.status === "Unpaid";
 
   return (
     <>
       {stay ? (
         <>
-          <PaymentAmount payment={stay} />
+          <PaymentAmount payment={stay} waived={stayWaived} />
           <p className="mt-1 text-xs text-muted">
             {formula}
-            {stay.status === "Unpaid" ? payAtCounter : ""}
+            {stay.status === "Unpaid" && !isCancelled ? payAtCounter : ""}
           </p>
         </>
       ) : (
@@ -310,14 +316,18 @@ function HotelPayment({ appointment, pet, payments }: DetailCardProps & { paymen
       )}
       <div className="mt-2 border-t border-line-soft pt-1">
         {lateFee ? (
-          <PaymentAmount payment={lateFee} />
+          <PaymentAmount payment={lateFee} waived={lateFeeWaived} />
         ) : (
           <KeyValue label="Phí trả muộn" muted>
             {isFinished ? "Không phát sinh" : "Chưa phát sinh"}
           </KeyValue>
         )}
       </div>
-      <p className="mt-1 text-xs text-muted">Lịch lưu trú chỉ thanh toán tại quầy.</p>
+      <p className="mt-1 text-xs text-muted">
+        {stayWaived || lateFeeWaived
+          ? "Lịch hẹn đã hủy nên bạn không cần thanh toán các khoản chưa thu."
+          : "Lịch lưu trú chỉ thanh toán tại quầy."}
+      </p>
     </>
   );
 }

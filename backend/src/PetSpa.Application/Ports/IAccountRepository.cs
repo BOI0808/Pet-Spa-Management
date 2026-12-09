@@ -9,6 +9,85 @@ public sealed record MeProfile(
 
 public sealed record CustomerSummary(Guid CustomerId, string FullName, string Phone, string? Email, bool IsBookingLocked);
 
+public sealed record CustomerListFilter(
+    string? Search,
+    CustomerAccountStatus? AccountStatus,
+    bool? BookingLocked,
+    CustomerSort Sort,
+    int Page,
+    int PageSize);
+
+public sealed record CustomerListItem(
+    Guid CustomerId,
+    string FullName,
+    string Phone,
+    string? Email,
+    bool HasAccount,
+    CustomerAccountStatus AccountStatus,
+    bool IsBookingLocked,
+    DateTimeOffset CreatedAt,
+    int PetCount,
+    int AppointmentCount,
+    DateTimeOffset? LastAppointmentAt);
+
+public sealed record CustomerCounts(int All, int Active, int Locked, int NoAccount, int BookingLocked);
+
+public sealed record CustomerPageResult(
+    IReadOnlyList<CustomerListItem> Items,
+    int Page,
+    int PageSize,
+    int Total,
+    CustomerCounts Counts);
+
+public sealed record CustomerStats(
+    int TotalAppointments,
+    int Upcoming,
+    int Completed,
+    int Cancelled,
+    int NoShowTotal,
+    decimal TotalPaid);
+
+public sealed record CustomerPetItem(
+    Guid PetId,
+    string Name,
+    Species Species,
+    string Breed,
+    SizeGroup SizeGroup,
+    decimal WeightKg,
+    bool IsActive);
+
+public sealed record CustomerAppointmentItem(
+    Guid AppointmentId,
+    AppointmentType Type,
+    string PetName,
+    AppointmentStatus Status,
+    CancelReason? CancelReason,
+    DateTimeOffset StartAt,
+    DateTimeOffset EndAt);
+
+public sealed record CustomerDetail(
+    Guid CustomerId,
+    string FullName,
+    string Phone,
+    string? Email,
+    DateTimeOffset CreatedAt,
+    bool HasAccount,
+    CustomerAccountStatus AccountStatus,
+    DateTimeOffset? AccountLockedAt,
+    string? AccountLockReason,
+    bool IsBookingLocked,
+    DateTimeOffset? BookingLockedAt,
+    int NoShowCountInWindow,
+    int NoShowWindowDays,
+    CustomerStats Stats,
+    IReadOnlyList<CustomerPetItem> Pets,
+    IReadOnlyList<CustomerAppointmentItem> RecentAppointments);
+
+public sealed record CustomerAccountLockState(Guid CustomerId, Guid? UserId, bool IsActive)
+{
+    public bool HasAccount => UserId.HasValue;
+}
+
 public interface IAccountRepository
 {
     // Tạo AppUser (Role = Customer) và Customer trong một giao dịch.
@@ -23,6 +102,9 @@ public interface IAccountRepository
         Guid userId, string fullName, string? phone, string? email, CancellationToken ct = default);
 
     Task UpdateStaffFullNameAsync(Guid userId, string fullName, CancellationToken ct = default);
+
+    // Cập nhật email cho tài khoản quản lý trên AppUser.Email; email = null: xóa email (MW-11).
+    Task UpdateManagerEmailAsync(Guid userId, string? email, CancellationToken ct = default);
         // Customer.UserId = NULL, không tạo AppUser. Trùng số điện thoại -> DUPLICATE_CONTACT.
     Task<Guid> CreateWalkInAsync(string fullName, string phone, CancellationToken ct = default);
 
@@ -36,4 +118,17 @@ public interface IAccountRepository
 
     // Đặt Customer.IsBookingLocked = false (FR-BOOK-07).
     Task UnlockBookingAsync(Guid customerId, CancellationToken ct = default);
+
+    Task<PagedResult<CustomerListItem>> ListCustomersForManagerAsync(
+        CustomerListFilter filter, CancellationToken ct = default);
+
+    Task<CustomerCounts> GetCustomerCountsAsync(CancellationToken ct = default);
+
+    Task<CustomerDetail?> GetCustomerDetailAsync(Guid customerId, CancellationToken ct = default);
+
+    Task<CustomerAccountLockState?> GetAccountLockStateAsync(Guid customerId, CancellationToken ct = default);
+
+    Task<int> LockAccountAsync(Guid customerId, string reason, DateTimeOffset now, CancellationToken ct = default);
+
+    Task UnlockAccountAsync(Guid customerId, CancellationToken ct = default);
 }

@@ -1,7 +1,7 @@
 "use client";
 
 // MW-03 Danh sách lịch hẹn – UI-Screens.md (UC-11; FR-EXE-08). Lịch spa và lưu trú của toàn cửa hàng, lọc bằng URL.
-// Chưa làm: ô tìm theo mã/thú cưng/khách (API chưa có tham số tìm, G-06 chốt tạm ẩn), khoảng ngày (API chỉ nhận một ngày), cột Thanh toán.
+// G-06: giữ bộ lọc một ngày. API cần hỗ trợ tìm kiếm và khoảng ngày để lọc trên toàn danh sách.
 import { useRouter, useSearchParams } from "next/navigation";
 import { ErrorAlert } from "@/components/feedback/error-alert";
 import { ForbiddenState } from "@/components/feedback/forbidden-state";
@@ -18,7 +18,7 @@ import { AppointmentListRow, cellClass } from "../components/appointment-list-ro
 import { APPOINTMENT_STATUS_ORDER, buildListHref, parseListFilters, type AppointmentListFilters } from "../list-params";
 
 const headCellClass =
-  "whitespace-nowrap border-b border-line bg-mist px-2.5 py-2.5 text-left text-xs font-semibold leading-4 text-muted";
+  "border-b border-line bg-mist px-1.5 py-2.5 text-left text-xs font-semibold leading-4 text-muted xl:whitespace-nowrap xl:px-2.5";
 
 function ListSkeleton() {
   return (
@@ -40,6 +40,7 @@ function ListSkeleton() {
           <td className={cellClass}>
             <Skeleton className="h-6 w-24" />
           </td>
+          <td className={cellClass}><Skeleton className="h-5 w-24" /></td>
           <td className={cellClass} />
         </tr>
       ))}
@@ -64,7 +65,7 @@ export function AppointmentListScreen() {
   }
 
   function getEmptyContent() {
-    if (data === undefined) return null;
+    if (data === undefined || query.isPlaceholderData) return null;
     if (data.total === 0) {
       return hasFilter
         ? { title: "Không có lịch hẹn nào khớp bộ lọc", description: "Thử đổi hoặc xóa bộ lọc để xem lịch khác." }
@@ -159,7 +160,10 @@ export function AppointmentListScreen() {
             />
           ) : (
             <div
-              className={`relative overflow-x-auto ${query.isPlaceholderData ? "opacity-60" : ""}`}
+              className={`relative min-w-0 max-w-full overflow-x-auto ${query.isPlaceholderData ? "opacity-60" : ""}`}
+              role="region"
+              aria-label="Bảng lịch hẹn"
+              tabIndex={0}
               aria-busy={query.isPlaceholderData || undefined}
             >
               <table className="w-full border-separate border-spacing-0 text-sm">
@@ -170,13 +174,14 @@ export function AppointmentListScreen() {
                     <th className={headCellClass}>Thời gian</th>
                     <th className={headCellClass}>Nhân viên / chuồng</th>
                     <th className={headCellClass}>Trạng thái</th>
+                    <th className={headCellClass}>Thanh toán</th>
                     <th className={headCellClass}>
                       <span className="sr-only">Thao tác</span>
                     </th>
                   </tr>
                 </thead>
                 <tbody className="[&>tr:last-child>td]:border-b-0">
-                  {data ? data.items.map((item) => <AppointmentListRow key={item.appointmentId} appointment={item} />) : <ListSkeleton />}
+                  {data && !query.isPlaceholderData ? data.items.map((item) => <AppointmentListRow key={item.appointmentId} appointment={item} />) : <ListSkeleton />}
                 </tbody>
               </table>
             </div>
@@ -185,7 +190,9 @@ export function AppointmentListScreen() {
           {data && data.total > 0 && data.items.length > 0 && (
             <div className="flex flex-wrap items-center gap-3 border-t border-line-soft px-4 py-3 text-[13px] text-muted">
               <span>
-                Hiển thị {firstRowNumber} – {firstRowNumber + data.items.length - 1} trong {data.total} lịch hẹn
+                {query.isPlaceholderData
+                  ? `Đang tải trang ${page}…`
+                  : `Hiển thị ${firstRowNumber} – ${firstRowNumber + data.items.length - 1} trong ${data.total} lịch hẹn`}
               </span>
               <Pager page={page} totalPages={totalPages} onChange={(next) => navigate({ page: next }, true)} />
             </div>

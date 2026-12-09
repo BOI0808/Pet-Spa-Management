@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, type ChangeEvent } from "react";
+import { useEffect, useId, useState, type ChangeEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { Alert } from "@/components/feedback/alert";
 import { ErrorAlert } from "@/components/feedback/error-alert";
 import { useToast } from "@/components/feedback/toast";
 import { Icon } from "@/components/icons";
@@ -11,7 +12,7 @@ import { Overlay } from "@/components/ui/overlay";
 import type { ApiError } from "@/lib/api/errors";
 import type { Cage } from "@/lib/api/types";
 import { SIZE_GROUP_LABELS, SPECIES_LABELS, SPECIES_ORDER } from "@/lib/labels";
-import { useCreateCage, useUpdateCage } from "@/lib/queries/cages";
+import { useCages, useCreateCage, useUpdateCage } from "@/lib/queries/cages";
 import { SIZE_GROUPS_BY_SPECIES } from "@/lib/size-groups";
 import {
   isSizeGroupAllowed,
@@ -39,6 +40,8 @@ export function CageFormDialog({ cage, onClose }: CageFormDialogProps) {
   const { showSuccess } = useToast();
   const createCage = useCreateCage();
   const updateCage = useUpdateCage();
+  const cages = useCages({ enabled: false });
+  const [checkError, setCheckError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -46,7 +49,7 @@ export function CageFormDialog({ cage, onClose }: CageFormDialogProps) {
     getValues,
     setValue,
     setError,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<CageFormValues>({
     defaultValues: toCageFormValues(cage),
     mode: "onTouched",
@@ -57,8 +60,16 @@ export function CageFormDialog({ cage, onClose }: CageFormDialogProps) {
   const species = useWatch({ control, name: "species" });
   const sizeGroups = species === "" ? ALL_SIZE_GROUPS : SIZE_GROUPS_BY_SPECIES[species];
 
-  const isPending = createCage.isPending || updateCage.isPending;
+  const currentCage = cages.data?.items.find((item) => item.cageId === cage?.cageId) ?? cage;
+  const isOccupied = Boolean(currentCage?.occupant);
+  const isPending = isSubmitting || createCage.isPending || updateCage.isPending;
   const submitError = createCage.error ?? updateCage.error;
+
+  useEffect(() => {
+    if (!currentCage?.occupant) return;
+    setValue("species", currentCage.species);
+    setValue("sizeGroup", currentCage.sizeGroup);
+  }, [currentCage, setValue]);
 
   // Đổi loài làm nhóm đang chọn không còn hợp lệ (chuột lang không có nhóm Vừa) thì bỏ chọn nhóm.
   function handleSpeciesChange(event: ChangeEvent<HTMLSelectElement>) {
@@ -70,13 +81,29 @@ export function CageFormDialog({ cage, onClose }: CageFormDialogProps) {
     if (error.code === DUPLICATE_CAGE_CODE) setError("code", { message: "Mã chuồng đã tồn tại." });
   }
 
-  const handleSave = handleSubmit((values) => {
-    const body = toCageRequest(values);
+  const handleSave = handleSubmit(async (values) => {
+    setCheckError(null);
+    const body = toCageRequest(isOccupied && currentCage
+      ? { ...values, species: currentCage.species, sizeGroup: currentCage.sizeGroup }
+      : values);
     if (!body) return;
 
     if (cage) {
+      const changesClassification = !isOccupied && (body.species !== cage.species || body.sizeGroup !== cage.sizeGroup);
+      if (changesClassification) {
+        const result = await cages.refetch();
+        const latest = result.data?.items.find((item) => item.cageId === cage.cageId);
+        if (result.isError || !latest) {
+          setCheckError("Chưa kiểm tra được tình trạng chuồng. Hãy thử lưu lại.");
+          return;
+        }
+        if (latest.occupant) {
+          setCheckError("Chuồng vừa có thú cưng. Hãy kiểm tra lại rồi lưu mã chuồng nếu cần.");
+          return;
+        }
+      }
       updateCage.mutate(
-        { cageId: cage.cageId, body },
+        { cageId: cage.cageId, body: changesClassification ? body : { code: body.code } },
         {
           onSuccess: () => {
             showSuccess(`Đã lưu chuồng ${body.code}`);
@@ -118,6 +145,9 @@ export function CageFormDialog({ cage, onClose }: CageFormDialogProps) {
         <form id={FORM_ID} noValidate onSubmit={handleSave} className="flex flex-col gap-4 px-5 py-4">
           {/* Trùng mã đã báo dưới ô Mã nên không lặp lại ở alert. */}
           <ErrorAlert error={submitError?.code === DUPLICATE_CAGE_CODE ? null : submitError} />
+          {checkError ? <Alert tone="danger">{checkError}</Alert> : isOccupied && (
+            <Alert tone="info">Chuồng đang chứa thú cưng. Chỉ có thể sửa mã chuồng.</Alert>
+          )}
 
           <Field id="cage-code" label="Mã chuồng" required error={errors.code?.message}>
             {(field) => <Input {...field} {...register("code", { validate: validateCageCode })} autoComplete="off" />}
@@ -129,6 +159,7 @@ export function CageFormDialog({ cage, onClose }: CageFormDialogProps) {
                 <Select
                   {...field}
                   {...register("species", { validate: validateCageSpecies, onChange: handleSpeciesChange })}
+                  disabled={isOccupied}
                 >
                   <option value="">Chọn loài</option>
                   {SPECIES_ORDER.map((item) => (
@@ -141,7 +172,7 @@ export function CageFormDialog({ cage, onClose }: CageFormDialogProps) {
             </Field>
             <Field id="cage-size-group" label="Nhóm kích cỡ" required error={errors.sizeGroup?.message}>
               {(field) => (
-                <Select {...field} {...register("sizeGroup", { validate: validateCageSizeGroup })}>
+                <Select {...field} {...register("sizeGroup", { validate: validateCageSizeGroup })} disabled={isOccupied}>
                   <option value="">Chọn nhóm</option>
                   {sizeGroups.map((item) => (
                     <option key={item} value={item}>

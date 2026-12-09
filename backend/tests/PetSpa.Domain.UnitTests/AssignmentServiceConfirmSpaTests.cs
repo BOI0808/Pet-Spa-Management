@@ -38,7 +38,10 @@ public class AssignmentServiceConfirmSpaTests
         public List<AppointmentStaff> Added { get; } = [];
 
         public Task<SpaAppointmentWindow?> FindSpaWindowAsync(Guid appointmentId, CancellationToken ct = default) =>
-            throw new NotImplementedException();
+            Appointment is null
+                ? Task.FromResult<SpaAppointmentWindow?>(null)
+                : Task.FromResult<SpaAppointmentWindow?>(
+                    new SpaAppointmentWindow(Appointment.Status, Appointment.SlotStart, Appointment.BusyUntil, Appointment.StaffRequired));
 
         public Task<int> GetSuggestLookbackDaysAsync(CancellationToken ct = default) =>
             throw new NotImplementedException();
@@ -122,16 +125,24 @@ public class AssignmentServiceConfirmSpaTests
 
     private sealed class FakeConcurrencyGuard : IConcurrencyGuard
     {
+        public DateOnly? LockedSpaDay { get; private set; }
         public Guid? LockedAppointmentId { get; private set; }
+        public List<string> LockOrder { get; } = [];
 
         public Task<T> RunAsync<T>(Func<Task<T>> work, CancellationToken ct = default) => work();
         public Task RunAsync(Func<Task> work, CancellationToken ct = default) => work();
-        public Task LockSpaDayAsync(DateOnly day, CancellationToken ct = default) => Task.CompletedTask;
+        public Task LockSpaDayAsync(DateOnly day, CancellationToken ct = default)
+        {
+            LockedSpaDay = day;
+            LockOrder.Add("spa-day");
+            return Task.CompletedTask;
+        }
         public Task LockHotelGroupAsync(Species species, SizeGroup sizeGroup, CancellationToken ct = default) =>
             Task.CompletedTask;
         public Task LockAppointmentAsync(Guid appointmentId, CancellationToken ct = default)
         {
             LockedAppointmentId = appointmentId;
+            LockOrder.Add("appointment");
             return Task.CompletedTask;
         }
         public Task LockPaymentAsync(Guid paymentId, CancellationToken ct = default) => Task.CompletedTask;
@@ -173,7 +184,8 @@ public class AssignmentServiceConfirmSpaTests
                         new ServicePricing { ServiceId = TrimId, Species = Species.Dog, SizeGroup = SizeGroup.Medium, Price = 120_000m },
                     ]),
             };
-            Service = new AssignmentService(Assignments, Bookings, payments, Guard, TestNotifier.Create(Reader, Sent));
+            Service = new AssignmentService(
+                Assignments, Bookings, payments, Guard, new ShopTimeZone(TimeZoneInfo.Utc), TestNotifier.Create(Reader, Sent));
         }
     }
 
@@ -200,6 +212,18 @@ public class AssignmentServiceConfirmSpaTests
         Assert.Equal(At(12, 15), row.BusyUntil);
         Assert.True(row.IsHolding);
         Assert.Equal(AppointmentId, f.Guard.LockedAppointmentId);
+    }
+
+    [Fact]
+    public async Task ConfirmSpa_AcquiresSpaDayLockBeforeAppointmentLock()
+    {
+        var f = new Fixture();
+
+        await f.Service.ConfirmSpaAsync(AppointmentId, [f.StaffA], confirmOutOfShift: false);
+
+        Assert.Equal(new DateOnly(2026, 11, 14), f.Guard.LockedSpaDay);
+        Assert.Equal(AppointmentId, f.Guard.LockedAppointmentId);
+        Assert.Equal(["spa-day", "appointment"], f.Guard.LockOrder);
     }
 
     [Fact]

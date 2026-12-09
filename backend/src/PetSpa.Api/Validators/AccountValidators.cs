@@ -51,3 +51,16 @@ public sealed class ListCustomersQueryValidator : AbstractValidator<ListCustomer
             .InclusiveBetween(1, 100).WithMessage("pageSize phải từ 1 đến 100.");
     }
 }
+
+public sealed class LockAccountRequestValidator : AbstractValidator<LockAccountRequest>
+{
+    public LockAccountRequestValidator()
+    {
+        RuleFor(x => x.Reason)
+            .Cascade(CascadeMode.Stop)
+            .Must(r => !string.IsNullOrWhiteSpace(r))
+            .WithMessage("Vui lòng nhập lý do khóa tài khoản.")
+            .Must(r => r!.Trim().Length is >= 5 and <= 500)
+            .WithMessage("Lý do khóa tài khoản phải từ 5 đến 500 ký tự.");
+    }
+}

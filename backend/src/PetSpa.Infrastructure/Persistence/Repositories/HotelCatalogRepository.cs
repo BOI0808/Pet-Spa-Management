@@ -26,6 +26,19 @@ public sealed class HotelCatalogRepository(AppDbContext db) : IHotelCatalogRepos
         }
     }
 
+    public Task<Cage?> FindCageAsync(Guid cageId, CancellationToken ct = default) =>
+        db.Set<Cage>().AsNoTracking().FirstOrDefaultAsync(c => c.CageId == cageId, ct);
+
+    public Task<bool> HasIncompatibleActiveStayAsync(
+        Guid cageId, Species targetSpecies, SizeGroup targetSizeGroup, CancellationToken ct = default) =>
+        (from stay in db.Set<HotelAppointment>().AsNoTracking()
+         join pet in db.Set<Pet>().AsNoTracking() on stay.PetId equals pet.PetId
+         where stay.CageId == cageId
+             && (stay.Status == AppointmentStatus.Confirmed || stay.Status == AppointmentStatus.InStay)
+             && (pet.Species != targetSpecies || stay.SizeGroup != targetSizeGroup)
+         select stay.AppointmentId)
+        .AnyAsync(ct);
+
     public async Task<bool> UpdateCageAsync(
         Guid cageId, string? code, Species? species, SizeGroup? sizeGroup, CancellationToken ct = default)
     {

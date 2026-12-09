@@ -33,9 +33,18 @@ public sealed class PaymentService(
             var appointmentStatus = await payments.GetAppointmentStatusAsync(payment.AppointmentId, ct)
                 ?? found.AppointmentStatus;
 
-            if (payment.Kind == PaymentKind.Stay
-                && await costConfirmations.HasPendingAsync(payment.AppointmentId, ct))
-                throw new BusinessException(ErrorCodes.CostConfirmationPending);
+            if (payment.Kind == PaymentKind.Stay)
+            {
+                if (await costConfirmations.HasPendingAsync(payment.AppointmentId, ct))
+                    throw new BusinessException(ErrorCodes.CostConfirmationPending);
+
+                if (payment.Status == PaymentStatus.Unpaid
+                    && appointmentStatus == AppointmentStatus.Confirmed
+                    && !await payments.HasActualWeightAsync(payment.AppointmentId, ct))
+                    throw new BusinessException(
+                        ErrorCodes.PaymentNotDue,
+                        "Cần đối chiếu cân nặng thực tế trước khi thu tiền lưu trú.");
+            }
 
             payment.MarkPaid(appointmentStatus, method, receivedAmount, user.UserId);
 

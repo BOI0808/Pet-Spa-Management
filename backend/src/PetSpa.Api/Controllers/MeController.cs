@@ -23,7 +23,7 @@ public sealed class MeController(AccountService accountService) : ControllerBase
 
     [HttpPut]
     [EndpointSummary("Cập nhật thông tin cá nhân của chính mình")]
-    [EndpointDescription("Khách hàng: fullName bắt buộc, phone/email tùy chọn (đổi phone cập nhật cả userName, trùng trả 409). Nhân viên: chỉ fullName. Quản lý: không có gì để cập nhật.")]
+    [EndpointDescription("Khách hàng: fullName bắt buộc, phone/email tùy chọn (đổi phone cập nhật cả userName, trùng trả 409). Nhân viên: chỉ fullName. Quản lý: chỉ email (bỏ qua fullName, phone).")]
     public async Task<IActionResult> Update([FromBody] UpdateMeRequest request, CancellationToken ct)
     {
         await accountService.UpdateMeAsync(

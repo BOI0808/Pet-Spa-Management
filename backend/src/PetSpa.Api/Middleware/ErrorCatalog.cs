@@ -41,6 +41,9 @@ internal static class ErrorCatalog
         [ErrorCodes.AmountMismatch] = new(StatusCodes.Status409Conflict, "Số tiền không đủ", "Số tiền nhận thấp hơn số tiền cần thanh toán."),
         [ErrorCodes.StaffOutOfShift] = new(StatusCodes.Status409Conflict, "Nhân viên ngoài ca", "Nhân viên được chọn không có ca làm trong khoảng thời gian này."),
         [ErrorCodes.CustomerNotLocked] = new(StatusCodes.Status409Conflict, "Khách hàng không bị khóa", "Khách hàng này hiện không bị khóa quyền tự đặt lịch."),
+        [ErrorCodes.CustomerNoAccount] = new(StatusCodes.Status409Conflict, "Khách hàng không có tài khoản", "Khách vãng lai không có tài khoản đăng nhập để khóa hoặc mở khóa."),
+        [ErrorCodes.AccountAlreadyLocked] = new(StatusCodes.Status409Conflict, "Tài khoản đã bị khóa", "Tài khoản của khách hàng này đã bị khóa trước đó."),
+        [ErrorCodes.AccountNotLocked] = new(StatusCodes.Status409Conflict, "Tài khoản không bị khóa", "Tài khoản của khách hàng này đang hoạt động."),
         [ErrorCodes.DuplicateCageCode] = new(StatusCodes.Status409Conflict, "Mã chuồng đã tồn tại", "Vui lòng nhập mã chuồng khác."),
         [ErrorCodes.CostConfirmationExpired] = new(StatusCodes.Status409Conflict, "Yêu cầu xác nhận chi phí đã hết hạn", "Yêu cầu xác nhận chi phí mới đã hết hạn."),
 

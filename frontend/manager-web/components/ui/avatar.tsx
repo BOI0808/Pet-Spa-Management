@@ -7,12 +7,26 @@ const TONE_CLASS: Record<AvatarTone, string> = {
   muted: "bg-[#ECEFEE] text-[#8A9592]",
 };
 
-/** Vòng tròn 32px chứa chữ cái đầu; chỉ trang trí, tên đã có chữ bên cạnh. */
-export function Avatar({ initials, tone = "apricot" }: { initials: string; tone?: AvatarTone }) {
+// `.avatar` 32px và `.avatar.lg` 56px (đầu trang MW-14) của ui-demo.
+const SIZE_CLASS = {
+  md: "size-8 text-xs",
+  lg: "size-14 text-lg",
+} as const;
+
+/** Vòng tròn chứa chữ cái đầu; chỉ trang trí, tên đã có chữ bên cạnh. */
+export function Avatar({
+  initials,
+  tone = "apricot",
+  size = "md",
+}: {
+  initials: string;
+  tone?: AvatarTone;
+  size?: keyof typeof SIZE_CLASS;
+}) {
   return (
     <span
       aria-hidden="true"
-      className={`grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold ${TONE_CLASS[tone]}`}
+      className={`grid shrink-0 place-items-center rounded-full font-bold ${SIZE_CLASS[size]} ${TONE_CLASS[tone]}`}
     >
       {initials}
     </span>

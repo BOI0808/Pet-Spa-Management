@@ -1,5 +1,10 @@
 import { apiClient } from "@/lib/api/client";
-import type { CounterPaymentRequest, PaymentPage, PaymentStatus, PaymentStatusResult } from "@/lib/api/types";
+import type { CounterPaymentRequest, Payment, PaymentPage, PaymentStatus, PaymentStatusResult } from "@/lib/api/types";
+
+export async function listAppointmentPayments(appointmentId: string) {
+  const { data } = await apiClient.get<Payment[]>(`/appointments/${encodeURIComponent(appointmentId)}/payments`);
+  return data;
+}
 
 export type PaymentListParams = {
   status?: PaymentStatus;

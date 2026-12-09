@@ -772,9 +772,11 @@ public class AppointmentChangeServiceTests
         f.Changes.HoldingStaffIds = [StaffA];
         f.Assignments.ActiveStaff = new() { [StaffA] = "An" };
 
-        await AssertErrorAsync(
-            ErrorCodes.StaffOutOfShift,
+        var ex = await Assert.ThrowsAsync<BusinessException>(
             () => f.Service.ChangeAsync(ManagerUser, AppointmentId, ManagerSpaInput(Slot(6, 14))));
+        Assert.Equal(ErrorCodes.StaffOutOfShift, ex.Code);
+        Assert.Contains(": An.", ex.Detail);
+        Assert.DoesNotContain("confirmOutOfShift", ex.Detail, StringComparison.OrdinalIgnoreCase);
         Assert.Empty(f.Assignments.Added);
 
         var status = await f.Service.ChangeAsync(

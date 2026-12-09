@@ -272,11 +272,15 @@ export function useCompleteAppointment() {
 /** Đánh dấu một dịch vụ đã xong kèm ghi chú (SW-11 vùng 8). Thành công hay lỗi đều tải lại chi tiết lịch. */
 export function useUpdateServiceProgress(appointmentId: string) {
   const queryClient = useQueryClient();
-  const invalidate = () => void queryClient.invalidateQueries({ queryKey: appointmentKeys.detail(appointmentId) });
+  const reloadDetail = () => queryClient.invalidateQueries({ queryKey: appointmentKeys.detail(appointmentId) });
   return useMutation({
     mutationFn: ({ serviceId, ...body }: ServiceProgressRequest & { serviceId: string }) =>
       updateServiceProgress(appointmentId, serviceId, body),
-    onSuccess: invalidate,
-    onError: invalidate,
+    // Trả về promise (không `void`): TanStack Query đợi chi tiết lịch tải lại xong mới coi là thành công, nên nút
+    // “Đánh dấu xong” còn quay và toast ở nơi gọi `mutate` chỉ hiện khi thẻ dịch vụ đã đổi sang “Xong lúc …”
+    // (kiểm thử thẻ 174: trước đây toast hiện trước, thẻ vài giây sau mới đổi).
+    onSuccess: reloadDetail,
+    // Lỗi thì báo ngay, tải lại chạy nền.
+    onError: () => void reloadDetail(),
   });
 }
