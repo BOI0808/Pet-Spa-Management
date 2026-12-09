@@ -1,12 +1,14 @@
 import { apiClient } from "@/lib/api/client";
-import type { Customer, Page } from "@/lib/api/types";
+import type { CustomerListParams, CustomerPage } from "@/lib/api/types";
 
-// MW-09 lấy một trang 100 khách; số khách bị khóa của một cửa hàng spa không nhiều đến vậy.
-const CUSTOMER_PAGE_SIZE = 100;
-
-/** GET /customers – với Quản lý chỉ trả khách đang bị khóa tự đặt lịch (FR-BOOK-07). */
-export async function listLockedCustomers() {
-  const { data } = await apiClient.get<Page<Customer>>("/customers", { params: { page: 1, pageSize: CUSTOMER_PAGE_SIZE } });
+/**
+ * GET /customers của Quản lý – FR-ACC-05 (Quan-ly-khach-hang/02 mục 3.1). Toàn bộ khách, lọc theo tìm kiếm, tình trạng tài khoản,
+ * khóa tự đặt lịch; kèm `counts` cho số trên chip. Tham số trống thì không gửi.
+ */
+export async function listCustomers({ search, accountStatus, bookingLocked, sort, page, pageSize }: CustomerListParams) {
+  const { data } = await apiClient.get<CustomerPage>("/customers", {
+    params: { search: search || undefined, accountStatus, bookingLocked, sort, page, pageSize },
+  });
   return data;
 }
 

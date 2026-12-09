@@ -26,7 +26,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: ROUTES.cages, label: "Chuồng & giá", icon: "grid" },
   { href: ROUTES.staff, label: "Nhân viên", icon: "users" },
   { href: ROUTES.workShifts, label: "Lịch làm việc", icon: "calendar" },
-  { href: ROUTES.lockedCustomers, label: "Khách bị khóa", icon: "lock" },
+  { href: ROUTES.customers, label: "Khách hàng", icon: "user" },
   { href: ROUTES.payments, label: "Thanh toán", icon: "wallet" },
   { href: ROUTES.config, label: "Cấu hình", icon: "sliders" },
 ];

@@ -175,6 +175,13 @@ const ICON_PATHS = {
     </>
   ),
   x: <path d="M18 6 6 18M6 6l12 12" />,
+  // Ô tìm khách của MW-09 (ui-demo: i-search).
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7.5" />
+      <path d="m21 21-4.3-4.3" />
+    </>
+  ),
   check: <path d="M20 6 9 17l-5-5" />,
   // Ba biểu tượng của màn Danh mục dịch vụ MW-06 (ui-demo: i-plus, i-edit, i-ban).
   plus: <path d="M12 5v14M5 12h14" />,
