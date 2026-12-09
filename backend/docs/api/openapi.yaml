@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Pet-Spa API
-  version: 1.0.0
+  version: 1.1.0
   description: |
     API backend hệ thống quản lý spa thú cưng (ASP.NET Core Web API, JSON UTF-8).
     Căn cứ: System_Analysis_UI_Design v1.3 mục 5.1 (endpoint, request, response), Backend-Conventions 1.0, Authorization, Requirements v2, DatabaseDesign. Quy ước và điểm chưa chốt: xem API-Notes.md.
@@ -10,6 +10,9 @@ info:
     - `x-roles`: vai trò được gọi — KH khách hàng, LT lễ tân, NVS nhân viên spa, QL quản lý. Ngoài vai trò, backend luôn kiểm tra sở hữu/phạm vi (BR-16).
     - `x-fr`: mã yêu cầu chức năng (FR).
     - `x-proposal: true`: nội dung đề xuất, chưa có trong SA 5.1, chờ nhóm duyệt.
+    - `x-implemented: false`: operation có trong thiết kế nhưng chưa có trong mã nguồn khi bàn giao.
+
+    Bản 1.1.0 (bàn giao, 07/12/2026): đã đối chiếu với mã nguồn nhánh `develop` commit `02fe540` — 60/64 operation đã hiện thực, đúng method, đường dẫn và vai trò; 4 operation đánh dấu `x-implemented: false` (`GET/PUT /config`, `GET /health`, `POST /payments/ipn/momo`). Thanh toán trực tuyến hiện chỉ hỗ trợ `gateway = VNPAY`. Xem API-Notes.md mục "Hiện trạng khi bàn giao".
     - Mọi endpoint có thể trả 500 (không lộ chi tiết nội bộ).
 servers:
   - url: /api/v1
@@ -747,7 +750,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: INVALID_TRANSITION; PAYMENT_NOT_DUE (lưu trú: chưa thanh toán tiền lưu trú); COST_CONFIRMATION_PENDING; CAGE_CONFLICT (lưu trú: chuồng đã gán không còn phù hợp).
+          description: "INVALID_TRANSITION; PAYMENT_NOT_DUE (lưu trú: chưa thanh toán tiền lưu trú); COST_CONFIRMATION_PENDING; CAGE_CONFLICT (lưu trú: chuồng đã gán không còn phù hợp)."
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/ProblemDetails' } } }
   /appointments/{id}/weight-check:
     post:
@@ -1020,7 +1023,7 @@ paths:
       tags: ["Thanh toán"]
       operationId: payOnline
       summary: Khởi tạo thanh toán trực tuyến
-      description: "Chỉ lịch spa Completed, Payment Unpaid, thuộc KH (BR-09, BR-16). Tạo PaymentTransaction với TxnRef duy nhất, RequestedAmount = Payment.Amount. Kết quả cuối do webhook của cổng quyết định; web đọc trạng thái bằng GET /appointments/{id}/payments."
+      description: "Chỉ lịch spa Completed, Payment Unpaid, thuộc KH (BR-09, BR-16). Tạo PaymentTransaction với TxnRef duy nhất, RequestedAmount = Payment.Amount. Kết quả cuối do webhook của cổng quyết định; web đọc trạng thái bằng GET /appointments/{id}/payments. Khi bàn giao backend chỉ nối VNPAY: gateway = MoMo trả 400 VALIDATION_ERROR."
       x-roles: ["KH (của mình)"]
       x-fr: [FR-PAY-03]
       parameters:
@@ -1068,7 +1071,8 @@ paths:
       tags: ["Thanh toán"]
       operationId: momoIpn
       summary: Webhook MoMo (IPN)
-      description: "Không dùng JWT. Xử lý như webhook VNPAY. Nội dung JSON và phản hồi theo đặc tả MoMo sandbox (R-05)."
+      description: "Chưa hiện thực khi bàn giao (07/12/2026). Không dùng JWT. Xử lý như webhook VNPAY. Nội dung JSON và phản hồi theo đặc tả MoMo sandbox (R-05)."
+      x-implemented: false
       security: []
       x-roles: ["Ẩn danh + chữ ký cổng"]
       x-fr: [FR-PAY-03]
@@ -1296,6 +1300,8 @@ paths:
       tags: ["Lịch làm việc, cấu hình, tác vụ nền"]
       operationId: getConfig
       summary: Xem tham số cấu hình, bảng mốc kích cỡ, dung sai
+      description: "Chưa hiện thực khi bàn giao (07/12/2026). Tham số hiện đọc trực tiếp từ bảng SystemConfig, SizeRule, WeightTolerance."
+      x-implemented: false
       x-roles: [QL]
       x-fr: [FR-CFG-01]
       responses:
@@ -1310,7 +1316,8 @@ paths:
       tags: ["Lịch làm việc, cấu hình, tác vụ nền"]
       operationId: updateConfig
       summary: Cập nhật tham số cấu hình
-      description: "Kiểm tra khoảng hợp lệ; có hiệu lực ngay cho thao tác sau, lịch hẹn đã tạo giữ giá trị đã chốt. Ngưỡng kích cỡ phải tăng dần, dung sai ≥ 0. Gửi phần nào thì cập nhật phần đó. Dạng body 3 phần là đề xuất (SA ghi `{ key: value… }`)."
+      x-implemented: false
+      description: "Chưa hiện thực khi bàn giao (07/12/2026). Kiểm tra khoảng hợp lệ; có hiệu lực ngay cho thao tác sau, lịch hẹn đã tạo giữ giá trị đã chốt. Ngưỡng kích cỡ phải tăng dần, dung sai ≥ 0. Gửi phần nào thì cập nhật phần đó. Dạng body 3 phần là đề xuất (SA ghi `{ key: value… }`)."
       x-roles: [QL]
       x-fr: [FR-CFG-01]
       x-proposal: true
@@ -1348,7 +1355,8 @@ paths:
       tags: ["Lịch làm việc, cấu hình, tác vụ nền"]
       operationId: health
       summary: Kiểm tra sức khỏe dịch vụ
-      description: "Không JWT, không trả dữ liệu nghiệp vụ."
+      description: "Chưa hiện thực khi bàn giao (07/12/2026). Không JWT, không trả dữ liệu nghiệp vụ."
+      x-implemented: false
       security: []
       x-roles: [Ẩn danh]
       x-proposal: true
