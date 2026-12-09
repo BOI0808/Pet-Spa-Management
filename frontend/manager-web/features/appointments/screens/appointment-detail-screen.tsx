@@ -12,7 +12,9 @@ import { formatAppointmentCode } from "@/lib/format";
 import { useAppointmentDetail } from "@/lib/queries/appointments";
 import { ROUTES } from "@/lib/routes";
 import { AppointmentHeaderCard } from "../components/appointment-header-card";
+import { AppointmentInformationCard } from "../components/appointment-information-card";
 import { AppointmentLifecycleCard } from "../components/appointment-lifecycle-card";
+import { AppointmentPaymentsCard } from "../components/appointment-payments-card";
 import { AppointmentPhotosCard } from "../components/appointment-photos-card";
 import { AppointmentServicesCard } from "../components/appointment-services-card";
 import { AppointmentStatusCard } from "../components/appointment-status-card";
@@ -25,11 +27,16 @@ import { hasStatusUpdateStep } from "../status-update";
  */
 export function AppointmentDetailScreen() {
   const { appointmentId } = useParams<{ appointmentId: string }>();
-  const query = useAppointmentDetail(appointmentId, { live: true });
+  const isValidId = /^(?:[0-9a-f]{32}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.test(appointmentId);
+  const query = useAppointmentDetail(appointmentId, { live: true, enabled: isValidId });
   const backLink = (
     <Link href={ROUTES.appointments} className="font-semibold text-lagoon-700 underline">
       Lịch hẹn
     </Link>
+  );
+
+  if (!isValidId) return (
+    <NotFoundState title="Mã lịch hẹn không hợp lệ" description="Về danh sách để mở đúng lịch cần xem." action={backLink} />
   );
 
   return (
@@ -46,12 +53,14 @@ export function AppointmentDetailScreen() {
               Lịch không còn bước kế tiếp (Chờ xác nhận, Hoàn tất, Đã hủy) giữ một cột như trước để không bỏ trống cột phải. */}
           <div className={hasStatusUpdateStep(query.data) ? "grid grid-cols-[minmax(0,1fr)_360px] items-start gap-4 max-[1180px]:grid-cols-1" : undefined}>
             <div className="flex min-w-0 flex-col gap-4">
+              <AppointmentInformationCard appointment={query.data} />
               {query.data.type === "Spa" && (
                 <>
                   <AppointmentServicesCard appointment={query.data} />
                   <AppointmentPhotosCard appointment={query.data} />
                 </>
               )}
+              <AppointmentPaymentsCard appointment={query.data} />
             </div>
             {hasStatusUpdateStep(query.data) && (
               <aside aria-label="Cập nhật trạng thái" className="col-start-2 flex min-w-0 flex-col gap-4 max-[1180px]:col-start-1">

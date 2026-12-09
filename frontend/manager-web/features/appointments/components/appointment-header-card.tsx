@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PetAvatar } from "@/components/domain/pet-avatar";
 import { StatusBadge } from "@/components/domain/status-badge";
@@ -10,6 +11,7 @@ import type { AppointmentDetail } from "@/lib/api/types";
 import { formatAppointmentCode } from "@/lib/format";
 import { APPOINTMENT_TYPE_LABELS, CANCEL_REASON_LABELS } from "@/lib/labels";
 import { usePet } from "@/lib/queries/pets";
+import { ROUTES } from "@/lib/routes";
 import { buildPendingHref } from "@/features/pending/params";
 import { canCancelAppointment, canChangeAppointment } from "../rules";
 import { formatAppointmentSchedule } from "../schedule";
@@ -24,6 +26,7 @@ type AppointmentHeaderCardProps = { appointment: AppointmentDetail };
  * vùng 2, 3, 4 do thẻ 147 (giám sát, ảnh minh chứng) làm ở các component cùng thư mục; thẻ 149 làm vùng 7 (cập nhật trạng thái).
  */
 export function AppointmentHeaderCard({ appointment }: AppointmentHeaderCardProps) {
+  const router = useRouter();
   const [dialog, setDialog] = useState<"cancel" | "change" | null>(null);
   const pet = usePet(appointment.petId).data;
   const code = formatAppointmentCode(appointment.appointmentId);
@@ -100,7 +103,7 @@ export function AppointmentHeaderCard({ appointment }: AppointmentHeaderCardProp
         <CancelAppointmentDialog
           appointmentId={appointment.appointmentId}
           onClose={() => setDialog(null)}
-          onCancelled={() => setDialog(null)}
+          onCancelled={() => router.replace(ROUTES.appointments)}
         />
       )}
     </Card>

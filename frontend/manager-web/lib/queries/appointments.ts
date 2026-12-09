@@ -19,6 +19,7 @@ import {
   type AppointmentListParams,
 } from "@/lib/api/endpoints/appointments";
 import { toApiError } from "@/lib/api/errors";
+import { listAppointmentPayments } from "@/lib/api/endpoints/payments";
 import type { Appointment, AppointmentDetail, AppointmentStatus, AppointmentType, Photo, WeightCheck } from "@/lib/api/types";
 import { invalidateCages } from "@/lib/queries/cages";
 
@@ -46,6 +47,7 @@ export const appointmentKeys = {
   detail: (appointmentId: string) => [...appointmentKeys.all, "detail", appointmentId] as const,
   list: (params: AppointmentListParams) => [...appointmentKeys.all, "list", params] as const,
   photos: (appointmentId: string) => [...appointmentKeys.all, "detail", appointmentId, "photos"] as const,
+  payments: (appointmentId: string) => [...appointmentKeys.detail(appointmentId), "payments"] as const,
   count: (params: AppointmentCountParams) => [...appointmentKeys.all, "count", params] as const,
   today: (type: AppointmentType, date: string) => [...appointmentKeys.all, "today", type, date] as const,
 };
@@ -203,6 +205,15 @@ export function useAppointmentList(params: Omit<AppointmentListParams, "pageSize
     queryKey: appointmentKeys.list(listParams),
     queryFn: () => listAppointments(listParams),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useAppointmentPayments(appointmentId: string, enabled = true, live = false) {
+  return useQuery({
+    queryKey: appointmentKeys.payments(appointmentId),
+    queryFn: () => listAppointmentPayments(appointmentId),
+    enabled,
+    refetchInterval: live ? LIVE_DETAIL_REFETCH_MS : false,
   });
 }
 

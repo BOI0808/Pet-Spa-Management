@@ -176,10 +176,9 @@ export function HotelPricingForm({ pricing }: { pricing: HotelPricing }) {
                 )}
               </Field>
               <p className="mt-3 text-xs text-muted">
-                Miễn phí {LATE_GRACE_MINUTES} phút đầu sau giờ trả dự kiến. Từ phút thứ {LATE_GRACE_MINUTES + 1}, mỗi {LATE_BLOCK_MINUTES}{" "}
-                phút tính 1 lần. Hai mốc thời gian này đổi tại{" "}
+                Theo mặc định, {LATE_GRACE_MINUTES} phút đầu sau giờ trả dự kiến được miễn phí. Mỗi {LATE_BLOCK_MINUTES} phút tiếp theo tính một lần.{" "}
                 <Link href={`${ROUTES.config}?group=hotel`} className="font-semibold text-lagoon-700 underline">
-                  Cấu hình
+                  Xem nhóm cấu hình lưu trú
                 </Link>
                 .
               </p>

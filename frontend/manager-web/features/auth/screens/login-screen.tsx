@@ -3,7 +3,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { ErrorAlert } from "@/components/feedback/error-alert";
 import { FieldError } from "@/components/feedback/field-error";
@@ -44,6 +44,7 @@ export function LoginScreen() {
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const reason = searchParams.get("reason");
+  const [useAccountName, setUseAccountName] = useState(false);
 
   // Đến màn đăng nhập (đăng xuất, hết phiên, sai web) thì bỏ dữ liệu của phiên trước. Làm ở đây vì các màn sau đăng nhập
   // đã được gỡ, không còn thành phần nào theo dõi `me` để tự tải lại.
@@ -54,6 +55,7 @@ export function LoginScreen() {
   const {
     register,
     handleSubmit,
+    clearErrors,
     formState: { errors },
   } = useForm<LoginFormValues>({
     defaultValues: LOGIN_DEFAULT_VALUES,
@@ -77,6 +79,11 @@ export function LoginScreen() {
   const alertError = isForbiddenError(login.error) ? WRONG_WEB_ERROR : (login.error ?? reasonError);
 
   const handleLogin = (values: LoginFormValues) => login.mutate(toLoginRequest(values));
+  const validateIdentifier = (value: string) => {
+    if (!useAccountName) return LOGIN_RULES.userName.validate(value);
+    if (!value.trim()) return "Vui lòng nhập tên đăng nhập.";
+    return value.trim().length <= 20 || "Tên đăng nhập tối đa 20 ký tự.";
+  };
 
   return (
     <div className="grid min-h-screen grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] max-[980px]:grid-cols-1">
@@ -103,26 +110,28 @@ export function LoginScreen() {
       <div className="flex items-center justify-center bg-white px-8 py-12 max-[980px]:px-4">
         <div className="w-full max-w-[400px]">
           <h1 className="text-[26px] leading-[34px]">Đăng nhập quản lý</h1>
-          <p className="mt-1 text-muted">Dùng số điện thoại và mật khẩu của tài khoản quản lý.</p>
+          <p className="mt-1 text-muted">
+            Dùng {useAccountName ? "tên đăng nhập" : "số điện thoại"} và mật khẩu của tài khoản quản lý.
+          </p>
 
           <ErrorAlert error={alertError} className="mt-4" />
 
           <form noValidate onSubmit={handleSubmit(handleLogin)} className="mt-6 flex flex-col gap-4">
             <div>
               <label htmlFor="userName" className={labelClass}>
-                Số điện thoại
+                {useAccountName ? "Tên đăng nhập" : "Số điện thoại"}
               </label>
               <div className="relative">
-                <Icon name="phone" className="absolute left-3 top-3 size-[18px] text-muted" />
+                <Icon name={useAccountName ? "user" : "phone"} className="absolute left-3 top-3 size-[18px] text-muted" />
                 <input
                   id="userName"
-                  type="tel"
-                  inputMode="tel"
+                  type={useAccountName ? "text" : "tel"}
+                  inputMode={useAccountName ? "text" : "tel"}
                   autoComplete="username"
                   aria-invalid={errors.userName ? true : undefined}
                   aria-describedby={errors.userName ? "userName-error" : undefined}
                   className={`${inputClass} ${errors.userName ? "border-danger" : "border-line"}`}
-                  {...register("userName", LOGIN_RULES.userName)}
+                  {...register("userName", { validate: validateIdentifier })}
                 />
               </div>
               <FieldError id="userName-error" message={errors.userName?.message} />
@@ -149,6 +158,18 @@ export function LoginScreen() {
 
             <button type="submit" disabled={login.isPending} className={submitClass}>
               {login.isPending ? "Đang đăng nhập…" : "Đăng nhập"}
+            </button>
+            <button
+              type="button"
+              disabled={login.isPending}
+              onClick={() => {
+                setUseAccountName((active) => !active);
+                clearErrors("userName");
+                login.reset();
+              }}
+              className="min-h-10 self-center rounded-lg px-2 text-sm font-semibold text-lagoon-700 underline"
+            >
+              {useAccountName ? "Dùng số điện thoại" : "Dùng tên đăng nhập"}
             </button>
           </form>
         </div>

@@ -56,7 +56,7 @@ export function ChangeSpaAppointmentDialog({ appointment, onClose, onChanged }: 
   const [selectedIds, setSelectedIds] = useState<string[] | null>(null);
   const [errors, setErrors] = useState<{ date?: string; time?: string; staff?: string }>({});
   // Có giá trị khi backend báo 409 STAFF_OUT_OF_SHIFT: hỏi lại Quản lý (MW-04·D2) rồi gửi lại kèm `confirmOutOfShift`.
-  const [outOfShift, setOutOfShift] = useState<{ detail: string | null } | null>(null);
+  const [outOfShift, setOutOfShift] = useState(false);
 
   const effectiveStaffIds = selectedIds ?? currentStaffIds.filter((id) => candidates.some((member) => member.staffId === id));
   const staffChanged = staffReady && !isSameSet(effectiveStaffIds, currentStaffIds);
@@ -79,29 +79,30 @@ export function ChangeSpaAppointmentDialog({ appointment, onClose, onChanged }: 
     return Object.keys(next).length === 0;
   }
 
-  function submit(confirmOutOfShift: boolean) {
-    if (!confirmOutOfShift && !validate()) return;
+  function submit(previousBody?: UpdateSpaAppointmentRequest) {
+    if (!previousBody && !validate()) return;
     const serviceIds = (appointment.services ?? []).map((service) => service.serviceId);
-    const body: UpdateSpaAppointmentRequest = {
+    const body: UpdateSpaAppointmentRequest = previousBody ? { ...previousBody, confirmOutOfShift: true } : {
       slotStart: toStoreIso(date, time),
       petId: appointment.petId,
       serviceIds,
       ...(staffChanged ? { staffIds: effectiveStaffIds } : {}),
-      ...(confirmOutOfShift ? { confirmOutOfShift: true as const } : {}),
     };
 
     update.mutate(
       { appointmentId: appointment.appointmentId, body },
       {
         onSuccess: () => {
-          setOutOfShift(null);
+          setOutOfShift(false);
           showSuccess(`Đã đổi lịch ${formatAppointmentCode(appointment.appointmentId)}.`);
           onChanged();
         },
         onError: (error) => {
           const apiError = toApiError(error);
-          // Người ngoài ca: hỏi lại Quản lý. Gửi lại kèm `confirmOutOfShift` mà vẫn lỗi thì đóng hộp thoại hỏi, lỗi hiện trong hộp thoại đổi lịch.
-          setOutOfShift(apiError.code === "STAFF_OUT_OF_SHIFT" && !confirmOutOfShift ? { detail: apiError.detail } : null);
+          setOutOfShift(apiError.code === "STAFF_OUT_OF_SHIFT" && !previousBody);
+          if (apiError.code === "STAFF_OUT_OF_SHIFT" && previousBody) {
+            showError("Không thể xác nhận nhân viên ngoài ca. Vui lòng chọn lại nhân viên.");
+          }
           // Lịch không còn đổi được: chi tiết được tải lại và hộp thoại biến mất cùng nút Đổi lịch, nên báo bằng toast.
           if (apiError.code === "INVALID_TRANSITION") showError(error);
         },
@@ -118,7 +119,7 @@ export function ChangeSpaAppointmentDialog({ appointment, onClose, onChanged }: 
         error={saveError}
         loading={update.isPending}
         submitDisabled={unchanged}
-        onSubmit={() => submit(false)}
+        onSubmit={() => submit()}
         onClose={onClose}
       >
         <div className="grid grid-cols-2 gap-4 max-[640px]:grid-cols-1">
@@ -193,10 +194,12 @@ export function ChangeSpaAppointmentDialog({ appointment, onClose, onChanged }: 
 
       {outOfShift && (
         <OutOfShiftDialog
-          detail={outOfShift.detail}
           loading={update.isPending}
-          onConfirm={() => submit(true)}
-          onClose={() => setOutOfShift(null)}
+          onConfirm={() => {
+            const body = update.variables?.body;
+            if (body && "slotStart" in body) submit(body);
+          }}
+          onClose={() => setOutOfShift(false)}
         />
       )}
     </>

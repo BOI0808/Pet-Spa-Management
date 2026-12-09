@@ -323,8 +323,13 @@ export type AppointmentStaffItem = {
 export type AppointmentDetail = Appointment & {
   services?: AppointmentServiceItem[];
   staff?: AppointmentStaffItem[];
-  /** Yêu cầu xác nhận chi phí mới đang chờ khách (FR-EXE-10, FR-EXE-11); `null` hoặc vắng mặt khi không có. Chỉ khai báo `expiresAt` MW-03, MW-02 dùng. */
-  pendingCostConfirmation?: { expiresAt: string } | null;
+  /** Yêu cầu xác nhận chi phí mới đang chờ khách (FR-EXE-10, FR-EXE-11). */
+  pendingCostConfirmation?: {
+    expiresAt: string;
+    newSizeGroup?: SizeGroup;
+    oldAmount?: number;
+    newAmount?: number;
+  } | null;
   /** Số nhân viên cần của lịch spa. */
   staffRequired?: number | null;
 };
