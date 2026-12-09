@@ -67,6 +67,7 @@ export function CustomersScreen() {
   const router = useRouter();
   const filters = parseCustomerFilters(useSearchParams());
   const filtered = hasActiveFilter(filters);
+  const listHref = buildCustomersHref(filters);
   const [unlocking, setUnlocking] = useState<Customer | null>(null);
 
   const query = useCustomers(toListParams(filters));
@@ -185,7 +186,12 @@ export function CustomersScreen() {
                   <tbody className="[&>tr:last-child>td]:border-b-0">
                     {data ? (
                       data.items.map((customer) => (
-                        <CustomerRow key={customer.customerId} customer={customer} onUnlockBooking={() => setUnlocking(customer)} />
+                        <CustomerRow
+                          key={customer.customerId}
+                          customer={customer}
+                          listHref={listHref}
+                          onUnlockBooking={() => setUnlocking(customer)}
+                        />
                       ))
                     ) : (
                       <CustomersTableSkeleton />

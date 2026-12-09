@@ -153,6 +153,13 @@ const ICON_PATHS = {
       <path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3" />
     </>
   ),
+  // Email ở đầu trang MW-14 (ui-demo: i-mail).
+  mail: (
+    <>
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="m22 7-10 6L2 7" />
+    </>
+  ),
   "x-circle": (
     <>
       <circle cx="12" cy="12" r="10" />
