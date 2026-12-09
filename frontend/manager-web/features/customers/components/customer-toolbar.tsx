@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useState } from "react";
 import { Icon } from "@/components/icons";
-import { Select } from "@/components/ui/field";
+import { Select, controlClass } from "@/components/ui/field";
 import { SORT_OPTIONS, type CustomerSortFilter } from "../filters";
 
 /** Gõ xong 300ms mới tìm (Quan-ly-khach-hang/03 MW-09 vùng 2). */
@@ -58,7 +58,7 @@ export function CustomerToolbar({ q, sort, total, onSearch, onSortChange }: Cust
           onKeyDown={(event) => {
             if (event.key === "Enter") onSearch(draft.trim());
           }}
-          className="h-[38px] w-full rounded-[10px] border border-line bg-white pl-[38px] pr-9 text-sm text-ink transition-[border-color,box-shadow] [&::-webkit-search-cancel-button]:hidden hover:border-[#B7CDD1] focus:border-lagoon focus:shadow-[0_0_0_3px_rgba(11,110,120,0.18)] focus-visible:outline-none"
+          className={controlClass(false, true, "pl-[38px] pr-9", "[&::-webkit-search-cancel-button]:hidden")}
         />
         {draft && (
           <button

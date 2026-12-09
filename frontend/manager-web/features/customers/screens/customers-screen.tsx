@@ -207,6 +207,7 @@ export function CustomersScreen() {
         </>
       )}
 
+      {/* "quá 3 lần trong 30 ngày" theo BR-15 và UI demo; ngưỡng thật lấy từ cấu hình NoShow.LockThreshold, đổi cấu hình thì phải sửa câu này. */}
       <Alert tone="neutral" className="mt-4">
         <span>
           <b>Khóa tài khoản</b>: khách không đăng nhập được nữa, lịch hẹn đã đặt vẫn giữ nguyên. <b>Khóa tự đặt lịch</b>: khách vẫn
