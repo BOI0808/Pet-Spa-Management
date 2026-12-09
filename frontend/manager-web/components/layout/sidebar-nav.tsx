@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { useSession } from "@/lib/auth/use-session";
 import { usePendingAppointments, usePendingCount } from "@/lib/queries/appointments";
@@ -165,6 +165,7 @@ export function SidebarNav({ pathname, pendingCount, userName, onLogout }: Sideb
  */
 export function ActiveSidebarNav() {
   const pathname = usePathname();
+  const hydrated = useHydrated();
   const { me, logout } = useSession();
   const onPendingPage = pathname === ROUTES.pending;
   // Khi đang ở MW-04, danh sách chờ đã gọi `GET /appointments?status=Pending` kèm `total`, không cần gọi thêm API đếm.
@@ -182,5 +183,20 @@ export function ActiveSidebarNav() {
         ? null
         : (pendingCount.data ?? null);
 
+  // Khối Suspense này được hydrate muộn: lúc đó `GET /me` có thể đã trả về, còn HTML của server thì chưa có phiên.
+  // Lượt hydrate phải vẽ giống server (chưa tên, chưa huy hiệu, nút đăng xuất khóa), nếu không React báo lỗi hydration.
+  if (!hydrated) return <SidebarNav pathname={pathname} pendingCount={null} />;
+
   return <SidebarNav pathname={pathname} pendingCount={badgeCount} userName={me?.userName} onLogout={me ? logout : undefined} />;
+}
+
+const subscribeNothing = () => () => {};
+
+/** `false` ở server và trong lượt hydrate, `true` từ lượt vẽ ngay sau đó ở trình duyệt. */
+function useHydrated() {
+  return useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
 }
