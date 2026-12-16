@@ -12,19 +12,19 @@ const STATUS_CLASS: Record<AppointmentStatus, string> = {
   Cancelled: "bg-st-cancelled-bg text-st-cancelled",
 };
 
-// `.badge.pay-0` (#FFF1CC / #7A4B00, trùng token st-pending) và `.badge.pay-1` (success-50 / success) của ui-demo.
+// `.badge.pay-0` (#FBF0D9 / #7B4A0C, trùng token st-pending) và `.badge.pay-1` (success-50 / success) của ui-demo.
 const PAYMENT_STATUS_CLASS: Record<PaymentStatus, string> = {
   Unpaid: "bg-st-pending-bg text-st-pending",
   Paid: "bg-success-50 text-success",
 };
 
 const SIZE_CLASS = {
-  md: "h-6 px-2.5 text-xs",
-  lg: "h-7 px-3 text-[13px]",
+  md: "h-6 px-2 text-xs",
+  lg: "h-7 px-2.5 text-[13px]",
 } as const;
 
 const BADGE_CLASS =
-  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-semibold leading-none before:size-1.5 before:rounded-full before:bg-current before:opacity-75 before:content-['']";
+  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md font-semibold leading-none before:size-1.5 before:rounded-full before:bg-current before:content-['']";
 
 type BadgeSize = keyof typeof SIZE_CLASS;
 

@@ -270,8 +270,7 @@ public sealed class AppointmentChangeService(
             if (outOfShift.Count > 0)
                 throw new BusinessException(
                     ErrorCodes.StaffOutOfShift,
-                    $"Nhân viên không có ca làm phủ khung giờ này: {string.Join(", ", outOfShift.Select(id => names[id]))}. "
-                    + "Gửi confirmOutOfShift = true để vẫn đổi lịch.");
+                    $"Nhân viên không có ca làm phủ khung giờ này: {string.Join(", ", outOfShift.Select(id => names[id]))}.");
         }
 
         assignments.AddStaffAssignments(assignmentRows);

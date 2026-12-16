@@ -20,7 +20,7 @@ export function StaffRow({ staff, onEdit, onDeactivate }: StaffRowProps) {
 
   return (
     // Rê chuột đổi nền cả dòng: `.table tbody tr:hover td` của ui-demo.
-    <tr className={`[&:hover>td]:bg-[#F8FBFB] ${staff.isActive ? "" : "opacity-70"}`}>
+    <tr className={`[&:hover>td]:bg-[#F8FAF9] ${staff.isActive ? "" : "opacity-70"}`}>
       <td className={cellClass}>
         <div className="flex items-center gap-3">
           <Avatar initials={getInitials(staff.fullName)} tone={avatarTone} />

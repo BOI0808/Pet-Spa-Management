@@ -8,7 +8,7 @@ export const instant = false;
 // SW-04 Khách hàng (chỉ lễ tân). Màn đọc `?search=` bằng useSearchParams nên phải nằm trong Suspense (cacheComponents).
 export default function CustomersPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-40 w-full rounded-[14px]" />}>
       <CustomersScreen />
     </Suspense>
   );

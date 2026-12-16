@@ -204,7 +204,7 @@ export function SpaChangeForm({ appointment, pets, currentPet, onWindowClosed }:
     slotContent = (
       <div aria-busy="true" aria-label="Đang tải khung giờ" className="grid grid-cols-5 gap-2 max-[640px]:grid-cols-3">
         {Array.from({ length: 10 }, (_, index) => (
-          <Skeleton key={index} className="h-[58px] rounded-xl" />
+          <Skeleton key={index} className="h-[58px] rounded-[10px]" />
         ))}
       </div>
     );
@@ -241,7 +241,7 @@ export function SpaChangeForm({ appointment, pets, currentPet, onWindowClosed }:
     serviceContent = (
       <div aria-busy="true" aria-label="Đang tải dịch vụ" className="grid grid-cols-2 gap-2 max-[640px]:grid-cols-1">
         {[0, 1, 2, 3].map((index) => (
-          <Skeleton key={index} className="h-[70px] rounded-xl" />
+          <Skeleton key={index} className="h-[70px] rounded-[10px]" />
         ))}
       </div>
     );

@@ -26,7 +26,7 @@ type CagesTabProps = {
 /** Một thẻ số liệu của vùng 3 (`.kpi` của ui-demo, không bấm được). */
 function StatTile({ label, value, note }: { label: string; value: number; note: string }) {
   return (
-    <div className="flex flex-col gap-1.5 rounded-2xl border border-line bg-white px-[18px] py-4">
+    <div className="flex flex-col gap-1.5 rounded-[14px] border border-line bg-white px-[18px] py-4">
       <span className="text-[13px] text-muted">{label}</span>
       <span className="text-[28px] font-bold leading-[34px] tabular-nums">{value}</span>
       <span className="break-words text-xs leading-4 text-muted">{note}</span>
@@ -39,10 +39,10 @@ function CagesSkeleton() {
     <div aria-busy="true" aria-label="Đang tải" className="flex flex-col gap-4">
       <div className="grid grid-cols-4 gap-4 max-[1180px]:grid-cols-2 max-[640px]:grid-cols-1">
         {[0, 1, 2, 3].map((item) => (
-          <Skeleton key={item} className="h-[104px] rounded-2xl" />
+          <Skeleton key={item} className="h-[104px] rounded-[14px]" />
         ))}
       </div>
-      <Skeleton className="h-64 rounded-2xl" />
+      <Skeleton className="h-64 rounded-[14px]" />
     </div>
   );
 }
@@ -101,7 +101,7 @@ export function CagesTab({ query, onAdd, onEdit }: CagesTabProps) {
             }
           />
         ) : (
-          <div className="overflow-x-auto rounded-2xl">
+          <div className="overflow-x-auto rounded-[14px]">
             <table className="w-full min-w-[720px] border-separate border-spacing-0 text-sm">
               <thead>
                 <tr>

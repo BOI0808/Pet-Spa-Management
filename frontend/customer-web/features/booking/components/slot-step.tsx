@@ -34,7 +34,7 @@ function SlotSkeleton() {
   return (
     <div aria-busy="true" aria-label="Đang tải khung giờ" className="grid grid-cols-5 gap-2 max-[640px]:grid-cols-3">
       {Array.from({ length: 10 }, (_, index) => (
-        <Skeleton key={index} className="h-[58px] rounded-xl" />
+        <Skeleton key={index} className="h-[58px] rounded-[10px]" />
       ))}
     </div>
   );

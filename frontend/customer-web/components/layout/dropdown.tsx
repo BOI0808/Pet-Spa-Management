@@ -64,7 +64,7 @@ export function Dropdown({ label, buttonLabel, buttonClassName, align = "left", 
             buttonRef.current?.focus();
           }
         }}
-        className={`absolute top-[calc(100%+6px)] z-[70] min-w-[220px] rounded-xl border border-line bg-white p-1.5 shadow-pop ${
+        className={`absolute top-[calc(100%+6px)] z-[70] min-w-[220px] rounded-[10px] border border-line bg-white p-1.5 shadow-pop ${
           align === "right" ? "right-0" : "left-0"
         }`}
       >

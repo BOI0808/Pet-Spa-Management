@@ -43,8 +43,8 @@ function CustomerPets({ customer, onSelect }: { customer: Customer; onSelect: ()
   if (pets.isPending) {
     return (
       <div aria-busy="true" aria-label="Đang tải thú cưng" className="grid grid-cols-2 gap-4 max-[640px]:grid-cols-1">
-        <Skeleton className="h-[70px] rounded-xl" />
-        <Skeleton className="h-[70px] rounded-xl" />
+        <Skeleton className="h-[70px] rounded-[10px]" />
+        <Skeleton className="h-[70px] rounded-[10px]" />
       </div>
     );
   }
@@ -68,7 +68,7 @@ function CustomerPets({ customer, onSelect }: { customer: Customer; onSelect: ()
           <Link
             href={petEditRoute(customer.customerId, pet.petId)}
             onClick={onSelect}
-            className="flex min-h-11 items-center gap-3 rounded-xl border border-line bg-white p-3.5 text-ink hover:border-lagoon hover:bg-lagoon-25"
+            className="flex min-h-11 items-center gap-3 rounded-[10px] border border-line bg-white p-3.5 text-ink hover:border-lagoon hover:bg-lagoon-25"
           >
             <PetAvatar species={pet.species} size="sm" />
             <span className="min-w-0 flex-1">

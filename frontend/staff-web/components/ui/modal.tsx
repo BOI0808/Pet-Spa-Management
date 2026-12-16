@@ -10,7 +10,7 @@ type ModalTone = "danger" | "teal" | "warn";
 const ICON_TONE_CLASS: Record<ModalTone, string> = {
   danger: "bg-danger-50 text-danger",
   teal: "bg-lagoon-50 text-lagoon",
-  warn: "bg-apricot-50 text-[#B87400]",
+  warn: "bg-apricot-50 text-warning",
 };
 
 type ModalProps = {
@@ -64,12 +64,12 @@ export function Modal({ open, onClose, title, description, icon, tone = "teal", 
         // Chỉ nền mờ (::backdrop) có target là chính dialog; nội dung nằm trong thẻ div bên dưới.
         if (event.target === event.currentTarget) requestClose();
       }}
-      className="m-auto max-h-[calc(100vh-40px)] w-[calc(100%-40px)] max-w-[480px] overflow-auto rounded-2xl bg-white p-0 text-ink shadow-pop backdrop:bg-ink/45 open:animate-pop"
+      className="m-auto max-h-[calc(100vh-40px)] w-[calc(100%-40px)] max-w-[480px] overflow-auto rounded-[20px] bg-white p-0 text-ink shadow-pop backdrop:bg-ink/40 open:animate-pop"
     >
       <div>
         <div className="flex items-start gap-3.5 px-5 pt-5">
           {icon && (
-            <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${ICON_TONE_CLASS[tone]}`}>
+            <span className={`grid size-10 shrink-0 place-items-center rounded-[10px] ${ICON_TONE_CLASS[tone]}`}>
               <Icon name={icon} className="size-[22px]" />
             </span>
           )}

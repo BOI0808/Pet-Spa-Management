@@ -25,7 +25,7 @@ type StaffOptionProps = {
  */
 export function StaffOption({ staff, mode, name, checked, suggested, disabled, onChange }: StaffOptionProps) {
   return (
-    <label className="grid min-w-0 cursor-pointer grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-xl border border-line bg-white px-4 py-3.5 transition-colors hover:border-[#A9C6CB] has-checked:border-lagoon has-checked:bg-lagoon-25 has-checked:shadow-[inset_0_0_0_1px_var(--color-lagoon)] has-disabled:cursor-not-allowed has-disabled:bg-mist has-disabled:opacity-60 has-disabled:hover:border-line has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-lagoon/40 max-[640px]:gap-2.5 max-[640px]:px-3">
+    <label className="grid min-w-0 cursor-pointer grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-[10px] border border-line bg-white px-4 py-3.5 transition-colors hover:border-[#C5CDCA] has-checked:border-lagoon has-checked:bg-lagoon-25 has-checked:shadow-[inset_0_0_0_1px_var(--color-lagoon)] has-disabled:cursor-not-allowed has-disabled:bg-mist has-disabled:opacity-60 has-disabled:hover:border-line has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-lagoon/40 max-[640px]:gap-2.5 max-[640px]:px-3">
       <input
         type={mode}
         name={name}
@@ -38,12 +38,12 @@ export function StaffOption({ staff, mode, name, checked, suggested, disabled, o
       {mode === "radio" ? (
         <span
           aria-hidden="true"
-          className="grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] border-[#9DB3B8] bg-white after:hidden after:size-[9px] after:rounded-full after:bg-lagoon peer-checked:border-lagoon peer-checked:after:block"
+          className="grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] border-[#A3AEAB] bg-white after:hidden after:size-[9px] after:rounded-full after:bg-lagoon peer-checked:border-lagoon peer-checked:after:block"
         />
       ) : (
         <span
           aria-hidden="true"
-          className="grid size-[18px] shrink-0 place-items-center rounded-[5px] border-[1.5px] border-[#9DB3B8] bg-white text-white peer-checked:border-lagoon peer-checked:bg-lagoon [&>svg]:hidden peer-checked:[&>svg]:block"
+          className="grid size-[18px] shrink-0 place-items-center rounded-[5px] border-[1.5px] border-[#A3AEAB] bg-white text-white peer-checked:border-lagoon peer-checked:bg-lagoon [&>svg]:hidden peer-checked:[&>svg]:block"
         >
           <Icon name="check" className="size-3" />
         </span>

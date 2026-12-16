@@ -48,7 +48,7 @@ function GridSkeleton() {
     <ul aria-busy="true" aria-label="Đang tải tình trạng chuồng" className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3.5">
       {[0, 1, 2, 3, 4, 5].map((index) => (
         <li key={index}>
-          <Skeleton className="h-[168px] rounded-2xl" />
+          <Skeleton className="h-[168px] rounded-[14px]" />
         </li>
       ))}
     </ul>
@@ -147,7 +147,7 @@ export function CagesScreen() {
           onChange={(event) =>
             setFilters((current) => ({ ...current, sizeGroup: (event.target.value || null) as SizeGroup | null }))
           }
-          className="h-[34px] w-[170px] cursor-pointer rounded-xl border border-line bg-white px-3 text-[13px] text-ink hover:border-[#a9c6cb] max-[640px]:w-full"
+          className="h-[34px] w-[170px] cursor-pointer rounded-[10px] border border-line bg-white px-3 text-[13px] text-ink hover:border-[#c5cdca] max-[640px]:w-full"
         >
           <option value="">Mọi nhóm kích cỡ</option>
           {SIZE_GROUP_ORDER.map((group) => (

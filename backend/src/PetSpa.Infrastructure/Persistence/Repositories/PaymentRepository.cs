@@ -29,6 +29,10 @@ public sealed class PaymentRepository(AppDbContext db) : IPaymentRepository
             .FirstOrDefaultAsync(ct);
     }
 
+    public Task<bool> HasActualWeightAsync(Guid appointmentId, CancellationToken ct = default) =>
+        db.Set<Appointment>().AsNoTracking()
+            .AnyAsync(a => a.AppointmentId == appointmentId && a.ActualWeightKg != null, ct);
+
     public async Task<IReadOnlyList<Payment>> ListByAppointmentAsync(Guid appointmentId, CancellationToken ct = default)
     {
         var items = await db.Set<Payment>().AsNoTracking()

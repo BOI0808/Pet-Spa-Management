@@ -75,10 +75,10 @@ const SPECIES_BG: Record<Species, string> = {
 
 // `.pet`, `.pet.sm/.lg/.xl` của ui-demo: ô bo góc và cỡ hình bên trong.
 const SIZE_CLASS = {
-  sm: { box: "size-[34px] rounded-[11px]", svg: "size-7" },
-  md: { box: "size-11 rounded-[14px]", svg: "size-9" },
-  lg: { box: "size-[72px] rounded-[22px]", svg: "size-[60px]" },
-  xl: { box: "size-24 rounded-[28px]", svg: "size-20" },
+  sm: { box: "size-[34px] rounded-[10px]", svg: "size-7" },
+  md: { box: "size-11 rounded-xl", svg: "size-9" },
+  lg: { box: "size-[72px] rounded-[18px]", svg: "size-[60px]" },
+  xl: { box: "size-24 rounded-3xl", svg: "size-20" },
 } as const;
 
 type PetAvatarProps = {

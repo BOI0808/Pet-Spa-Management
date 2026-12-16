@@ -1,5 +1,6 @@
 import type { AppointmentStatus, AppointmentType } from "@/lib/api/types";
 import { ROUTES } from "@/lib/routes";
+import { isStoreDate } from "@/lib/time";
 
 /** Thứ tự 7 trạng thái trong ô lọc (UI-Screens 2.4). */
 export const APPOINTMENT_STATUS_ORDER: readonly AppointmentStatus[] = [
@@ -22,13 +23,6 @@ export type AppointmentListFilters = {
   page: number;
 };
 
-/** Ngày đúng dạng `YYYY-MM-DD` và có thật (không nhận “2026-02-31”). */
-function isValidDate(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
-}
-
 /** Giá trị thiếu hoặc sai thì bỏ qua (hiện tất cả; trang 1) thay vì báo lỗi. */
 export function parseListFilters(searchParams: { get: (name: string) => string | null }): AppointmentListFilters {
   const type = searchParams.get("type");
@@ -39,7 +33,7 @@ export function parseListFilters(searchParams: { get: (name: string) => string |
   return {
     type: type === "Spa" || type === "Hotel" ? type : undefined,
     status: APPOINTMENT_STATUS_ORDER.find((item) => item === status),
-    date: date !== null && isValidDate(date) ? date : undefined,
+    date: date !== null && isStoreDate(date) ? date : undefined,
     page: Number.isInteger(page) && page >= 1 ? page : 1,
   };
 }

@@ -188,7 +188,7 @@ export function HotelCheckInCard({ appointment, pet }: HotelCheckInCardProps) {
     <Card>
       {/* Vùng 8 – đầu thẻ. */}
       <div className="flex flex-wrap items-center gap-3 border-b border-line-soft px-5 py-4">
-        {pet ? <PetAvatar species={pet.species} size="lg" /> : <Skeleton className="size-[72px] rounded-[22px]" />}
+        {pet ? <PetAvatar species={pet.species} size="lg" /> : <Skeleton className="size-[72px] rounded-[18px]" />}
         <div className="min-w-0 flex-1 basis-[220px]">
           <h2 className="break-words">
             {petName}
@@ -205,7 +205,7 @@ export function HotelCheckInCard({ appointment, pet }: HotelCheckInCardProps) {
       <form noValidate onSubmit={submit}>
         <CardBody className="flex flex-col gap-4">
           {/* Dải khách hàng. Số điện thoại, thẻ “Khách vãng lai” chưa có trong lịch hẹn (G-05). */}
-          <div className="flex items-center gap-3 rounded-xl bg-mist px-4 py-3">
+          <div className="flex items-center gap-3 rounded-[10px] bg-mist px-4 py-3">
             <Icon name="user" className="size-[18px] text-muted" />
             <b className="min-w-0 break-words">{appointment.customerName ?? "—"}</b>
           </div>
@@ -223,7 +223,7 @@ export function HotelCheckInCard({ appointment, pet }: HotelCheckInCardProps) {
                   aside={<Tag tone="ok">Đã đối chiếu</Tag>}
                 />
               ) : (
-                <li className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
+                <li className="flex flex-col gap-3 rounded-[14px] border border-line bg-white p-4">
                   <div>
                     <div className="font-semibold">Bước 1. Đối chiếu cân nặng</div>
                     <div className="text-xs text-muted">

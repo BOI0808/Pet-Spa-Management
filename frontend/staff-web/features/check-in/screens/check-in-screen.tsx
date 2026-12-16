@@ -51,7 +51,7 @@ function SelectedPanel({
   const petId = appointment.data?.petId ?? "";
   const pet = usePet(petId, { enabled: petId !== "" });
 
-  if (appointment.isPending) return <Skeleton className="h-80 w-full rounded-2xl" />;
+  if (appointment.isPending) return <Skeleton className="h-80 w-full rounded-[14px]" />;
   if (appointment.isError) {
     if (isForbiddenError(appointment.error)) return <ForbiddenState />;
     if (appointment.error.status === 404 || appointment.error.status === 400) {

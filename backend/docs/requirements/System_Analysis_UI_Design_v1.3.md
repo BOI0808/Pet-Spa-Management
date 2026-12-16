@@ -1,6 +1,6 @@
 # Hệ thống quản lý spa thú cưng – System Analysis & UI Design
 
-Phân tích hệ thống và thiết kế giao diện người dùng · Phiên bản 1.3 · Ngày lập: 04/10/2026 · Cập nhật: 15/10/2026 (chuyển kiến trúc backend từ Modular Monolith sang Clean Architecture – X-12)
+Phân tích hệ thống và thiết kế giao diện người dùng · Phiên bản 1.3 · Ngày lập: 04/10/2026 · Cập nhật: 15/10/2026 (chuyển kiến trúc backend từ Modular Monolith sang Clean Architecture – X-12) · Cập nhật bàn giao: 07/12/2026 (ID 181 – WBS 1.9.2): thêm phần VIII đối chiếu thiết kế với hệ thống đã xây dựng; các phần I – VII giữ nguyên nội dung thiết kế, chỗ khác mã nguồn có ghi chú **Hiện trạng**
 Tài liệu kèm theo *Requirements & Business Analysis (v2)*.
 
 > Ghi chú về bản md: các hình trong bản gốc được chuyển thành danh sách đánh số (luồng nghiệp vụ, kiến trúc, triển khai, ERD, lớp, tuần tự, trạng thái, luồng màn hình), bảng (use case tổng thể, sitemap) hoặc mô tả bằng chữ (wireframe, mockup). Các mã FR, BR, BP, A, C, R, D, NFR được lấy từ tài liệu Requirements & Business Analysis (v2) và giữ nguyên.
@@ -38,6 +38,12 @@ Tài liệu kèm theo *Requirements & Business Analysis (v2)*.
 - **VII. Ràng buộc & Cấu hình (Constraints & Configurations)**
   - 7.1 Tích hợp bên thứ ba (Third-party Integrations)
   - 7.2 Tham số cấu hình (System Configurations)
+- **VIII. Hiện trạng khi bàn giao (As-built)**
+  - 8.1 Phạm vi đối chiếu
+  - 8.2 Công nghệ và phiên bản
+  - 8.3 Thiết kế chưa hiện thực
+  - 8.4 Điểm chưa chốt đã được quyết định khi hiện thực
+  - 8.5 Tài liệu kỹ thuật bàn giao
 
 ---
 
@@ -854,6 +860,8 @@ Các công nghệ lấy từ ràng buộc C-02, C-03, C-05 và Requirements 5.2.
 | **Tích hợp** | VNPAY / MoMo (sandbox). (Đề xuất) Supabase Storage cho ảnh. |
 | **Hạ tầng (Đề xuất, 0đ)** | Vercel Hobby (web), Render Free + Docker (backend), Supabase Free (DB, ảnh), cron-job.org (kích hoạt job). |
 | **Công cụ (C-03)** | GitHub (mã nguồn), Postman (kiểm thử API), PlantUML (thiết kế CSDL/UML); Trello (tiến độ; không nằm trong C-03 của Requirements). |
+
+**Hiện trạng:** phiên bản cụ thể khi bàn giao ở mục 8.2. Mọi thành phần trong bảng đã được dùng, trừ MoMo (chỉ nối VNPAY, mục 8.3).
 
 # IV. Thiết kế Dữ liệu (Database Design)
 
@@ -2020,11 +2028,15 @@ Chỉ dùng dịch vụ có gói miễn phí (X-05); các giới hạn gói mi�
 | cron-job.org (Đề xuất) | Gọi POST /internal/jobs/run mỗi 5 phút: kích hoạt tác vụ nền và giữ backend, DB không bị ngủ/tạm dừng. | cron-job.org → backend (HTTPS). | Header bí mật X-Job-Secret; endpoint chỉ chạy tác vụ idempotent, không nhận dữ liệu; timeout 30 giây. | FR-BOOK-06, FR-EXE-07 |
 | Vercel Hobby, Render Free (Đề xuất X-05) | Chạy 3 web và backend. | HTTPS. | CORS chỉ 3 origin; HTTPS bắt buộc; Vercel Hobby chỉ cho dùng phi thương mại. | Req. 5.2 |
 
+**Hiện trạng:** đã tích hợp VNPAY sandbox, Supabase PostgreSQL, Supabase Storage; endpoint `/internal/jobs/run` cho cron-job.org đã có. Chưa tích hợp MoMo (mục 8.3).
+
 **Thanh toán thủ công** (tiền mặt, chuyển khoản QR do LT/QL xác nhận) không phải tích hợp API (BR-09). **Không có** tích hợp SMS/Email: Requirements chỉ định thông báo trên web (FR-NOT-01 → 06); mạng xã hội và logistics ngoài phạm vi.
 
 ## 7.2 Tham số cấu hình (System Configurations)
 
 > **Bổ sung theo yêu cầu của nhóm (X-09, FR-CFG-01):** quản lý xem và chỉnh các tham số dưới đây trên màn hình MW-13; giá trị lưu trong DB (SystemConfig, SizeRule, WeightTolerance) nên **có hiệu lực ngay, không cần triển khai lại mã**. Dịch vụ, giá, chuồng và phí phạt trả muộn vẫn do màn hình MW-06, MW-07 quản lý. Secret và biến môi trường (nhóm D) không chỉnh trên giao diện.
+
+> **Hiện trạng:** màn MW-13 và `GET/PUT /config` chưa hiện thực (mục 8.3). Các bảng SystemConfig, SizeRule, WeightTolerance đã có và được khởi tạo với giá trị mặc định dưới đây khi backend khởi động lần đầu; backend đọc giá trị từ DB ở mỗi thao tác nên đổi trực tiếp trong DB vẫn có hiệu lực ngay.
 
 **A. Tham số nghiệp vụ (bảng SystemConfig, chỉnh tại MW-13)**
 
@@ -2069,3 +2081,73 @@ Giá trị khởi tạo lấy nguyên từ hai bảng trong Requirements (mục 
 | Serilog__MinimumLevel | Mức log; không ghi mật khẩu, token, secret. |
 | App__TimeZone | Múi giờ cửa hàng để tính “đêm” và hiển thị (đề xuất Asia/Ho_Chi_Minh). |
 | Seed__ManagerUserName; Seed__ManagerPassword | Tạo tài khoản quản lý đầu tiên khi triển khai (R-02 chưa chốt; đề xuất script khởi tạo một lần, không có chức năng trên giao diện). |
+
+---
+
+# VIII. Hiện trạng khi bàn giao (As-built)
+
+Bổ sung ngày 07/12/2026 cho tài liệu kỹ thuật bàn giao (ID 181 – WBS 1.9.2).
+
+## 8.1 Phạm vi đối chiếu
+
+Đối chiếu phần I – VII với mã nguồn nhánh `develop` tại commit `02fe540` (07/12/2026): backend `backend/src`, 3 Web `frontend/customer-web`, `frontend/staff-web`, `frontend/manager-web`, bộ kiểm thử `backend/tests` và bộ Postman `backend/docs/api`.
+
+| Hạng mục thiết kế | Kết quả đối chiếu |
+| --- | --- |
+| Kiến trúc (III) | Đúng Clean Architecture 4 tầng (Domain, Application, Infrastructure, API), một backend, 3 Web gọi qua REST. Cấu trúc solution thật ở Backend-Architecture 3.6. |
+| Dữ liệu (IV) | 21 bảng của 4.2 có trong mô hình EF Core (4 migration); ràng buộc loại trừ gist cho nhân viên, ca làm, chuồng theo đêm có trong migration `AddBusinessEntities`. |
+| API (5.1) | 60/64 operation của `openapi.yaml` đã hiện thực, khớp method, đường dẫn và vai trò; 25 mã lỗi của backend đều có trong 5.1.2. 4 operation chưa có ở mục 8.3. |
+| Máy trạng thái (5.4) | Hiện thực ở `PetSpa.Domain/StateMachine/AppointmentLifecycle`, có unit test `AppointmentLifecycleTests`. |
+| Giao diện (VI) | 37/41 màn hình đã hiện thực theo UI demo; 4 màn chưa có ở mục 8.3. |
+| Tích hợp, cấu hình (VII) | VNPAY, Supabase PostgreSQL, Supabase Storage, endpoint cho cron-job.org đã có; MoMo và màn cấu hình chưa có. |
+
+Truy vết chi tiết FR → BR → UC → màn hình → API → kiểm thử: `backend/docs/requirements/Traceability-Matrix.md`.
+
+## 8.2 Công nghệ và phiên bản
+
+| Lớp | Công nghệ khi bàn giao |
+| --- | --- |
+| Backend | .NET 9 (SDK 9.0.305 ghim ở `backend/global.json`); ASP.NET Core Web API; EF Core 9 + Npgsql 9; ASP.NET Core Identity + JWT Bearer; FluentValidation 12; Serilog.AspNetCore 9; Swashbuckle 9 (Swagger); rate limiting và BackgroundService có sẵn của ASP.NET Core. |
+| Kiểm thử backend | xUnit 2.9, coverlet; 2 project `PetSpa.Domain.UnitTests`, `PetSpa.Infrastructure.UnitTests` (516 phương thức test); Postman/newman (`Pet-Spa-Management-API.postman_collection.json`). |
+| Frontend (3 Web) | Next.js 16.4 (App Router), React 19.3, TypeScript 5, TailwindCSS 4, TanStack Query 5, Axios 1.20, React Hook Form 7, ESLint 9. |
+| Cơ sở dữ liệu | Supabase PostgreSQL, extension `btree_gist`. |
+| Đóng gói | `backend/Dockerfile` (`dotnet/sdk:9.0` → `dotnet/aspnet:9.0`, cổng 10000). |
+
+## 8.3 Thiết kế chưa hiện thực
+
+| # | Thiết kế | Mục | Hiện trạng | Ảnh hưởng |
+| --- | --- | --- | --- | --- |
+| 1 | Cấu hình tham số: UC-36, FR-CFG-01, `GET/PUT /config`, màn MW-13 | 2.3.4, 5.1.3, 7.2 | Chưa có endpoint; MW-13 là trang tạm. Backend đọc tham số từ bảng SystemConfig (khởi tạo mặc định). | Quản lý chưa đổi tham số trên giao diện. |
+| 2 | Thanh toán MoMo: `POST /payments/ipn/momo` | 5.1.3, 7.1 | Chỉ nối VNPAY sandbox; `POST /payments/{id}/online` với `gateway = MoMo` trả 400 `VALIDATION_ERROR`. Web Khách hàng vẫn hiện lựa chọn MoMo. | Thanh toán trực tuyến chỉ qua VNPAY. |
+| 3 | Health check `GET /health` (đề xuất) | 2.4 | Chưa có. | Không có điểm kiểm tra sức khỏe riêng. |
+| 4 | Lịch làm việc nhân viên spa trên giao diện: UC-35, màn MW-12 | 2.3.4, 6.2 | API `/work-shifts` đã có và đã kiểm thử; MW-12 là trang tạm. | Ca làm nhập qua API hoặc script dữ liệu mẫu. |
+| 5 | Hồ sơ cá nhân nhân viên và quản lý: UC-03, màn SW-15, MW-11 | 2.3.4, 6.2 | `GET/PUT /me` đã có, CW-13 đã làm; SW-15 chưa có trang (route khai báo nhưng 404); MW-11 là trang tạm. | Nhân viên, quản lý chưa tự sửa thông tin trên Web. |
+
+Các mục trên không chặn hai luồng nghiệp vụ chính (Spa và Lưu trú) trên 3 Web.
+
+## 8.4 Điểm chưa chốt đã được quyết định khi hiện thực
+
+| Mã | Điểm chưa chốt trong tài liệu | Quyết định trong mã nguồn |
+| --- | --- | --- |
+| R-01 | Chiến lược xác thực, thời hạn token | JWT + Identity; access token 15 phút, refresh token 7 ngày, xoay vòng, lưu dạng băm; kiểm tra tài khoản còn hoạt động ở mỗi request. |
+| R-02 | Tài khoản quản lý đầu tiên | `DatabaseSeeder` tạo khi khởi động từ `Seed__ManagerUserName`, `Seed__ManagerPassword`; không có chức năng trên giao diện. |
+| R-04, X-03 | Cơ chế đồng thời | Khóa tư vấn `pg_advisory_xact_lock`, khóa dòng `SELECT … FOR UPDATE`, ràng buộc loại trừ gist; đã kiểm thử đồng thời (Concurrency-Test-Report). |
+| R-05 | Xác minh chữ ký webhook | VNPAY: HMAC-SHA512 trên tập tham số theo tài liệu sandbox; đối chiếu thêm `TxnRef`, kết quả và số tiền. |
+| X-04 | Lưu ảnh | Supabase Storage bucket riêng tư; trả URL ký tạm thời sau khi kiểm tra BR-16. |
+| Rate limit | Ngưỡng (7.2 D) | 10 request/phút cho nhóm ẩn danh (theo IP) và đặt lịch (theo tài khoản). |
+| Tác vụ nền | Chu kỳ quét | BackgroundService mỗi 1 phút, cộng `POST /internal/jobs/run` cho cron-job.org. |
+
+## 8.5 Tài liệu kỹ thuật bàn giao
+
+| Tài liệu | Đường dẫn trong repo |
+| --- | --- |
+| Requirements & Business Analysis v2 | `backend/docs/requirements/Requirements_Business_Analysis_v2.md` |
+| Use Case | `backend/docs/requirements/Usecase.md` |
+| SDS – System Analysis & UI Design (tài liệu này) | `backend/docs/requirements/System_Analysis_UI_Design_v1.3.md` |
+| Technical Architecture – Backend Architecture | `backend/docs/architecture/Backend-Architecture.md` |
+| Quy ước backend | `backend/docs/architecture/Backend-Conventions.md` |
+| Thiết kế CSDL | `backend/docs/database/DatabaseDesign.md` |
+| Phân quyền | `backend/docs/security/Authorization.md` |
+| Tài liệu API | `backend/docs/api/openapi.yaml`, `backend/docs/api/API-Notes.md`, bộ Postman và các báo cáo kiểm thử trong `backend/docs/api` |
+| Ma trận truy vết | `backend/docs/requirements/Traceability-Matrix.md` |
+| Thiết kế 3 Web | `frontend/docs/design/` (Design-System, Frontend-Architecture, Frontend-Conventions, UI-Screens, User-Flows, wireframes), UI demo `frontend/docs/SE358_PetSpa_UI_Demo.html` |

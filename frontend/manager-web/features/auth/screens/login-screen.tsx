@@ -3,7 +3,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { ErrorAlert } from "@/components/feedback/error-alert";
 import { FieldError } from "@/components/feedback/field-error";
@@ -35,15 +35,16 @@ const WRONG_WEB_ERROR = new ApiError({
 // Số đo và mã màu viết thẳng lấy từ ui-demo (.auth, .auth-art, .label, .input, .btn-lg, .btn:disabled); chưa có token.
 const labelClass = "mb-1.5 block text-[13px] font-semibold leading-[18px]";
 const inputClass =
-  "h-[42px] w-full rounded-[10px] border bg-white pl-[38px] pr-3 text-ink hover:border-[#B7CDD1] focus:border-lagoon focus:outline-none focus:ring-[3px] focus:ring-lagoon/20";
+  "h-[42px] w-full rounded-[10px] border bg-white pl-[38px] pr-3 text-ink hover:border-[#A9B4B1] focus:border-lagoon focus:outline-none focus:ring-[3px] focus:ring-lagoon/20";
 const submitClass =
-  "min-h-12 w-full rounded-[10px] bg-lagoon px-[22px] text-[15px] font-semibold text-white hover:bg-lagoon-700 disabled:cursor-not-allowed disabled:bg-[#E5ECEE] disabled:text-[#869AA0]";
+  "min-h-12 w-full rounded-[10px] bg-lagoon px-[22px] text-[15px] font-semibold text-white hover:bg-lagoon-700 disabled:cursor-not-allowed disabled:bg-[#ECEFEE] disabled:text-[#8A9592]";
 
 export function LoginScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const reason = searchParams.get("reason");
+  const [useAccountName, setUseAccountName] = useState(false);
 
   // Đến màn đăng nhập (đăng xuất, hết phiên, sai web) thì bỏ dữ liệu của phiên trước. Làm ở đây vì các màn sau đăng nhập
   // đã được gỡ, không còn thành phần nào theo dõi `me` để tự tải lại.
@@ -54,6 +55,7 @@ export function LoginScreen() {
   const {
     register,
     handleSubmit,
+    clearErrors,
     formState: { errors },
   } = useForm<LoginFormValues>({
     defaultValues: LOGIN_DEFAULT_VALUES,
@@ -77,25 +79,28 @@ export function LoginScreen() {
   const alertError = isForbiddenError(login.error) ? WRONG_WEB_ERROR : (login.error ?? reasonError);
 
   const handleLogin = (values: LoginFormValues) => login.mutate(toLoginRequest(values));
+  const validateIdentifier = (value: string) => {
+    if (!useAccountName) return LOGIN_RULES.userName.validate(value);
+    if (!value.trim()) return "Vui lòng nhập tên đăng nhập.";
+    return value.trim().length <= 20 || "Tên đăng nhập tối đa 20 ký tự.";
+  };
 
   return (
     <div className="grid min-h-screen grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] max-[980px]:grid-cols-1">
-      <div className="relative flex flex-col overflow-hidden bg-lagoon-800 px-14 py-12 text-white max-[980px]:hidden">
-        <span aria-hidden="true" className="absolute -right-20 -top-20 size-[360px] rounded-full bg-white/[.06]" />
-        <span aria-hidden="true" className="absolute right-[60px] top-[120px] size-40 rounded-full bg-apricot/[.18]" />
-        <div className="relative flex items-center gap-2.5 text-base font-bold">
-          <span className="relative grid size-[34px] shrink-0 place-items-center rounded-[11px] bg-white after:absolute after:-right-[3px] after:-top-[3px] after:size-[11px] after:rounded-full after:border-2 after:border-lagoon after:bg-apricot after:content-['']">
-            <PawLogo className="size-5 fill-lagoon" />
+      <div className="relative flex flex-col overflow-hidden bg-[#0A2B29] px-14 py-12 text-white max-[980px]:hidden">
+        <div className="relative flex items-center gap-2.5 text-base font-semibold tracking-[-0.01em]">
+          <span className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-white">
+            <PawLogo className="size-[18px] fill-lagoon" />
           </span>
           <span>
             Spa thú cưng
-            <small className="block text-[11px] font-medium leading-[14px] text-[#A9D9DC]">Web quản lý</small>
+            <small className="block text-[11px] font-medium leading-[14px] text-[#9DBDB7]">Web quản lý</small>
           </span>
         </div>
-        <h2 className="relative mt-auto max-w-[460px] text-[34px] font-bold leading-[42px] tracking-[-0.02em]">
+        <h2 className="relative mt-auto max-w-[480px] text-[38px] font-semibold leading-[46px] tracking-[-0.028em]">
           Điều hành cửa hàng, từ lịch hẹn đến chuồng và nhân viên.
         </h2>
-        <p className="relative mt-3.5 max-w-[420px] text-[15px] leading-6 text-[#C9E9EB]">
+        <p className="relative mt-4 max-w-[420px] text-base leading-[26px] text-[#BBD2CD]">
           Xác nhận lịch, phân công nhân viên spa, gán chuồng, theo dõi tiến độ và thanh toán của cả cửa hàng.
         </p>
       </div>
@@ -103,26 +108,28 @@ export function LoginScreen() {
       <div className="flex items-center justify-center bg-white px-8 py-12 max-[980px]:px-4">
         <div className="w-full max-w-[400px]">
           <h1 className="text-[26px] leading-[34px]">Đăng nhập quản lý</h1>
-          <p className="mt-1 text-muted">Dùng số điện thoại và mật khẩu của tài khoản quản lý.</p>
+          <p className="mt-1 text-muted">
+            Dùng {useAccountName ? "tên đăng nhập" : "số điện thoại"} và mật khẩu của tài khoản quản lý.
+          </p>
 
           <ErrorAlert error={alertError} className="mt-4" />
 
           <form noValidate onSubmit={handleSubmit(handleLogin)} className="mt-6 flex flex-col gap-4">
             <div>
               <label htmlFor="userName" className={labelClass}>
-                Số điện thoại
+                {useAccountName ? "Tên đăng nhập" : "Số điện thoại"}
               </label>
               <div className="relative">
-                <Icon name="phone" className="absolute left-3 top-3 size-[18px] text-muted" />
+                <Icon name={useAccountName ? "user" : "phone"} className="absolute left-3 top-3 size-[18px] text-muted" />
                 <input
                   id="userName"
-                  type="tel"
-                  inputMode="tel"
+                  type={useAccountName ? "text" : "tel"}
+                  inputMode={useAccountName ? "text" : "tel"}
                   autoComplete="username"
                   aria-invalid={errors.userName ? true : undefined}
                   aria-describedby={errors.userName ? "userName-error" : undefined}
                   className={`${inputClass} ${errors.userName ? "border-danger" : "border-line"}`}
-                  {...register("userName", LOGIN_RULES.userName)}
+                  {...register("userName", { validate: validateIdentifier })}
                 />
               </div>
               <FieldError id="userName-error" message={errors.userName?.message} />
@@ -149,6 +156,18 @@ export function LoginScreen() {
 
             <button type="submit" disabled={login.isPending} className={submitClass}>
               {login.isPending ? "Đang đăng nhập…" : "Đăng nhập"}
+            </button>
+            <button
+              type="button"
+              disabled={login.isPending}
+              onClick={() => {
+                setUseAccountName((active) => !active);
+                clearErrors("userName");
+                login.reset();
+              }}
+              className="min-h-10 self-center rounded-lg px-2 text-sm font-semibold text-lagoon-700 underline"
+            >
+              {useAccountName ? "Dùng số điện thoại" : "Dùng tên đăng nhập"}
             </button>
           </form>
         </div>

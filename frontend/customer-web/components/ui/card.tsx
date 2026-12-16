@@ -4,7 +4,7 @@ type CardPartProps = { className?: string; children: ReactNode };
 
 /** Thẻ nền trắng, viền `line`, bo 16px, không bóng (`.card` của ui-demo). */
 export function Card({ className = "", children }: CardPartProps) {
-  return <section className={`rounded-2xl border border-line bg-white ${className}`}>{children}</section>;
+  return <section className={`rounded-[14px] border border-line bg-white ${className}`}>{children}</section>;
 }
 
 /** Đầu thẻ: tiêu đề H2 bên trái, phần phải tùy ý. */

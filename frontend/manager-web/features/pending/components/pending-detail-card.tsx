@@ -41,7 +41,7 @@ export function PendingDetailCard({ appointment, onProcessed }: PendingDetailCar
         {pet ? (
           <PetAvatar species={pet.species} size="lg" />
         ) : (
-          <span aria-hidden="true" className="size-[72px] shrink-0 rounded-[22px] bg-line-soft" />
+          <span aria-hidden="true" className="size-[72px] shrink-0 rounded-[18px] bg-line-soft" />
         )}
         <div className="min-w-40 flex-1">
           <h2>{heading}</h2>
@@ -70,7 +70,7 @@ export function PendingDetailCard({ appointment, onProcessed }: PendingDetailCar
         ) : (
           <div className="grid grid-cols-3 gap-3 max-[640px]:grid-cols-2">
             {Array.from({ length: 4 }, (_, index) => (
-              <Skeleton key={index} className="h-[62px] rounded-xl" />
+              <Skeleton key={index} className="h-[62px] rounded-[10px]" />
             ))}
           </div>
         )}

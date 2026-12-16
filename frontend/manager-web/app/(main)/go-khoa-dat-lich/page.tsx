@@ -1,6 +1,7 @@
-import { LockedCustomersScreen } from "@/features/locked-customers/screens/locked-customers-screen";
+import { redirect } from "next/navigation";
+import { ROUTES } from "@/lib/routes";
 
-// MW-09 Khách hàng bị khóa tự đặt lịch.
-export default function LockedCustomersPage() {
-  return <LockedCustomersScreen />;
+// Đường dẫn cũ của MW-09 “Khách bị khóa tự đặt lịch”: nay là chip “Bị khóa tự đặt lịch” của màn Khách hàng.
+export default function LockedCustomersRedirectPage() {
+  redirect(`${ROUTES.customers}?bookingLocked=true`);
 }

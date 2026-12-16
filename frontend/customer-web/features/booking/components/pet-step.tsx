@@ -89,7 +89,7 @@ export function ServicePickerCard({
     content = (
       <div aria-busy="true" aria-label="Đang tải dịch vụ" className="flex flex-col gap-2">
         {[0, 1, 2].map((index) => (
-          <Skeleton key={index} className="h-[70px] rounded-xl" />
+          <Skeleton key={index} className="h-[70px] rounded-[10px]" />
         ))}
       </div>
     );

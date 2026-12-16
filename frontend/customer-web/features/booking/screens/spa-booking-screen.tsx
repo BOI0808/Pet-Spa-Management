@@ -292,7 +292,7 @@ function SpaBookingFlow({ pets }: { pets: Pet[] }) {
               {!isLocked && (
                 <p className="text-center text-[13px] leading-5 text-muted">
                   Lịch hẹn ở trạng thái{" "}
-                  <span className="inline-flex h-6 items-center whitespace-nowrap rounded-full bg-st-pending-bg px-2.5 text-xs font-semibold text-st-pending">
+                  <span className="inline-flex h-6 items-center whitespace-nowrap rounded-md bg-st-pending-bg px-2 text-xs font-semibold text-st-pending">
                     Chờ xác nhận
                   </span>{" "}
                   cho đến khi cửa hàng xác nhận.
@@ -314,8 +314,8 @@ export function BookingSkeleton() {
       aria-label="Đang tải"
       className="grid grid-cols-[minmax(0,1fr)_360px] items-start gap-6 max-[1180px]:grid-cols-[minmax(0,1fr)]"
     >
-      <Skeleton className="h-64 w-full rounded-2xl" />
-      <Skeleton className="h-64 w-full rounded-2xl" />
+      <Skeleton className="h-64 w-full rounded-[14px]" />
+      <Skeleton className="h-64 w-full rounded-[14px]" />
     </div>
   );
 }

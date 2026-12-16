@@ -58,7 +58,7 @@ function TicketListSkeleton() {
       {[0, 1, 2].map((index) => (
         <div
           key={index}
-          className="grid grid-cols-[104px_minmax(0,1fr)] overflow-hidden rounded-2xl border border-line bg-white max-[640px]:grid-cols-[84px_minmax(0,1fr)]"
+          className="grid grid-cols-[104px_minmax(0,1fr)] overflow-hidden rounded-[14px] border border-line bg-white max-[640px]:grid-cols-[84px_minmax(0,1fr)]"
         >
           <div className="flex flex-col items-center gap-2 border-r-[1.5px] border-dashed border-line bg-lagoon-25 px-3 py-4">
             <Skeleton className="h-5 w-12" />

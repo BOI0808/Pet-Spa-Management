@@ -16,8 +16,9 @@ function isUnder(pathname: string | null, base: string) {
 }
 
 const navItemClass =
-  "inline-flex h-[38px] items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-sm font-medium text-ink hover:bg-mist max-[860px]:gap-0 max-[860px]:px-[11px]";
-const navItemActiveClass = "bg-lagoon-50 font-semibold text-lagoon-700 hover:bg-lagoon-50";
+  "inline-flex h-16 items-center gap-2 whitespace-nowrap px-3 text-sm font-medium text-ink-2 shadow-[inset_0_-2px_0_transparent] transition-[color,box-shadow] hover:text-ink max-[860px]:gap-0 max-[860px]:px-[11px]";
+// Mục đang mở: chữ đậm + vạch dưới 2px Lagoon (Design System v2, thay nền viên thuốc).
+const navItemActiveClass = "font-semibold text-ink shadow-[inset_0_-2px_0_var(--color-lagoon)]";
 
 // Màn hẹp hơn 860px chỉ còn icon (như ui-demo); nhãn vẫn còn cho trình đọc màn hình.
 function NavLabel({ children }: { children: string }) {
@@ -70,7 +71,7 @@ export function HeaderNav({ pathname }: { pathname: string | null }) {
             </span>
           </Link>
           <Link href={ROUTES.hotelBooking} className={dropdownItemClass}>
-            <Icon name="bed" className="size-[18px] text-[#6A5BC4]" />
+            <Icon name="bed" className="size-[18px] text-hotel" />
             <span>
               Lưu trú
               <span className="block text-xs text-muted">Gửi bé ở lại theo đêm</span>
@@ -94,7 +95,7 @@ export function HeaderNav({ pathname }: { pathname: string | null }) {
           aria-label={unread > 0 ? `Thông báo, ${unread} chưa đọc` : "Thông báo"}
           title="Thông báo"
           aria-current={notificationsActive ? "page" : undefined}
-          className={`relative grid size-10 place-items-center rounded-xl text-ink hover:bg-mist ${
+          className={`relative grid size-10 place-items-center rounded-[10px] text-ink hover:bg-mist ${
             notificationsActive ? "bg-lagoon-50 text-lagoon-700 hover:bg-lagoon-50" : ""
           }`}
         >
@@ -111,7 +112,7 @@ export function HeaderNav({ pathname }: { pathname: string | null }) {
         {/* Avatar chữ cái đầu + tên ngắn từ GET /me; chưa tải xong thì hiện biểu tượng (UI-Screens 2.1, vùng E). */}
         <Dropdown
           align="right"
-          buttonClassName="flex h-[42px] cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-full border border-line bg-white pl-1 pr-2.5 text-sm font-medium text-ink hover:border-[#B9CED2] max-[860px]:gap-1 max-[860px]:pr-1.5"
+          buttonClassName="flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded-[10px] bg-white pl-1 pr-2 text-sm font-medium text-ink hover:bg-mist max-[860px]:gap-1 max-[860px]:pr-1.5"
           label={
             <>
               {fullName ? (

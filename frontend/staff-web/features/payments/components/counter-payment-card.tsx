@@ -133,7 +133,7 @@ function Calculation({ appointment, pet, payment }: CalculationProps) {
     );
   }
 
-  return <div className="rounded-xl bg-mist px-4 py-1.5">{rows}</div>;
+  return <div className="rounded-[10px] bg-mist px-4 py-1.5">{rows}</div>;
 }
 
 type CounterPaymentCardProps = {
@@ -235,7 +235,7 @@ export function CounterPaymentCard({ appointment, pet, payment }: CounterPayment
     <Card>
       {/* Vùng 2 – đầu thẻ. Thẻ “có tài khoản / vãng lai” chưa có trong lịch hẹn (G-05) nên chỉ ghi tên khách. */}
       <div className="flex flex-wrap items-center gap-3 border-b border-line-soft px-5 py-4">
-        {pet ? <PetAvatar species={pet.species} /> : <Skeleton className="size-[48px] rounded-2xl" />}
+        {pet ? <PetAvatar species={pet.species} /> : <Skeleton className="size-[48px] rounded-[14px]" />}
         <div className="min-w-0 flex-1 basis-[200px]">
           <h2 className="break-words">
             {petName}: {DUE_TITLE_LABELS[payment.kind]}
@@ -302,7 +302,7 @@ export function CounterPaymentCard({ appointment, pet, payment }: CounterPayment
                 alt={`Mã QR chuyển khoản ${formatMoney(payment.amount)}, nội dung ${content}`}
                 width={180}
                 height={180}
-                className="size-[180px] shrink-0 rounded-xl border border-line bg-white p-2"
+                className="size-[180px] shrink-0 rounded-[10px] border border-line bg-white p-2"
               />
               <div className="flex w-full min-w-0 flex-col gap-3">
                 <div>

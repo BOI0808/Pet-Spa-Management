@@ -120,18 +120,116 @@ export type CageUpdateRequest = Partial<CageCreateRequest>;
 
 export type CageCreated = { cageId: string };
 
-// ── Khách hàng (FR-BOOK-06, FR-BOOK-07) ──
+// ── Khách hàng (FR-ACC-05, FR-BOOK-06, FR-BOOK-07) ──
 
-/**
- * Một khách trong `items` của GET /customers. Quản lý chỉ nhận khách đang bị khóa tự đặt lịch (`isBookingLocked = true`).
- * Chưa có số lần và ngày vắng mặt, thời điểm bị khóa (UI-Screens G-10).
- */
+/** Tình trạng tài khoản của khách (Quan-ly-khach-hang/02 mục 3.1); `NoAccount` là khách vãng lai do lễ tân ghi nhận. */
+export type CustomerAccountStatus = "Active" | "Locked" | "NoAccount";
+
+/** Thứ tự sắp xếp của GET /customers (chỉ Quản lý). */
+export type CustomerSort = "CreatedAtDesc" | "NameAsc" | "LastAppointmentDesc";
+
+/** Tham số GET /customers của Quản lý; bỏ trống là không lọc. */
+export type CustomerListParams = {
+  search?: string;
+  accountStatus?: CustomerAccountStatus;
+  bookingLocked?: boolean;
+  sort?: CustomerSort;
+  page: number;
+  pageSize: number;
+};
+
+/** Một khách trong `items` của GET /customers (Quan-ly-khach-hang/02 mục 3.1). */
 export type Customer = {
   customerId: string;
   fullName: string;
   phone: string;
   email?: string | null;
+  hasAccount: boolean;
+  accountStatus: CustomerAccountStatus;
   isBookingLocked: boolean;
+  createdAt: string;
+  /** Số thú cưng đang hoạt động. */
+  petCount: number;
+  /** Tổng số lịch hẹn, mọi trạng thái. */
+  appointmentCount: number;
+  /** Mốc hẹn lớn nhất (giờ bắt đầu lịch spa hoặc ngày nhận lưu trú); `null` khi chưa có lịch. */
+  lastAppointmentAt?: string | null;
+};
+
+/** Số trên chip lọc MW-09: đếm trên toàn bộ khách, không áp tìm kiếm và bộ lọc. */
+export type CustomerCounts = {
+  all: number;
+  active: number;
+  locked: number;
+  noAccount: number;
+  bookingLocked: number;
+};
+
+/** GET /customers của Quản lý: một trang khách kèm `counts` (lễ tân không có `counts`). */
+export type CustomerPage = Page<Customer> & { counts?: CustomerCounts | null };
+
+/** Số liệu lịch hẹn và thanh toán của một khách trong GET /customers/{id} (Quan-ly-khach-hang/02 mục 3.2). */
+export type CustomerStats = {
+  totalAppointments: number;
+  /** Lịch Chờ xác nhận, Đã xác nhận, Đã tiếp nhận, Đang thực hiện, Đang lưu trú. */
+  upcoming: number;
+  completed: number;
+  cancelled: number;
+  /** Mọi lịch bị hủy vì vắng mặt. */
+  noShowTotal: number;
+  /** Tổng các khoản Đã thanh toán, số nguyên VND. */
+  totalPaid: number;
+};
+
+/** Một hồ sơ thú cưng trong `pets` của GET /customers/{id}; gồm cả hồ sơ đã gỡ (`isActive = false`, BR-25). */
+export type CustomerPet = {
+  petId: string;
+  name: string;
+  species: Species;
+  breed?: string | null;
+  sizeGroup: SizeGroup;
+  weightKg: number;
+  isActive: boolean;
+};
+
+/** Một lịch trong `recentAppointments` của GET /customers/{id}: 10 lịch mới nhất theo `startAt`. */
+export type CustomerRecentAppointment = {
+  appointmentId: string;
+  type: AppointmentType;
+  petName: string;
+  status: AppointmentStatus;
+  cancelReason?: CancelReason | null;
+  /** Giờ bắt đầu lịch spa hoặc ngày nhận lưu trú. */
+  startAt: string;
+  /** Giờ kết thúc lịch spa hoặc ngày trả lưu trú. */
+  endAt?: string | null;
+};
+
+/** GET /customers/{id} – chỉ Quản lý (FR-ACC-06; Quan-ly-khach-hang/02 mục 3.2). */
+export type CustomerDetail = {
+  customerId: string;
+  fullName: string;
+  phone: string;
+  email?: string | null;
+  createdAt: string;
+  hasAccount: boolean;
+  accountStatus: CustomerAccountStatus;
+  /** Có khi tài khoản đang bị khóa (FR-ACC-07, BR-28). */
+  accountLockedAt?: string | null;
+  accountLockReason?: string | null;
+  isBookingLocked: boolean;
+  bookingLockedAt?: string | null;
+  /** Số lần vắng mặt trong `noShowWindowDays` ngày gần nhất (cùng cách đếm với tác vụ tự khóa FR-BOOK-06). */
+  noShowCountInWindow: number;
+  noShowWindowDays: number;
+  stats: CustomerStats;
+  pets: CustomerPet[];
+  recentAppointments: CustomerRecentAppointment[];
+};
+
+/** Phản hồi 200 của POST /customers/{id}/lock-account: số lịch sắp tới của khách, giữ nguyên sau khi khóa (BR-28). */
+export type LockCustomerAccountResult = {
+  upcomingAppointmentCount: number;
 };
 
 // ── Nhân viên (FR-STF-01 → 03) ──
@@ -323,8 +421,13 @@ export type AppointmentStaffItem = {
 export type AppointmentDetail = Appointment & {
   services?: AppointmentServiceItem[];
   staff?: AppointmentStaffItem[];
-  /** Yêu cầu xác nhận chi phí mới đang chờ khách (FR-EXE-10, FR-EXE-11); `null` hoặc vắng mặt khi không có. Chỉ khai báo `expiresAt` MW-03, MW-02 dùng. */
-  pendingCostConfirmation?: { expiresAt: string } | null;
+  /** Yêu cầu xác nhận chi phí mới đang chờ khách (FR-EXE-10, FR-EXE-11). */
+  pendingCostConfirmation?: {
+    expiresAt: string;
+    newSizeGroup?: SizeGroup;
+    oldAmount?: number;
+    newAmount?: number;
+  } | null;
   /** Số nhân viên cần của lịch spa. */
   staffRequired?: number | null;
 };

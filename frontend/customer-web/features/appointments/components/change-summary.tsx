@@ -23,7 +23,7 @@ export function CurrentAppointmentBox({
   species: Species | null;
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl bg-mist px-4 py-3.5">
+    <div className="flex items-center gap-4 rounded-[14px] bg-mist px-4 py-3.5">
       <PetAvatar species={species} />
       <div className="min-w-0 flex-1">
         <div className="text-[13px] text-muted">Lịch hiện tại</div>

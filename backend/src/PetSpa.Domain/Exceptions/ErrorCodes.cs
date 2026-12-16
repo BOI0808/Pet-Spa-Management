@@ -29,6 +29,9 @@ public static class ErrorCodes
     public const string AmountMismatch = "AMOUNT_MISMATCH";
     public const string StaffOutOfShift = "STAFF_OUT_OF_SHIFT";
     public const string CustomerNotLocked = "CUSTOMER_NOT_LOCKED";
+    public const string CustomerNoAccount = "CUSTOMER_NO_ACCOUNT";
+    public const string AccountAlreadyLocked = "ACCOUNT_ALREADY_LOCKED";
+    public const string AccountNotLocked = "ACCOUNT_NOT_LOCKED";
     public const string DuplicateCageCode = "DUPLICATE_CAGE_CODE";
     public const string CostConfirmationExpired = "COST_CONFIRMATION_EXPIRED";
     // 429

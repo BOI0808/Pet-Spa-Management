@@ -230,12 +230,12 @@ function PetFormSkeleton() {
     <div aria-busy="true" aria-label="Đang tải" className={splitClass}>
       <Card className="p-5">
         <Skeleton className="h-3.5 w-16" />
-        <Skeleton className="mt-2 h-[58px] w-full rounded-xl" />
+        <Skeleton className="mt-2 h-[58px] w-full rounded-[10px]" />
         <Skeleton className="mt-6 h-[42px] w-full rounded-[10px]" />
         <Skeleton className="mt-4 h-[42px] w-full rounded-[10px]" />
-        <Skeleton className="mt-6 h-[58px] w-full rounded-xl" />
+        <Skeleton className="mt-6 h-[58px] w-full rounded-[10px]" />
       </Card>
-      <Skeleton className="h-48 w-full rounded-2xl" />
+      <Skeleton className="h-48 w-full rounded-[14px]" />
     </div>
   );
 }

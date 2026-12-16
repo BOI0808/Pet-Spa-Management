@@ -37,7 +37,7 @@ public sealed class PaymentsController(PaymentService paymentService, ILogger<Pa
     [HttpPost("payments/{id}/counter")]
     [Authorize(Policy = AuthorizationPolicies.ReceptionistOrManager)]
     [EndpointSummary("Lễ tân hoặc quản lý ghi nhận thanh toán tại quầy")]
-    [EndpointDescription("Chỉ lễ tân và quản lý. Body { method, receivedAmount } với method là Cash hoặc BankQR; số tiền phải trả do hệ thống xác định, không nhận từ client. Thành công trả { status = Paid } và lưu người xác nhận. Thiếu hoặc sai method, receivedAmount trả 400 VALIDATION_ERROR; không tìm thấy khoản thanh toán trả 404 NOT_FOUND. Sai thời điểm theo BR-07 trả 409 PAYMENT_NOT_DUE; số tiền nhận thấp hơn số tiền phải trả trả 409 AMOUNT_MISMATCH; khoản Stay khi lịch đang chờ khách xác nhận chi phí mới trả 409 COST_CONFIRMATION_PENDING; khoản đã thanh toán trả 409 INVALID_TRANSITION.")]
+    [EndpointDescription("Chỉ lễ tân và quản lý. Body { method, receivedAmount } với method là Cash hoặc BankQR; số tiền phải trả do hệ thống xác định, không nhận từ client. Thành công trả { status = Paid } và lưu người xác nhận. Thiếu hoặc sai method, receivedAmount trả 400 VALIDATION_ERROR; không tìm thấy khoản thanh toán trả 404 NOT_FOUND. Sai thời điểm theo BR-07 hoặc khoản Stay khi lịch chưa đối chiếu cân nặng thực tế trả 409 PAYMENT_NOT_DUE; số tiền nhận thấp hơn số tiền phải trả trả 409 AMOUNT_MISMATCH; khoản Stay khi lịch đang chờ khách xác nhận chi phí mới trả 409 COST_CONFIRMATION_PENDING; khoản đã thanh toán trả 409 INVALID_TRANSITION.")]
     public async Task<IActionResult> RecordCounter(Guid id, [FromBody] CounterPaymentRequest request, CancellationToken ct)
     {
         if (request is null)

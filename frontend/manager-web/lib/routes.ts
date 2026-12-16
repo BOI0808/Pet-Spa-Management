@@ -9,7 +9,8 @@ export const ROUTES = {
   cages: "/chuong-va-gia", // MW-07 Chuồng & giá lưu trú
   staff: "/nhan-vien", // MW-08 Nhân viên
   workShifts: "/lich-lam-viec", // MW-12 Lịch làm việc nhân viên spa
-  lockedCustomers: "/go-khoa-dat-lich", // MW-09 Khách hàng bị khóa
+  customers: "/khach-hang", // MW-09 Khách hàng (thay màn "Khách bị khóa tự đặt lịch" ở /go-khoa-dat-lich)
+  customerDetail: (customerId: string) => `/khach-hang/${customerId}`, // MW-14 Chi tiết khách hàng
   payments: "/thanh-toan", // MW-10 Thanh toán
   config: "/cau-hinh", // MW-13 Cấu hình hệ thống
   profile: "/ho-so", // MW-11 Hồ sơ cá nhân

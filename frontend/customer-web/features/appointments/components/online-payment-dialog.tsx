@@ -97,7 +97,7 @@ export function OnlinePaymentDialog({ open, appointment, payment, petName, canPa
     >
       <div className="flex flex-col gap-4">
         {/* Số tiền chỉ để xem; backend tự xác định số tiền gửi sang cổng (BR-17). */}
-        <div className="flex items-center justify-between gap-3 rounded-xl bg-mist px-4 py-3.5">
+        <div className="flex items-center justify-between gap-3 rounded-[10px] bg-mist px-4 py-3.5">
           <span className="text-muted">Số tiền</span>
           <span className="text-[22px] font-bold tabular-nums">{formatMoney(payment.amount)}</span>
         </div>

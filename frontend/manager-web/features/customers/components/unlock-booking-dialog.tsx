@@ -9,7 +9,7 @@ import { useUnlockCustomerBooking } from "@/lib/queries/customers";
 const CUSTOMER_NOT_LOCKED = "CUSTOMER_NOT_LOCKED";
 
 type UnlockBookingDialogProps = {
-  customer: Customer;
+  customer: Pick<Customer, "customerId">;
   onClose: () => void;
 };
 

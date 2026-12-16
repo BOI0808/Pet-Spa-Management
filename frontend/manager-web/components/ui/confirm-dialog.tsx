@@ -11,7 +11,7 @@ type DialogTone = "warn" | "danger" | "teal";
 // `.mh-icon.warn`, `.mh-icon.danger`, `.mh-icon.teal` của ui-demo: `danger` cho hành động khó hoàn tác như vô hiệu hóa tài khoản;
 // `teal` cho hành động khôi phục không nguy hiểm như gỡ khóa tự đặt lịch, nút xác nhận là nút chính thay vì nút đỏ.
 const ICON_TONE_CLASS: Record<DialogTone, string> = {
-  warn: "bg-apricot-50 text-[#B87400]",
+  warn: "bg-apricot-50 text-warning",
   danger: "bg-danger-50 text-danger",
   teal: "bg-lagoon-50 text-lagoon",
 };
@@ -54,9 +54,9 @@ export function ConfirmDialog({
 
   return (
     <Overlay labelledBy={titleId} onClose={onClose} locked={loading}>
-      <div className="max-h-[calc(100vh-40px)] w-full max-w-[480px] animate-pop-in overflow-auto rounded-2xl bg-white shadow-pop">
+      <div className="max-h-[calc(100vh-40px)] w-full max-w-[480px] animate-pop-in overflow-auto rounded-[20px] bg-white shadow-pop">
         <div className="flex items-start gap-3.5 px-5 pt-5">
-          <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${ICON_TONE_CLASS[tone]}`}>
+          <span className={`grid size-10 shrink-0 place-items-center rounded-[10px] ${ICON_TONE_CLASS[tone]}`}>
             <Icon name={icon} className="size-[22px]" />
           </span>
           <div>

@@ -8,7 +8,7 @@ export function AppointmentTypeLabel({ type }: { type: AppointmentType }) {
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium">
       <Icon
         name={type === "Spa" ? "droplet" : "bed"}
-        className={`size-4 ${type === "Spa" ? "text-lagoon" : "text-[#6a5bc4]"}`}
+        className={`size-4 ${type === "Spa" ? "text-lagoon" : "text-[#5b52b0]"}`}
       />
       {APPOINTMENT_TYPE_LABELS[type]}
     </span>

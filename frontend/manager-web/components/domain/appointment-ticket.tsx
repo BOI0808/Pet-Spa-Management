@@ -38,7 +38,7 @@ export function AppointmentTicket({
   className = "",
 }: AppointmentTicketProps) {
   const isHotel = variant === "hotel";
-  const baseClass = `grid grid-cols-[84px_minmax(0,1fr)] overflow-hidden rounded-2xl border bg-white ${
+  const baseClass = `grid grid-cols-[84px_minmax(0,1fr)] overflow-hidden rounded-[14px] border bg-white ${
     selected ? "border-lagoon shadow-[inset_0_0_0_1px_var(--color-lagoon)]" : "border-line"
   }`;
 
@@ -50,7 +50,7 @@ export function AppointmentTicket({
           isHotel ? "bg-hotel-50" : "bg-lagoon-25"
         }`}
       >
-        <span className={`text-[17px] font-bold leading-6 tabular-nums ${isHotel ? "text-hotel-700" : "text-lagoon-700"}`}>
+        <span className={`text-[17px] font-semibold leading-[22px] tracking-[-0.02em] tabular-nums ${isHotel ? "text-hotel-700" : "text-lagoon-700"}`}>
           {stubTop}
         </span>
         <span className="mt-0.5 text-xs leading-4 text-muted">{stubBottom}</span>
@@ -82,7 +82,7 @@ export function AppointmentTicket({
         scroll={scroll}
         aria-current={selected ? "true" : undefined}
         className={`${baseClass} transition-colors focus-visible:outline-[3px] focus-visible:outline-lagoon/40 ${
-          selected ? "" : "hover:border-[#A9C6CB]"
+          selected ? "" : "hover:border-[#C5CDCA]"
         } ${className}`}
       >
         {content}

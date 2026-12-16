@@ -59,7 +59,7 @@ export function BookingSummary({
           ) : (
             <p className="py-2 text-muted">Chưa chọn dịch vụ.</p>
           )}
-          <div className="mt-2 rounded-xl bg-mist px-3 py-2.5 text-[13px]">
+          <div className="mt-2 rounded-[10px] bg-mist px-3 py-2.5 text-[13px]">
             <SumFact label="Thời lượng">{durationMinutes} phút</SumFact>
             <SumFact label="Số nhân viên cần">{staffRequired}</SumFact>
             {timeRange !== undefined && <SumFact label="Thời gian">{timeRange ?? "Chưa chọn"}</SumFact>}

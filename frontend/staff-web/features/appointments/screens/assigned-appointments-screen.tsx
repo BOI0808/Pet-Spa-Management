@@ -31,7 +31,7 @@ function ListSkeleton() {
   return (
     <div aria-busy="true" aria-label="Đang tải lịch hẹn" className="flex flex-col gap-3">
       {[0, 1].map((index) => (
-        <Skeleton key={index} className="h-[92px] rounded-2xl" />
+        <Skeleton key={index} className="h-[92px] rounded-[14px]" />
       ))}
     </div>
   );

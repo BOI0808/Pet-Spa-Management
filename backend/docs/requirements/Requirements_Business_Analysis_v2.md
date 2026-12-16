@@ -2,6 +2,8 @@
 
 *Requirements & Business Analysis*
 
+> Cập nhật bàn giao 07/12/2026 (ID 181 – WBS 1.9.2): thêm Phần 8 – trạng thái yêu cầu khi bàn giao, đối chiếu với mã nguồn. Phần 1 – 7 giữ nguyên.
+
 # PHẦN 1: ĐỊNH NGHĨA & THUẬT NGỮ
 
 ## 1.1. Danh mục thuật ngữ
@@ -1344,3 +1346,51 @@ Thông báo chỉ gửi tới actor có tài khoản; khách vãng lai không nh
 | D-01 | Phụ thuộc vào giai đoạn technical architecture để chốt R-01 (chiến lược xác thực) và R-04 (cơ chế đồng thời) trước khi coi là quyết định cuối cùng. |  |
 | D-02 | Phụ thuộc vào cổng thanh toán bên ngoài (VNPAY/MoMo - sandbox) để hoàn thiện FR-PAY-03 và cơ chế webhook. | Hệ thống bên ngoài, nằm ngoài Trust Boundary của backend; chỉ được tin sau khi xác minh chữ ký. |
 | D-03 | Các business rule về kiểm tra quyền sở hữu, phạm vi, đối chiếu số tiền thanh toán và xử lý đồng thời (BR-16, BR-17, BR-18) phụ thuộc vào việc có một cơ chế kiểm soát nhất quán, áp dụng thống nhất cho toàn bộ chức năng liên quan (hồ sơ thú cưng, lịch hẹn, ảnh minh chứng, thanh toán, thông báo). Cơ chế kỹ thuật cụ thể không thuộc phạm vi tài liệu này. | Nếu cơ chế kiểm soát nhất quán không được tuân thủ khi cài đặt, các yêu cầu liên quan đến quyền sở hữu, số tiền, đồng thời (BR-16, BR-17, BR-18) có nguy cơ bị vi phạm rải rác ở nhiều chức năng. |
+
+# PHẦN 8: TRẠNG THÁI YÊU CẦU KHI BÀN GIAO
+
+Bổ sung ngày 07/12/2026 cho tài liệu kỹ thuật bàn giao (ID 181 – WBS 1.9.2), đối chiếu với mã nguồn nhánh `develop` tại commit `02fe540`. Phần 1 – 7 giữ nguyên nội dung yêu cầu đã duyệt. Truy vết từng FR tới màn hình, API và ca kiểm thử: `Traceability-Matrix.md` (cùng thư mục).
+
+## 8.1. Trạng thái hiện thực theo nhóm chức năng
+
+| **Nhóm tính năng (4.1)** | **Mã FR** | **Số FR** | **Đạt** | **Ghi chú** |
+|---|---|---|---|---|
+| 4.2.1 Account Management | FR-ACC-01 -> FR-ACC-04 | 4 | 3 | FR-ACC-03: khách hàng cập nhật được trên Web khách hàng; màn hồ sơ cá nhân của nhân viên (SW-15) và quản lý (MW-11) chưa làm, API `/me` đã có. |
+| 4.2.2 Pet Profile Management | FR-PET-01 -> FR-PET-04 | 4 | 4 | |
+| 4.2.3 Service Catalog Management | FR-SVC-01 -> FR-SVC-04 | 4 | 4 | |
+| 4.2.4 Appointment Booking | FR-BOOK-01 -> FR-BOOK-07 | 7 | 7 | |
+| 4.2.5 Confirmation & Staff Assignment | FR-ASG-01 -> FR-ASG-04 | 4 | 4 | |
+| 4.2.6 Lifecycle Control | FR-LFC-01, FR-LFC-02 | 2 | 2 | |
+| 4.2.7 Appointment Change/Cancellation | FR-CHG-01 -> FR-CHG-03 | 3 | 3 | |
+| 4.2.8 Service Execution | FR-EXE-01 -> FR-EXE-11 | 11 | 11 | |
+| 4.2.9 Payment | FR-PAY-01 -> FR-PAY-04 | 4 | 3 | FR-PAY-03: thanh toán trực tuyến qua VNPAY sandbox; MoMo chưa tích hợp. |
+| 4.2.10 Staff Management | FR-STF-01 -> FR-STF-03 | 3 | 3 | |
+| 4.2.11 Notification | FR-NOT-01 -> FR-NOT-06 | 6 | 6 | |
+| 4.2.12 – 4.2.13 Cage, Hotel Pricing & Hotel | FR-HTL-01 -> FR-HTL-09 | 9 | 9 | |
+| **Tổng** | | **61** | **59** | 2 FR hiện thực một phần, không FR nào chưa hiện thực. |
+
+"Đạt" nghĩa là backend và mọi màn hình liên quan đã hiện thực, có ca kiểm thử truy vết (unit test và/hoặc Postman). Kết quả kiểm thử: `backend/docs/api/Postman-Regression-Report.md`, `BusinessRule-Test-Report.md`, `Concurrency-Test-Report.md`.
+
+## 8.2. Yêu cầu bổ sung trong giai đoạn thiết kế
+
+Các yêu cầu sau không có trong Phần 4 mà được nhóm bổ sung ở *System Analysis & UI Design v1.3* (SA); đã được áp dụng vào các phần tương ứng của tài liệu này (thuật ngữ, BR-13, A-07).
+
+| **Mã** | **Nội dung** | **Nguồn** | **Trạng thái khi bàn giao** |
+|---|---|---|---|
+| FR-STF-04 | Quản lý phân lịch làm việc (ca làm) cho nhân viên spa (UC-35). | SA X-01 | Một phần: API `/work-shifts` đã có, màn MW-12 chưa làm. |
+| FR-CFG-01 | Quản lý cấu hình tham số hệ thống trên giao diện (UC-36). | SA X-09 | Chưa: tham số lưu trong bảng SystemConfig và có hiệu lực ngay, nhưng chưa có API và màn MW-13. |
+| X-02 | Số điện thoại là định danh đăng nhập và liên hệ duy nhất. | SA | Đã áp dụng. |
+| X-06, X-10, X-11 | Mốc giờ còn chỗ theo ca làm, thời lượng, thời gian dọn dẹp; lịch spa cần 1 – 2 nhân viên; đề xuất nhân viên theo 3 tiêu chí. | SA 2.3.3 | Đã áp dụng. |
+
+## 8.3. Rủi ro và phụ thuộc khi bàn giao
+
+| **Mã** | **Trạng thái** | **Kết quả** |
+|---|---|---|
+| R-01 | Đã xử lý | JWT + ASP.NET Core Identity; access token 15 phút, refresh token 7 ngày, xoay vòng (Backend Architecture 6.1). |
+| R-02 | Đã xử lý | Tài khoản quản lý đầu tiên tạo khi khởi động backend từ biến môi trường `Seed__*`, không có chức năng trên giao diện. |
+| R-03 | Còn mở | Chỉ tiêu định lượng đã đề xuất (Backend Architecture 2.2) nhưng chưa đo bằng kiểm thử tải. |
+| R-04 | Đã xử lý | Khóa tư vấn, khóa dòng và ràng buộc loại trừ trong PostgreSQL; kiểm thử đồng thời đạt (Concurrency-Test-Report). |
+| R-05 | Xử lý một phần | VNPAY sandbox: xác minh chữ ký HMAC-SHA512, đối chiếu mã giao dịch và số tiền. MoMo chưa tích hợp. |
+| D-01 | Đã đáp ứng | Technical architecture đã chốt R-01, R-04. |
+| D-02 | Đáp ứng một phần | Chỉ phụ thuộc VNPAY sandbox. |
+| D-03 | Đã đáp ứng | Kiểm tra sở hữu/phạm vi, đối chiếu số tiền và xử lý đồng thời đặt tập trung ở tầng Application và CSDL; kiểm thử BR-16, BR-17, BR-18 đạt. |

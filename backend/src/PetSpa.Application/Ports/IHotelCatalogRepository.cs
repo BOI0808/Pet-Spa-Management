@@ -14,6 +14,11 @@ public sealed record CageStatus(Cage Cage, CageOccupant? Occupant);
 public interface IHotelCatalogRepository
 {
     Task AddCageAsync(Cage cage, CancellationToken ct = default);
+    Task<Cage?> FindCageAsync(Guid cageId, CancellationToken ct = default) =>
+        throw new NotImplementedException();
+    Task<bool> HasIncompatibleActiveStayAsync(
+        Guid cageId, Species targetSpecies, SizeGroup targetSizeGroup, CancellationToken ct = default) =>
+        throw new NotImplementedException();
     Task<bool> UpdateCageAsync(Guid cageId, string? code, Species? species, SizeGroup? sizeGroup, CancellationToken ct = default);
     Task<bool> SetCageActiveAsync(Guid cageId, bool isActive, CancellationToken ct = default);
     Task<PagedResult<CageStatus>> ListCagesAsync(int page, int pageSize, CancellationToken ct = default);

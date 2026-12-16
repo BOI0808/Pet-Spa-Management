@@ -10,9 +10,9 @@ export function Stepper({ steps, current }: { steps: readonly string[]; current:
         const isDone = step < current;
         const isCurrent = step === current;
         const circleClass = isDone
-          ? "border-success bg-success text-white"
+          ? "border-lagoon-50 bg-lagoon-50 text-lagoon-700"
           : isCurrent
-            ? "border-lagoon bg-lagoon text-white shadow-[0_0_0_4px_var(--color-lagoon-50)]"
+            ? "border-lagoon bg-lagoon text-white"
             : "border-line bg-white text-muted";
 
         return (
@@ -21,7 +21,7 @@ export function Stepper({ steps, current }: { steps: readonly string[]; current:
               <li
                 aria-hidden="true"
                 className={`mx-3.5 h-0.5 min-w-7 flex-1 max-[640px]:mx-1.5 max-[640px]:min-w-3 ${
-                  step <= current ? "bg-success" : "bg-line"
+                  step <= current ? "bg-lagoon" : "bg-line"
                 }`}
               />
             )}
@@ -32,7 +32,7 @@ export function Stepper({ steps, current }: { steps: readonly string[]; current:
               }`}
             >
               <span
-                className={`grid size-[30px] shrink-0 place-items-center rounded-full border-[1.5px] text-[13px] font-bold ${circleClass}`}
+                className={`grid size-7 shrink-0 place-items-center rounded-full border-[1.5px] text-[13px] font-semibold tabular-nums ${circleClass}`}
               >
                 {isDone ? <Icon name="check" className="size-4" /> : step}
               </span>

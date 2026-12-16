@@ -40,7 +40,7 @@ function PriceCell({ service, species, sizeGroup }: { service: Service; species:
           </div>
         </>
       ) : (
-        <div className="text-[#A2B3B7]">Không áp dụng</div>
+        <div className="text-[#A3ADAA]">Không áp dụng</div>
       )}
     </div>
   );

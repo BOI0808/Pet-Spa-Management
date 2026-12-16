@@ -84,7 +84,10 @@ export function AppointmentListTicket({ appointment, pet, tab, today }: Appointm
   const [ref, inView] = useInViewOnce<HTMLLIElement>();
   const isCancelled = appointment.status === "Cancelled";
   const isSpa = appointment.type === "Spa";
-  const detail = useAppointment(appointment.appointmentId, { enabled: inView && isSpa && !isCancelled });
+  // Lịch spa cần chi tiết để có dịch vụ, nhân viên. Lịch lưu trú chỉ cần chi tiết khi `Confirmed`: yêu cầu xác nhận chi
+  // phí mới của lưu trú phát sinh lúc cân lại khi gửi bé, trước khi vào chuồng (UF-10, backend CheckInHotelAsync).
+  const needsDetail = isSpa || appointment.status === "Confirmed";
+  const detail = useAppointment(appointment.appointmentId, { enabled: inView && needsDetail && !isCancelled });
   // Spa chỉ có khoản sau khi hoàn tất; lưu trú có tiền lưu trú từ khi xác nhận (lịch Chờ xác nhận chưa có khoản).
   const hasPayments = isSpa ? appointment.status === "Completed" : appointment.status !== "Pending";
   const payments = useAppointmentPayments(appointment.appointmentId, {

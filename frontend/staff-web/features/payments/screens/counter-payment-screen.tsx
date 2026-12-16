@@ -29,7 +29,7 @@ function SelectedPanel({ appointmentId }: { appointmentId: string }) {
   const petId = appointment.data?.petId ?? "";
   const pet = usePet(petId, { enabled: petId !== "" });
 
-  if (appointment.isPending || payments.isPending) return <Skeleton className="h-96 w-full rounded-2xl" />;
+  if (appointment.isPending || payments.isPending) return <Skeleton className="h-96 w-full rounded-[14px]" />;
   if (appointment.isError || payments.isError) {
     const error = appointment.error ?? payments.error!;
     if (isForbiddenError(error)) return <ForbiddenState />;

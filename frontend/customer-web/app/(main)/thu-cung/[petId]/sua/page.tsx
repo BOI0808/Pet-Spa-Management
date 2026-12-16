@@ -9,7 +9,7 @@ export const instant = false;
 // nên phải bọc Suspense (Frontend-Architecture 4.1).
 export default function EditPetPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-48 w-full rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-48 w-full rounded-[14px]" />}>
       <PetFormScreen />
     </Suspense>
   );

@@ -71,6 +71,12 @@ export function formatDayMonth(date: string) {
   return `${day}/${month}`;
 }
 
+/** “2026-10-06” → “06/10/2026”. */
+export function formatDate(date: string) {
+  const [year, month, day] = date.split("-");
+  return `${day}/${month}/${year}`;
+}
+
 /** Mã lịch hẹn ngắn “LH-” + 8 ký tự đầu của uuid, viết hoa (UI-Screens G-01). */
 export function formatAppointmentCode(appointmentId: string) {
   return `LH-${appointmentId.slice(0, 8).toUpperCase()}`;

@@ -16,11 +16,11 @@ type SlotPickerProps = {
 
 // `.slot` của ui-demo. Mốc đã qua dùng chung kiểu với mốc kín.
 const SLOT_BASE =
-  "relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 rounded-xl border p-1.5 text-center transition-colors";
+  "relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 rounded-[10px] border p-1.5 text-center transition-colors";
 const SLOT_AVAILABLE =
   "cursor-pointer border-line bg-white text-ink hover:border-lagoon has-checked:border-lagoon has-checked:bg-lagoon has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-lagoon/40";
-const SLOT_FULL = "cursor-not-allowed border-dashed border-line bg-[#F7FAFA] text-[#97A9AD]";
-const SLOT_NOT_ACCEPTED = "cursor-not-allowed border-[#F0D9A6] bg-[#FFF6E0] text-apricot-700";
+const SLOT_FULL = "cursor-not-allowed border-dashed border-line bg-[#F7F8F8] text-[#98A29F]";
+const SLOT_NOT_ACCEPTED = "cursor-not-allowed border-[#EEDCB6] bg-[#FCF4E4] text-apricot-700";
 
 type SlotOptionProps = Omit<SlotPickerProps, "label" | "slots"> & { slot: SlotInfo };
 
@@ -57,7 +57,7 @@ function SlotOption({ name, slot, value, endTime, isPast, onChange }: SlotOption
       <b className={`text-[15px] leading-5 tabular-nums ${boxClass === SLOT_FULL ? "line-through decoration-1" : ""}`}>
         {time}
       </b>
-      <small className={`text-[11px] leading-[14px] ${isAvailable ? "text-muted peer-checked:text-[#CBEAEC]" : ""}`}>
+      <small className={`text-[11px] leading-[14px] ${isAvailable ? "text-muted peer-checked:text-[#CFE3DF]" : ""}`}>
         {note}
       </small>
     </label>
@@ -67,8 +67,8 @@ function SlotOption({ name, slot, value, endTime, isPast, onChange }: SlotOption
 const LEGEND = [
   { label: "Còn chỗ", className: "border-line bg-white" },
   { label: "Đang chọn", className: "border-lagoon bg-lagoon" },
-  { label: "Đã kín / Đã qua", className: "border-dashed border-line bg-[#F7FAFA]" },
-  { label: "Không nhận dịch vụ đã chọn", className: "border-[#F0D9A6] bg-[#FFF6E0]" },
+  { label: "Đã kín / Đã qua", className: "border-dashed border-line bg-[#F7F8F8]" },
+  { label: "Không nhận dịch vụ đã chọn", className: "border-[#EEDCB6] bg-[#FCF4E4]" },
 ];
 
 /** Mốc giờ theo nhóm Sáng / Trưa / Chiều, tối (`.slot-group`, `.slot`, `.slot-legend` của ui-demo). */

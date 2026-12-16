@@ -52,7 +52,7 @@ export function Countdown({ expiresAt, onExpire, plain = false }: CountdownProps
   const text = formatCountdown(seconds);
   if (plain) return <span className="tabular-nums">{text}</span>;
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-ink py-[3px] pl-2 pr-2.5 text-[13px] font-bold leading-[18px] text-white tabular-nums">
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-ink py-0.5 pl-1.5 pr-2 text-[13px] font-semibold leading-[18px] text-white tabular-nums">
       <Icon name="timer" className="size-3.5" />
       {text}
     </span>

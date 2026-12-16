@@ -64,7 +64,7 @@ export function Tabs<Value extends string>({ label, items, value, onChange, pane
             {item.label}
             {item.count !== undefined && (
               <span
-                className={`rounded-full px-[7px] text-xs leading-[18px] ${
+                className={`rounded-md px-1.5 text-xs leading-[18px] ${
                   selected ? "bg-lagoon-50 text-lagoon-700" : "bg-line-soft text-muted"
                 }`}
               >

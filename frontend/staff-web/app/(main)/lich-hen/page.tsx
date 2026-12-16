@@ -9,7 +9,7 @@ export const instant = false;
 // bằng useSearchParams nên phải nằm trong Suspense (cacheComponents).
 export default function AppointmentsPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-40 w-full rounded-[14px]" />}>
       <AppointmentsScreen />
     </Suspense>
   );

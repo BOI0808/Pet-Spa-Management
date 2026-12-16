@@ -30,7 +30,7 @@ function DuplicateCustomer({ phone }: { phone: string }) {
   const customer = search.data?.items.find((item) => item.phone === phone);
 
   if (search.isPending) {
-    return <Skeleton className="col-span-2 h-[68px] rounded-xl max-[640px]:col-span-1" />;
+    return <Skeleton className="col-span-2 h-[68px] rounded-[10px] max-[640px]:col-span-1" />;
   }
   if (!customer) return null;
 
@@ -42,7 +42,7 @@ function DuplicateCustomer({ phone }: { phone: string }) {
   };
 
   return (
-    <div className="col-span-2 flex flex-wrap items-center gap-3 rounded-xl bg-mist p-3.5 max-[640px]:col-span-1">
+    <div className="col-span-2 flex flex-wrap items-center gap-3 rounded-[10px] bg-mist p-3.5 max-[640px]:col-span-1">
       <Avatar initials={getInitials(customer.fullName)} />
       <div className="min-w-0 flex-1">
         <div className="break-words font-semibold">{customer.fullName}</div>

@@ -27,7 +27,7 @@ function isExpiredError(error: ApiError) {
 /** “Badge Đã hủy” trong câu của hộp thoại (`.badge.st-6`). */
 function CancelledBadge() {
   return (
-    <span className="inline-flex h-6 items-center whitespace-nowrap rounded-full bg-st-cancelled-bg px-2.5 align-middle text-xs font-semibold text-st-cancelled">
+    <span className="inline-flex h-6 items-center whitespace-nowrap rounded-md bg-st-cancelled-bg px-2 align-middle text-xs font-semibold text-st-cancelled">
       Đã hủy
     </span>
   );
@@ -94,9 +94,9 @@ function Banner({ pending, appointment, pet, petName, busy, accepting, onAccept,
   return (
     <section
       aria-labelledby="cost-banner-title"
-      className="mb-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-2xl border border-[#F1D9A2] bg-[#FFF6E3] px-5 py-[18px] max-[640px]:grid-cols-[minmax(0,1fr)]"
+      className="mb-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-[14px] border border-[#EEDCB6] bg-warning-50 px-5 py-[18px] max-[640px]:grid-cols-[minmax(0,1fr)]"
     >
-      <span className="grid size-11 place-items-center rounded-xl bg-apricot text-ink">
+      <span className="grid size-11 place-items-center rounded-[10px] bg-apricot text-ink">
         <Icon name="scale" className="size-[22px]" />
       </span>
       <div className="min-w-0">

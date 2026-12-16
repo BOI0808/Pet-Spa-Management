@@ -52,7 +52,9 @@ public sealed class AutoCancelRepository(AppDbContext db) : IAutoCancelRepositor
     public Task LockBookingAsync(Guid customerId, CancellationToken ct = default) =>
         db.Set<Customer>()
             .Where(c => c.CustomerId == customerId && !c.IsBookingLocked)
-            .ExecuteUpdateAsync(setters => setters.SetProperty(c => c.IsBookingLocked, true), ct);
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(c => c.IsBookingLocked, true)
+                .SetProperty(c => c.BookingLockedAt, DateTimeOffset.UtcNow), ct);
 
     private static int ReadInt(IReadOnlyDictionary<string, string> values, string key) =>
         values.TryGetValue(key, out var value)

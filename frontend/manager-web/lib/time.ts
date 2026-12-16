@@ -34,3 +34,16 @@ const STORE_UTC_OFFSET = "+07:00";
 export function toStoreIso(date: string, time: string) {
   return `${date}T${time}:00${STORE_UTC_OFFSET}`;
 }
+
+export function isStoreDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+/** Cộng ngày lịch, không phụ thuộc múi giờ hoặc giờ địa phương của máy. */
+export function addStoreDays(date: string, days: number) {
+  const parsed = new Date(`${date}T00:00:00Z`);
+  parsed.setUTCDate(parsed.getUTCDate() + days);
+  return parsed.toISOString().slice(0, 10);
+}

@@ -35,8 +35,8 @@ function parseType(value: string | null): BookingType {
 export function BookingSkeleton() {
   return (
     <div aria-busy="true" aria-label="Đang tải" className={BOOKING_SPLIT_CLASS}>
-      <Skeleton className="h-64 w-full rounded-2xl" />
-      <Skeleton className="h-64 w-full rounded-2xl" />
+      <Skeleton className="h-64 w-full rounded-[14px]" />
+      <Skeleton className="h-64 w-full rounded-[14px]" />
     </div>
   );
 }

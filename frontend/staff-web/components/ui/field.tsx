@@ -25,7 +25,7 @@ type FieldProps = {
   children: (control: FieldControlProps) => ReactNode;
 };
 
-const labelClass = "mb-1.5 text-[13px] font-semibold leading-[18px] text-ink";
+const labelClass = "mb-1.5 text-[13px] font-medium leading-[18px] text-ink";
 
 function LabelText({ label, required, note }: { label: string; required?: boolean; note?: string }) {
   return (
@@ -96,10 +96,10 @@ type InputProps = ComponentProps<"input"> & {
 
 // `.input` của ui-demo: cao 42px, viền Lagoon và vòng sáng khi focus; khi lỗi viền Danger kể cả lúc rê chuột.
 const controlBaseClass =
-  "w-full rounded-[10px] border bg-white text-sm text-ink transition-[border-color,box-shadow] focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#EEF3F4] disabled:text-[#8FA2A7]";
+  "w-full rounded-[10px] border bg-white text-sm text-ink transition-[border-color,box-shadow] focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#F0F2F1] disabled:text-[#8A9592]";
 const controlNormalClass =
-  "border-line hover:border-[#B7CDD1] focus:border-lagoon focus:shadow-[0_0_0_3px_rgba(11,110,120,0.18)]";
-const controlInvalidClass = "border-danger focus:shadow-[0_0_0_3px_rgba(179,55,43,0.15)]";
+  "border-line-strong hover:border-[#A9B4B1] focus:border-lagoon focus:shadow-[0_0_0_3px_rgba(23,96,90,0.22)]";
+const controlInvalidClass = "border-danger focus:shadow-[0_0_0_3px_rgba(178,58,47,0.18)]";
 
 function stateClass(ariaInvalid: ComponentProps<"input">["aria-invalid"]) {
   return ariaInvalid === true || ariaInvalid === "true" ? controlInvalidClass : controlNormalClass;
@@ -107,7 +107,7 @@ function stateClass(ariaInvalid: ComponentProps<"input">["aria-invalid"]) {
 
 /** Ô nhập dùng được với `register` của React Hook Form (React 19 nhận `ref` như prop thường). */
 export function Input({ prefixIcon, suffix, className = "", ...rest }: InputProps) {
-  const inputClass = `h-[42px] ${controlBaseClass} ${stateClass(rest["aria-invalid"])} ${
+  const inputClass = `h-11 ${controlBaseClass} ${stateClass(rest["aria-invalid"])} ${
     prefixIcon ? "pl-[38px]" : "pl-3"
   } ${suffix ? "pr-11" : "pr-3"} ${className}`;
 

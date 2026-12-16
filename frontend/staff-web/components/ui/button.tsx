@@ -21,14 +21,15 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
 // Lớp theo `.btn-*` của ui-demo.
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
   primary: "border-transparent bg-lagoon text-white hover:bg-lagoon-700",
-  secondary: "border-lagoon bg-white text-lagoon-700 hover:bg-lagoon-25",
-  danger: "border-danger bg-white text-danger hover:bg-danger-50",
-  "danger-solid": "border-transparent bg-danger text-white hover:bg-[#952C22]",
+  secondary: "border-line-strong bg-white text-lagoon-700 hover:border-lagoon hover:bg-lagoon-25",
+  danger: "border-[#E5BDB8] bg-white text-danger hover:border-danger hover:bg-danger-50",
+  "danger-solid": "border-transparent bg-danger text-white hover:bg-[#952F25]",
   ghost: "border-transparent bg-transparent text-ink hover:bg-line-soft",
-  quiet: "border-line bg-mist text-ink hover:bg-white",
+  quiet: "border-transparent bg-mist text-ink hover:bg-line-soft",
   // Nút trên nền Lagoon (`.hero .btn-primary`, `.hero .btn-ghost` của ui-demo).
-  hero: "border-transparent bg-white text-lagoon-700 hover:bg-lagoon-50",
-  "hero-ghost": "border-white/40 bg-transparent text-white hover:bg-white/10",
+  // Nền tối: vòng focus Apricot thay Lagoon (Lagoon trên `lagoon-800` chỉ khoảng 2:1, dưới 3:1 của WCAG 1.4.11).
+  hero: "border-transparent bg-white text-lagoon-800 hover:bg-[#E9F1EF] focus-visible:outline-apricot",
+  "hero-ghost": "border-white/30 bg-transparent text-white hover:border-white/50 hover:bg-white/10 focus-visible:outline-apricot",
 };
 
 const SIZE_CLASS: Record<ButtonSize, string> = {
@@ -58,7 +59,7 @@ export function Button({
 }: ButtonProps) {
   // Đang gửi vẫn giữ màu của nút như ui-demo; chỉ nút bị khóa mới xám (`.btn:disabled`).
   const stateClass = disabled
-    ? "cursor-not-allowed border-transparent bg-[#E5ECEE] text-[#869AA0]"
+    ? "cursor-not-allowed border-transparent bg-[#ECEFEE] text-[#8A9592]"
     : `${VARIANT_CLASS[variant]} ${loading ? "cursor-progress" : "cursor-pointer"}`;
 
   return (

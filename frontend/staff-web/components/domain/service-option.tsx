@@ -21,11 +21,11 @@ export function ServiceOption({
   onChange,
 }: ServiceOptionProps) {
   return (
-    <label className="relative grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-xl border border-line bg-white px-4 py-3.5 transition-colors hover:border-[#A9C6CB] has-checked:border-lagoon has-checked:bg-lagoon-25 has-checked:shadow-[inset_0_0_0_1px_var(--color-lagoon)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-lagoon/40">
+    <label className="relative grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-[10px] border border-line bg-white px-4 py-3.5 transition-colors hover:border-[#C5CDCA] has-checked:border-lagoon has-checked:bg-lagoon-25 has-checked:shadow-[inset_0_0_0_1px_var(--color-lagoon)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-lagoon/40">
       <input type="checkbox" checked={checked} onChange={onChange} className="peer sr-only" />
       <span
         aria-hidden="true"
-        className="grid size-5 place-items-center rounded-md border-[1.5px] border-[#9DB3B8] bg-white text-white peer-checked:border-lagoon peer-checked:bg-lagoon"
+        className="grid size-5 place-items-center rounded-md border-[1.5px] border-[#A3AEAB] bg-white text-white peer-checked:border-lagoon peer-checked:bg-lagoon"
       >
         <Icon name="check" className="size-3.5" />
       </span>

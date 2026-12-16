@@ -4,7 +4,7 @@ import { SPECIES_LABELS, TEMPERAMENT_LABELS } from "@/lib/labels";
 
 function Field({ label, value, wide = false }: { label: string; value: string; wide?: boolean }) {
   return (
-    <div className={`rounded-xl bg-mist px-3.5 py-3 ${wide ? "col-span-full" : ""}`}>
+    <div className={`rounded-[10px] bg-mist px-3.5 py-3 ${wide ? "col-span-full" : ""}`}>
       <dt className="text-xs leading-4 text-muted">{label}</dt>
       <dd className="mt-0.5 font-semibold">{value}</dd>
     </div>
