@@ -16,7 +16,7 @@ function isUnder(pathname: string | null, base: string) {
 }
 
 const navItemClass =
-  "inline-flex h-16 items-center gap-2 whitespace-nowrap px-3 text-sm font-medium text-ink-2 shadow-[inset_0_-2px_0_transparent] transition-[color,box-shadow] hover:text-ink max-[860px]:gap-0 max-[860px]:px-[11px]";
+  "inline-flex h-16 items-center gap-2 whitespace-nowrap px-3 text-sm font-medium text-ink-2 shadow-[inset_0_-2px_0_transparent] transition-[color,box-shadow] hover:text-ink max-[860px]:gap-0 max-[860px]:px-[11px] max-[375px]:px-2";
 // Mục đang mở: chữ đậm + vạch dưới 2px Lagoon (Design System v2, thay nền viên thuốc).
 const navItemActiveClass = "font-semibold text-ink shadow-[inset_0_-2px_0_var(--color-lagoon)]";
 
@@ -59,7 +59,7 @@ export function HeaderNav({ pathname }: { pathname: string | null }) {
             <>
               <Icon name="calendar-plus" />
               <NavLabel>Đặt lịch</NavLabel>
-              <Icon name="chev-d" className="size-4" />
+              <Icon name="chev-d" className="size-4 max-[375px]:hidden" />
             </>
           }
         >
@@ -88,7 +88,7 @@ export function HeaderNav({ pathname }: { pathname: string | null }) {
         </Link>
       </nav>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-2 max-[375px]:gap-0">
         {/* Chuông + số chưa đọc, ẩn số khi 0 (UI-Screens khung CW, vùng D; `.dot-count` của ui-demo). */}
         <Link
           href={ROUTES.notifications}

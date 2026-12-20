@@ -1,6 +1,6 @@
 "use client";
 
-// CW-03 vùng 2 – thẻ “Đang diễn ra” bên phải lời chào (UI-Screens.md, `.hero-next` của ui-demo).
+// CW-03 vùng 2 – thẻ “Đang diễn ra” dưới lời chào (UI-Screens.md, `.hero-next` của ui-demo).
 import Link from "next/link";
 import { useState } from "react";
 import { useQueries, useQueryClient, type QueryClient } from "@tanstack/react-query";
@@ -111,7 +111,7 @@ export function OngoingAppointmentCard() {
   const href = ROUTES.appointmentDetail(appointment.appointmentId);
 
   return (
-    <div className="relative z-10 rounded-[14px] bg-white p-[18px] text-ink">
+    <div className="mt-4 rounded-[14px] border border-line bg-white p-[18px] text-ink">
       <div className="mb-3 flex items-center justify-between gap-3">
         {/* “Sắp tới” khi chưa có lịch ở cửa hàng: (Đề xuất), UI-Screens chỉ mô tả trường hợp đang ở cửa hàng. */}
         <h2 className="text-base font-semibold">{onSite ? "Đang diễn ra" : "Sắp tới"}</h2>

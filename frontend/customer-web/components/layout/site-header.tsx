@@ -24,7 +24,7 @@ export function BrandMark({ inverted = false }: { inverted?: boolean }) {
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-8 px-8 max-[980px]:gap-3 max-[980px]:px-4 max-[860px]:gap-1.5">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-8 px-8 max-[980px]:gap-3 max-[980px]:px-4 max-[860px]:gap-1.5 max-[375px]:px-2">
         <Link
           href={ROUTES.home}
           className="flex items-center gap-2.5 whitespace-nowrap text-base font-semibold tracking-[-0.01em] text-ink hover:text-ink max-[860px]:gap-0"

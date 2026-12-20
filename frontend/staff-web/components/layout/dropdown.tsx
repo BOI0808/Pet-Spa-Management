@@ -40,7 +40,13 @@ export function Dropdown({ label, buttonClassName, align = "left", children }: D
   }, [open]);
 
   return (
-    <div ref={rootRef} className="relative">
+    <div
+      ref={rootRef}
+      className="relative"
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
       <button
         ref={buttonRef}
         type="button"
@@ -57,7 +63,7 @@ export function Dropdown({ label, buttonClassName, align = "left", children }: D
         onClick={(event) => {
           if ((event.target as HTMLElement).closest("a")) setOpen(false);
         }}
-        className={`absolute top-[calc(100%+6px)] z-[70] min-w-[220px] rounded-[10px] border border-line bg-white p-1.5 shadow-pop ${
+        className={`absolute top-[calc(100%+6px)] z-[70] max-h-[calc(100dvh-84px)] min-w-[220px] overflow-y-auto rounded-[10px] border border-line bg-white p-1.5 shadow-pop ${
           align === "right" ? "right-0" : "left-0"
         }`}
       >
@@ -69,4 +75,4 @@ export function Dropdown({ label, buttonClassName, align = "left", children }: D
 
 /** Lớp chung cho từng mục trong menu (`.dd-menu a` của ui-demo). */
 export const dropdownItemClass =
-  "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[9px] text-left text-sm text-ink hover:bg-mist";
+  "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[9px] text-left text-sm text-ink hover:bg-mist aria-[current=page]:bg-lagoon-50 aria-[current=page]:font-semibold aria-[current=page]:text-lagoon-700";
