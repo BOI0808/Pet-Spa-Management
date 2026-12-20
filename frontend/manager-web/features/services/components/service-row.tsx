@@ -65,7 +65,7 @@ export function ServiceRow({ service, onEdit, onStop }: ServiceRowProps) {
           Sửa
         </Button>
         {service.isActive ? (
-          <Button variant="ghost" size="sm" onClick={onStop}>
+          <Button variant="danger" size="sm" onClick={onStop}>
             Ngừng
           </Button>
         ) : (
