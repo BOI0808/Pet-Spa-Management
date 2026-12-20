@@ -1,5 +1,8 @@
 # API Notes – Hệ thống quản lý spa thú cưng
 
+> **CR-07 · 20/12/2026 · `main` `934d5bd`**
+> OpenAPI 1.2.0 bổ sung quản lý khách hàng. Xem mục 11. Các số liệu ở mục 9 và 10 thuộc bản trước CR-07.
+
 Đi kèm `openapi.yaml` (OpenAPI 3.0.3). Danh sách endpoint, request, response, mã HTTP: xem `openapi.yaml`; tài liệu này chỉ ghi quy ước, quy tắc nghiệp vụ gắn với API và điểm còn mở.
 
 **Nguồn:** *System Analysis & UI Design v1.3* (**SA**, mục 5.1, 4.2, 7.2), *Backend Conventions* (**BC**), *Authorization* (**Auth**), *Requirements & Business Analysis v2* (**Req**), *DatabaseDesign* (**DB**), *Usecase*. Mã FR, BR, UC, R, X giữ nguyên theo nguồn.
@@ -186,7 +189,10 @@ Chỉ chuyển đúng trình tự tiến; `Cancelled` từ mọi trạng thái t
 | 403 | `FORBIDDEN` | Sai vai trò hoặc ngoài phạm vi sở hữu (BR-16) |
 | 403 | `BOOKING_LOCKED` | `POST /appointments/spa`, `/hotel` (KH tự đặt khi bị khóa) |
 | 404 | `NOT_FOUND` | Endpoint có `{id}` |
-| 409 | `CUSTOMER_NOT_LOCKED` (Đề xuất) | `/customers/{id}/unlock-booking` |
+| 409 | `CUSTOMER_NOT_LOCKED` | Gỡ khóa tự đặt lịch khi khách chưa bị khóa |
+| 409 | `CUSTOMER_NO_ACCOUNT` | Khóa hoặc mở khóa tài khoản của khách vãng lai |
+| 409 | `ACCOUNT_ALREADY_LOCKED` | Khóa tài khoản đã bị khóa |
+| 409 | `ACCOUNT_NOT_LOCKED` | Mở khóa tài khoản đang hoạt động |
 | 409 | `DUPLICATE_CAGE_CODE` (Đề xuất) | `POST /cages`, `PUT /cages/{id}` |
 | 409 | `COST_CONFIRMATION_EXPIRED` (Đề xuất) | `/cost-confirmation/respond` |
 | 409 | `DUPLICATE_CONTACT` | `/auth/register`, `/customers/walk-in`, `PUT /me`, `POST /staff` |
@@ -231,7 +237,7 @@ SA 5.1.3 và các nguồn không quy định các điểm dưới đây; `openap
 | 18 | SA 5.4 không ghi lý do hủy khi `InProgress`/`InStay` và chỉ cho `Received` lý do (b), (e), trong khi `/cancel` của QL không giới hạn theo trạng thái. | QL gửi `StoreUnable` hoặc `CustomerBeyondDeadline` ở mọi trạng thái trước `Completed` (SA 5.4 cập nhật tương ứng). |
 | 19 | Requirements, SA, BC không nêu kết quả kiểm tra chuồng được trả ở đâu khi nhóm kích cỡ đổi; `/weight-check` khi đã có `CostConfirmation` Pending chưa quy định. | Thêm `cageSuitable` (bool, tùy chọn) vào `weightCheck` (lưu trú, `PRICE_DECREASED`) và phản hồi của `/cost-confirmation/respond` (lưu trú, `accept = true`); `/weight-check` khi còn yêu cầu Pending → 409 `COST_CONFIRMATION_PENDING`. |
 
-## 9. Kiểm tra đã thực hiện
+## 9. Kiểm tra đã thực hiện trước CR-07
 
 - `openapi.yaml` đọc được bằng trình phân tích YAML, không có khóa trùng lặp; mọi `$ref` đều trỏ tới thành phần có thật; mỗi response có `description`, tham số đường dẫn đều `required`, danh sách `required` của schema đều có trong `properties`.
 - 64 operation = 63 endpoint của SA 5.1.3 (đối chiếu từng method + đường dẫn, khớp cả Auth mục 8) + `GET /health` (Đề xuất).
@@ -271,3 +277,36 @@ Bảng đầy đủ endpoint → controller → vai trò → FR: `backend/docs/r
 - Phân tích `openapi.yaml` bằng js-yaml: hợp lệ, 64 operation, mọi `$ref` trỏ tới thành phần có thật.
 - So danh sách `[Http*]` + `[Route]` của 16 controller với khóa `paths:`; so chính sách vai trò với `x-roles`; so 25 mã lỗi với mục 7, SA 5.1.2 và `openapi.yaml`.
 - Kết quả chạy bộ Postman trên backend thật: `Postman-Regression-Report.md`, `BusinessRule-Test-Report.md`, `Concurrency-Test-Report.md`.
+
+## 11. Quản lý khách hàng theo CR-07
+
+Các đường dẫn dùng tiền tố `/api/v1`. Mã FR theo SRS SE214. Một số chú thích trong controller và Web Quản lý gộp tìm kiếm vào FR-ACC-05, ghi chi tiết là FR-ACC-06 và gộp hai thao tác khóa vào FR-ACC-07. Bảng dưới dùng năm yêu cầu tách biệt của CR-07.
+
+| Yêu cầu | Phương thức và đường dẫn | Quyền và kết quả |
+| --- | --- | --- |
+| FR-ACC-04 | `GET /customers` | LT tra theo SĐT, nhận `items, page, pageSize, total`. `POST /customers/walk-in` tạo khách vãng lai, trả 201 và `customerId`. |
+| FR-ACC-05, FR-ACC-06 | `GET /customers` | QL xem mọi khách. Mỗi dòng có `hasAccount`, `accountStatus`, `isBookingLocked`, `petCount`, `appointmentCount`, `lastAppointmentAt` và thông tin liên hệ. |
+| FR-ACC-07 | `GET /customers/{id}` | QL xem chi tiết, gồm thú cưng đã gỡ, thống kê và tối đa 10 lịch theo `startAt` giảm dần. |
+| FR-ACC-08 | `POST /customers/{id}/lock-account` | QL gửi `{"reason":"Khách yêu cầu tạm khóa"}`. Lý do bắt buộc dài 5–500 ký tự sau khi cắt khoảng trắng hai đầu. Trả 200 và `upcomingAppointmentCount`. |
+| FR-ACC-09 | `POST /customers/{id}/unlock-account` | QL mở tài khoản, không gửi body. Trả 204, không có nội dung. |
+| FR-BOOK-07 | `POST /customers/{id}/unlock-booking` | QL chỉ gỡ khóa quyền tự đặt lịch. Trả 204, không có nội dung. |
+
+### 11.1 Tra cứu và phân trang
+
+Ví dụ yêu cầu của Quản lý
+
+```http
+GET /api/v1/customers?search=nguyen&accountStatus=Locked&bookingLocked=true&sort=NameAsc&page=1&pageSize=20
+```
+
+- `search` tìm theo một phần tên không phân biệt hoa thường và dấu, số điện thoại đã chuẩn hóa hoặc email không phân biệt hoa thường.
+- `accountStatus` nhận `Active`, `Locked` hoặc `NoAccount`. Bỏ qua tham số để xem tất cả. `bookingLocked` là bộ lọc boolean độc lập. Lễ tân chỉ dùng `search` và phân trang.
+- `sort` nhận `CreatedAtDesc` (mặc định), `NameAsc` hoặc `LastAppointmentDesc`. `page` từ 1 đến 1.000.000, `pageSize` từ 1 đến 100. Mặc định lần lượt là 1 và 20.
+- `total` đếm kết quả sau lọc. Riêng QL nhận `counts` toàn cửa hàng gồm `all, active, locked, noAccount, bookingLocked`. Một khách bị khóa đặt lịch vẫn có thể thuộc nhóm `active`.
+- `noShowCountInWindow` và `noShowWindowDays` thuộc phản hồi chi tiết. `stats.noShowTotal` là tổng lịch sử. Danh sách chưa trả số lần vắng mặt 30 ngày theo FR-ACC-05. API chưa có bộ lọc riêng cho toàn bộ khách có tài khoản ở cả hai trạng thái theo FR-ACC-06.
+
+### 11.2 Xác thực và lỗi
+
+Khi tài khoản bị khóa, đăng nhập, làm mới token và yêu cầu xác thực bằng access token cũ đều bị từ chối với 401 `UNAUTHENTICATED`. Mở khóa cho phép đăng nhập lại. Refresh token đã thu hồi vẫn vô hiệu. Nếu `isBookingLocked=true`, tự đặt lịch vẫn trả 403 `BOOKING_LOCKED`.
+
+Sai dữ liệu trả 400 `VALIDATION_ERROR`. Sai vai trò trả 403 `FORBIDDEN`. Không tìm thấy khách trả 404 `NOT_FOUND`. Các xung đột 409 ở mục 7. Xem [đặc tả JSON](openapi.yaml) và [ma trận truy vết](../requirements/Traceability-Matrix.md) để chọn ca thử.

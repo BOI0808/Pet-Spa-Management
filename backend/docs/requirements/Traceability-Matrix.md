@@ -1,7 +1,10 @@
 # Ma trận truy vết yêu cầu (RTM) – Hệ thống quản lý spa thú cưng
 
+> **CR-07 · 20/12/2026 · `main` `934d5bd`**
+> 66 FR và 28 BR thuộc phạm vi yêu cầu SE214. Hai FR mở rộng của SA theo dõi riêng. Các dòng CR-07 mô tả bằng chứng mã nguồn và ca thử dự kiến, chưa xác nhận kết quả chạy.
+
 Tài liệu kỹ thuật bàn giao (ID 181 – WBS 1.9.2) · Phiên bản 1.0 · Lập ngày 07/12/2026  
-Đối chiếu với mã nguồn nhánh `develop` tại commit `02fe540` (07/12/2026).
+Bản nền đối chiếu với mã nguồn nhánh `develop` tại commit `02fe540` (07/12/2026).
 
 Căn cứ: *Requirements & Business Analysis v2* (**R2**, `Requirements_Business_Analysis_v2.md`), *Use Case* (`Usecase.md`), *System Analysis & UI Design v1.3* (**SA**), `frontend/docs/design/UI-Screens.md`, `backend/docs/api/openapi.yaml`, mã nguồn backend và 3 Web, bộ kiểm thử xUnit và Postman.
 
@@ -23,7 +26,7 @@ FR (R2 4.2) → BR (R2 3.4) → UC (Usecase.md) → Màn hình (UI-Screens) → 
 | API | Thuộc tính `x-fr` của từng operation trong `openapi.yaml` | Controller.Action lấy từ `backend/src/PetSpa.Api/Controllers`. |
 | Unit test | Lớp test trong `backend/tests` | Tên lớp; một lớp có thể phủ nhiều FR. |
 | Postman | Folder trong `backend/docs/api/Pet-Spa-Management-API.postman_collection.json` | Kết quả chạy: `Postman-Regression-Report.md`, `BusinessRule-Test-Report.md`, `Concurrency-Test-Report.md`. |
-| Trạng thái | Đối chiếu mã nguồn ngày 07/12/2026 | **Đạt**: backend và mọi màn hình liên quan đã hiện thực. **Một phần**: còn màn hình hoặc tích hợp chưa làm (ghi rõ). **Chưa**: chưa có API lẫn giao diện. |
+| Trạng thái | Bản nền 07/12 và CR-07 ngày 20/12/2026 | **Đạt**: backend và mọi màn hình liên quan đã hiện thực. **Một phần**: còn màn hình hoặc tích hợp chưa làm (ghi rõ). **Chưa**: chưa có API lẫn giao diện. |
 
 Ký hiệu vai trò: KH khách hàng, LT lễ tân, NVS nhân viên spa, QL quản lý.
 
@@ -33,14 +36,15 @@ Ký hiệu vai trò: KH khách hàng, LT lễ tân, NVS nhân viên spa, QL qu�
 
 | Hạng mục | Tổng | Đạt | Một phần | Chưa |
 | --- | --- | --- | --- | --- |
-| FR trong R2 (FR-ACC → FR-HTL) | 61 | 59 | 2 (FR-ACC-03, FR-PAY-03) | 0 |
+| FR nền trước CR-07 | 61 | 59 | 2 (FR-ACC-03, FR-PAY-03) | 0 |
+| FR-ACC-05 → FR-ACC-09 | 5 | Chờ kiểm thử | Còn chênh lệch ở FR-ACC-05, 06, 07 | Xem mục 7 |
 | FR bổ sung theo SA (X-01, X-09) | 2 | 0 | 1 (FR-STF-04) | 1 (FR-CFG-01) |
-| BR (BR-01 → BR-27) | 27 | 27 có FR và kiểm thử truy vết (BR-24 kiểm bằng review) | – | – |
-| UC (UC-01 → UC-36) | 36 | 32 | UC-03 (thiếu SW-15, MW-11), UC-24 (chỉ VNPAY), UC-35 (thiếu MW-12) | UC-36 |
-| Màn hình (CW 13, SW 15, MW 13) | 41 | 37 | – | 4 (SW-15, MW-11, MW-12, MW-13) |
-| Endpoint trong `openapi.yaml` | 64 | 60 có trong mã nguồn, đúng method, đường dẫn và vai trò | – | 4 (`GET /config`, `PUT /config`, `GET /health`, `POST /payments/ipn/momo`) |
-| Mã lỗi trong `ErrorCodes` (backend) | 25 | 25 có trong SA 5.1.2, `openapi.yaml`, `API-Notes.md` | – | – |
-| Kiểm thử backend | 516 phương thức test xUnit (444 `[Fact]`, 72 `[Theory]`, trong 44 tệp) · 12 folder Postman, 761/765 request đạt ở lượt hồi quy (4 request đỏ do thời điểm job nền, không phải lỗi backend) | | | |
+| BR (BR-01 → BR-28) | 28 | 27 BR ở bản nền | BR-28 có ca thử, chờ minh chứng chạy | – |
+| UC nền (UC-01 → UC-36) | 36 | 32 | UC-03 (thiếu SW-15, MW-11), UC-24 (chỉ VNPAY), UC-35 (thiếu MW-12) | UC-36 |
+| Màn hình bản nền (CW 13, SW 15, MW 13) | 41 | 37 | – | 4 (SW-15, MW-11, MW-12, MW-13) |
+| Endpoint trong `openapi.yaml` | 67 | 63 có route tương ứng | – | 4 (`GET /config`, `PUT /config`, `GET /health`, `POST /payments/ipn/momo`) |
+| Mã lỗi trong `ErrorCodes` (backend) | 28 | 28 có trong SA 5.1.2, `openapi.yaml`, `API-Notes.md` | – | – |
+| Kiểm thử backend ngày 07/12 (trước CR-07) | 516 phương thức test xUnit (444 `[Fact]`, 72 `[Theory]`, trong 44 tệp) · 12 folder Postman, 761/765 request đạt ở lượt hồi quy (4 request đỏ do thời điểm job nền, không phải lỗi backend) | | | |
 
 Chi tiết các mục chưa đạt ở mục 7.
 
@@ -53,9 +57,14 @@ Chi tiết các mục chưa đạt ở mục 7.
 | FR | Yêu cầu | BR | UC | Màn hình | API (Controller.Action) | Unit test (xUnit) | Postman | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | FR-ACC-01 | Đăng ký tài khoản khách hàng | BR-01 | UC-01 | CW-01 | `POST /auth/register` Auth.Register | – | 01 Auth | **Đạt** |
-| FR-ACC-02 | Đăng nhập tài khoản khách hàng | – | UC-02 | CW-02, SW-01, MW-01 | `POST /auth/login` Auth.Login | – | 01 Auth | **Đạt** |
+| FR-ACC-02 | Đăng nhập và làm mới phiên | BR-28 | UC-02 | CW-02, SW-01, MW-01 | `POST /auth/login` Auth.Login và `POST /auth/refresh` Auth.Refresh | – | 01 Auth, 13 KH-02…04, KH-10b | Đã có luồng nền, chờ hồi quy CR-07 |
 | FR-ACC-03 | Cập nhật thông tin cá nhân khách hàng | BR-16 | UC-03 | CW-13, SW-15, MW-11 | `GET /me` Me.Get<br>`PUT /me` Me.Update | `AccountServiceMeTests` | 01 Accounts | **Một phần**. Backend và CW-13 xong; SW-15 chưa có trang (route `/ho-so` 404), MW-11 là trang tạm. |
 | FR-ACC-04 | Lễ tân ghi nhận khách vãng lai | BR-01 | UC-04 | SW-04 | `GET /customers` Customers.Search<br>`POST /customers/walk-in` Customers.CreateWalkIn | – | 01 Accounts | **Đạt** |
+| FR-ACC-05 | Xem danh sách khách | BR-15, BR-16, BR-28 | BP-01 mở rộng | MW12 | `GET /customers` Customers.Search | CustomerQueryTranslationTests | 13 DS-01, DS-15 | Thiếu số lần vắng mặt trên danh sách. MW-TC-070, 071 |
+| FR-ACC-06 | Tìm kiếm và lọc | BR-16 | BP-01 mở rộng | MW12, F17 | `GET /customers` Customers.Search | CustomerQueryTranslationTests | 13 DS-02…07, 09, 10, 14 | Chưa lọc riêng mọi khách đã đăng ký. MW-TC-072…074 |
+| FR-ACC-07 | Xem chi tiết | BR-15, BR-16, BR-28 | BP-01 mở rộng | MW13 | `GET /customers/{id}` Customers.GetById | CustomerQueryTranslationTests | 13 CT-01, 06, 07a…c, 08 | Giới hạn 10 lịch. MW-TC-075 |
+| FR-ACC-08 | Khóa tài khoản | BR-28 | BP-01 mở rộng | MW12, MW13, F18 | `POST /customers/{id}/lock-account` Customers.LockAccount | AccountServiceAccountLockTests | 13 KH-01…07, KH-14 | Chờ bằng chứng. MW-TC-071, 076, 077 |
+| FR-ACC-09 | Mở tài khoản | BR-15, BR-28 | BP-01 mở rộng | MW12, MW13, F19 | `POST /customers/{id}/unlock-account` Customers.UnlockAccount | AccountServiceAccountLockTests | 13 KH-10a, 10b, 11 | Chờ bằng chứng. MW-TC-078, 079 |
 
 ### 3.2 Hồ sơ thú cưng (R2 4.2.2; BP-02)
 
@@ -85,7 +94,7 @@ Chi tiết các mục chưa đạt ở mục 7.
 | FR-BOOK-04 | Theo dõi trạng thái lịch hẹn | BR-16 | UC-11 | CW-08, CW-09 | `GET /appointments` Appointments.List<br>`GET /appointments/{id}` Appointments.GetById | `AppointmentQueryServiceTests`, `AppointmentQueryTranslationTests` | 06.C | **Đạt** |
 | FR-BOOK-05 | Xem lịch sử sử dụng dịch vụ | BR-16 | UC-11 | CW-11 | `GET /appointments` Appointments.List | `AppointmentQueryServiceTests` | 06.C | **Đạt** |
 | FR-BOOK-06 | Theo dõi số lần vắng mặt và khóa quyền tự đặt lịch trực tuyến | BR-15 | UC-21 | MW-09 | `POST /internal/jobs/run` Jobs.Run | `AutoCancelServiceTests` | 10.3, 10.5, 10.6 | **Đạt**. Khóa tự động khi chạy tác vụ hủy vắng mặt; MW-09 hiển thị khách bị khóa. |
-| FR-BOOK-07 | Quản lý gỡ khóa quyền tự đặt lịch cho Khách hàng | BR-15 | UC-22 | MW-09 | `GET /customers` Customers.Search<br>`POST /customers/{id}/unlock-booking` Customers.UnlockBooking | `AccountServiceUnlockBookingTests` | 10.7 | **Đạt** |
+| FR-BOOK-07 | Quản lý gỡ khóa quyền tự đặt lịch cho Khách hàng | BR-15, BR-28 | UC-22 | MW-09 | `GET /customers` Customers.Search<br>`POST /customers/{id}/unlock-booking` Customers.UnlockBooking | `AccountServiceUnlockBookingTests` | 10.7 | **Đạt** |
 
 ### 3.5 Xác nhận và phân công (R2 4.2.5; BP-05)
 
@@ -198,8 +207,8 @@ Mọi FR trong cột "FR liên quan" có dòng ở mục 3 với lớp unit test
 | BR-12 | Thời lượng theo loài và nhóm kích cỡ | FR-SVC-01, FR-SVC-02, FR-SVC-04, FR-ASG-01 | Unit test + Postman-Regression-Report |
 | BR-13 | Mốc giờ còn chỗ | FR-BOOK-02, FR-BOOK-03, FR-ASG-01, FR-CHG-01, FR-CHG-03, FR-STF-04 | Concurrency-Test-Report (12.S) |
 | BR-14 | Chuyển trạng thái đúng trình tự | FR-LFC-01, FR-CHG-01, FR-CHG-03, FR-STF-03 | Unit test + Postman-Regression-Report |
-| BR-15 | Khóa tự đặt lịch khi vắng mặt quá 3 lần/30 ngày | FR-BOOK-03, FR-BOOK-06, FR-BOOK-07, FR-HTL-04, FR-CFG-01 | Unit test + Postman-Regression-Report |
-| BR-16 | Kiểm tra sở hữu/phạm vi dữ liệu | FR-ACC-03, FR-PET-02, FR-PET-03, FR-BOOK-04, FR-BOOK-05, FR-CHG-01, FR-EXE-01, FR-EXE-06, FR-EXE-09, FR-EXE-11, FR-PAY-03 | BusinessRule-Test-Report (TC-BR-16.1 → 16.6) |
+| BR-15 | Khóa tự đặt lịch khi vắng mặt quá 3 lần/30 ngày | FR-ACC-05, FR-ACC-07, FR-ACC-09, FR-BOOK-03, FR-BOOK-06, FR-BOOK-07, FR-HTL-04, FR-CFG-01 | Unit test + Postman-Regression-Report |
+| BR-16 | Kiểm tra sở hữu/phạm vi dữ liệu | FR-ACC-03, FR-ACC-05, FR-ACC-06, FR-ACC-07, FR-PET-02, FR-PET-03, FR-BOOK-04, FR-BOOK-05, FR-CHG-01, FR-EXE-01, FR-EXE-06, FR-EXE-09, FR-EXE-11, FR-PAY-03 | BusinessRule-Test-Report (TC-BR-16.1 → 16.6) |
 | BR-17 | Đủ tiền mới ghi nhận Đã thanh toán | FR-LFC-02, FR-PAY-02, FR-PAY-03 | Unit test + Postman-Regression-Report |
 | BR-18 | Nhất quán khi đồng thời | FR-BOOK-03, FR-ASG-02, FR-HTL-04, FR-HTL-05 | Concurrency-Test-Report (12.S, 12.H) |
 | BR-19 | Nhóm kích cỡ theo bảng mốc | FR-PET-01, FR-PET-02, FR-PET-04, FR-SVC-01, FR-SVC-02, FR-EXE-10, FR-HTL-03, FR-CFG-01 | Unit test + Postman-Regression-Report |
@@ -211,6 +220,7 @@ Mọi FR trong cột "FR liên quan" có dòng ở mục 3 với lớp unit test
 | BR-25 | Gỡ hồ sơ: xóa hẳn hoặc xóa mềm | FR-PET-03 | Unit test + Postman-Regression-Report |
 | BR-26 | Khách đổi lịch → về Chờ xác nhận | FR-ASG-01, FR-ASG-03, FR-LFC-01, FR-CHG-01, FR-NOT-02, FR-HTL-05 | Unit test + Postman-Regression-Report |
 | BR-27 | Vô hiệu hóa NVS → lịch về Chờ xác nhận | FR-ASG-01, FR-LFC-01, FR-STF-03, FR-NOT-03, FR-STF-04 | Unit test + Postman-Regression-Report |
+| BR-28 | Trạng thái đăng nhập độc lập với quyền tự đặt lịch | FR-ACC-02, FR-ACC-05, FR-ACC-07, FR-ACC-08, FR-ACC-09, FR-BOOK-07 | Folder 13 và MW-TC-076 → 079. Cần kiểm tra thêm trường hợp khách bị cả hai khóa. |
 
 ---
 
@@ -256,7 +266,8 @@ Mọi FR trong cột "FR liên quan" có dòng ở mục 3 với lớp unit test
 | MW-06 | Danh mục dịch vụ | manager-web | `/dich-vu` | FR-SVC-01, FR-SVC-02, FR-SVC-03, FR-SVC-04 | Đạt |
 | MW-07 | Chuồng và giá lưu trú | manager-web | `/chuong-va-gia` | FR-HTL-01, FR-HTL-02, FR-HTL-03, FR-HTL-08 | Đạt |
 | MW-08 | Nhân viên | manager-web | `/nhan-vien` | FR-STF-01, FR-STF-02, FR-STF-03 | Đạt |
-| MW-09 | Khách bị khóa tự đặt lịch | manager-web | `/go-khoa-dat-lich` | FR-BOOK-06, FR-BOOK-07 | Đạt |
+| MW-09 (thiết kế nền), MW12 (CR-07) | Tra cứu khách hàng | manager-web | `/khach-hang` | FR-ACC-05, FR-ACC-06, FR-ACC-08, FR-ACC-09, FR-BOOK-06, FR-BOOK-07 | Xem mục 7 |
+| MW13 (CR-07) | Chi tiết khách hàng | manager-web | `/khach-hang/[customerId]` | FR-ACC-07, FR-ACC-08, FR-ACC-09, FR-BOOK-07 | Xem mục 7 |
 | MW-10 | Thanh toán | manager-web | `/thanh-toan` | FR-PAY-02, FR-PAY-04 | Đạt |
 | MW-11 | Hồ sơ cá nhân (quản lý) | manager-web | `/ho-so` | FR-ACC-03 | **Trang tạm** – chỉ có tiêu đề |
 | MW-12 | Lịch làm việc nhân viên spa | manager-web | `/lich-lam-viec` | FR-STF-04 | **Trang tạm** – chỉ có tiêu đề (API `/work-shifts` đã có) |
@@ -266,7 +277,7 @@ Mọi FR trong cột "FR liên quan" có dòng ở mục 3 với lớp unit test
 
 ## 6. Endpoint → Controller → vai trò → FR
 
-60 endpoint có trong mã nguồn. Cột vai trò lấy từ thuộc tính `[Authorize]`/`[AllowAnonymous]` của controller; ngoài vai trò, service luôn kiểm tra sở hữu/phạm vi (BR-16). Vai trò ở mọi dòng khớp `x-roles` của `openapi.yaml`.
+63 route đối chiếu với mã nguồn. Mã FR theo SRS SE214. MW12 và MW13 của CR-07 khác MW-12 và MW-13 của thiết kế nền. Nhóm UC-01 của SRS được ghi là BP-01 mở rộng ở mục 3 để phân biệt với UC-01 đăng ký.
 
 | # | Method | Đường dẫn (`/api/v1`) | Controller.Action | Vai trò (code) | FR (openapi `x-fr`) |
 | --- | --- | --- | --- | --- | --- |
@@ -289,15 +300,15 @@ Mọi FR trong cột "FR liên quan" có dòng ở mục 3 với lớp unit test
 | 17 | POST | `/appointments/{id}/start` | Appointments.Start | NVS, QL | FR-EXE-03, FR-EXE-05 |
 | 18 | GET | `/appointments/{id}/suggestions` | Appointments.GetSuggestions | QL | FR-ASG-01, FR-HTL-05 |
 | 19 | POST | `/appointments/{id}/weight-check` | Appointments.WeightCheck | LT, QL | FR-EXE-10 |
-| 20 | POST | `/auth/login` | Auth.Login | Ẩn danh | FR-ACC-02 |
+| 20 | POST | `/auth/login` | Auth.Login | Ẩn danh | FR-ACC-02, FR-ACC-08 |
 | 21 | POST | `/auth/logout` | Auth.Logout | Đã đăng nhập | – |
-| 22 | POST | `/auth/refresh` | Auth.Refresh | Ẩn danh | – |
+| 22 | POST | `/auth/refresh` | Auth.Refresh | Ẩn danh | FR-ACC-02, FR-ACC-08 |
 | 23 | POST | `/auth/register` | Auth.Register | Ẩn danh | FR-ACC-01 |
 | 24 | POST | `/cages` | Cages.Create | QL | FR-HTL-01 |
 | 25 | GET | `/cages` | Cages.List | LT, QL | FR-HTL-08 |
 | 26 | PUT | `/cages/{id}` | Cages.Update | QL | FR-HTL-02 |
 | 27 | PATCH | `/cages/{id}/status` | Cages.SetStatus | QL | FR-HTL-02 |
-| 28 | GET | `/customers` | Customers.Search | LT, QL | FR-ACC-04, FR-BOOK-07 |
+| 28 | GET | `/customers` | Customers.Search | LT, QL | FR-ACC-04, FR-ACC-05, FR-ACC-06, FR-BOOK-07 |
 | 29 | POST | `/customers/walk-in` | Customers.CreateWalkIn | LT | FR-ACC-04 |
 | 30 | POST | `/customers/{id}/unlock-booking` | Customers.UnlockBooking | QL | FR-BOOK-07 |
 | 31 | GET | `/hotel/availability` | HotelBooking.GetAvailability | KH, LT, QL | FR-HTL-04 |
@@ -330,12 +341,17 @@ Mọi FR trong cột "FR liên quan" có dòng ở mục 3 với lớp unit test
 | 58 | GET | `/work-shifts` | WorkShifts.List | QL | FR-STF-04 |
 | 59 | DELETE | `/work-shifts/{id}` | WorkShifts.Delete | QL | FR-STF-04 |
 | 60 | PUT | `/work-shifts/{id}` | WorkShifts.Update | QL | FR-STF-04 |
+| 61 | GET | `/customers/{id}` | Customers.GetById | QL | FR-ACC-07 |
+| 62 | POST | `/customers/{id}/lock-account` | Customers.LockAccount | QL | FR-ACC-08, FR-ACC-02 |
+| 63 | POST | `/customers/{id}/unlock-account` | Customers.UnlockAccount | QL | FR-ACC-09 |
 
 Có trong `openapi.yaml` nhưng chưa có trong mã nguồn: `GET /config`, `PUT /config` (FR-CFG-01), `GET /health` (đề xuất), `POST /payments/ipn/momo` (FR-PAY-03). Xem mục 7.
 
 ---
 
 ## 7. Khoảng cách giữa thiết kế và hệ thống bàn giao
+
+### Bản nền ngày 07/12/2026
 
 Các mục dưới đây có trong tài liệu thiết kế nhưng chưa có trong mã nguồn tại commit `02fe540`. Không mục nào chặn hai luồng demo Spa và Lưu trú trên 3 Web.
 
@@ -349,6 +365,17 @@ Các mục dưới đây có trong tài liệu thiết kế nhưng chưa có tro
 | G-6 | Kiểm thử tự động phía Web | Chiến lược kiểm thử của nhóm (`TestingStrategy.md` mục 5, chưa đưa vào repo): Vitest, MSW, Playwright | 3 Web chỉ có `lint` và `build`, chưa có bộ test tự động; kiểm thử Web làm thủ công theo kịch bản (ID 174 → 176). | Hồi quy giao diện phải chạy tay. | Ghi nhận là phần mở rộng sau bàn giao. |
 
 ---
+
+### Đối chiếu CR-07 ngày 20/12/2026
+
+| Ca thử | Khác biệt cần xử lý khi nghiệm thu |
+| --- | --- |
+| MW-TC-070 | FR-ACC-05 yêu cầu vắng mặt trong 30 ngày. `CustomerListItem` chưa có trường này. Chi tiết trả `noShowCountInWindow` và `noShowWindowDays`. |
+| MW-TC-072 → 074 | `accountStatus` lọc Active, Locked hoặc NoAccount. Chưa có bộ lọc loại khách Registered độc lập để bao gồm cả Active và Locked trong một truy vấn. |
+| MW-TC-075 | API chỉ trả 10 lịch gần nhất. Đối chiếu với yêu cầu lịch sử bằng khách có hơn 10 lịch. |
+| MW-TC-071, 076 → 079 | Dùng `lock-account` với lý do hợp lệ và `unlock-account`. Kiểm tra 403 sai vai trò, 409 `CUSTOMER_NO_ACCOUNT` với khách vãng lai, 401 với JWT cũ khi bị khóa, giữ nguyên lịch và quyền tự đặt lịch. |
+
+Folder `13. Khách hàng (QL)` có 45 request gồm cả tạo dữ liệu. Nhãn task 186, 187 trong collection là mã phát triển. Theo kế hoạch SE214, ID 195 là API và ID 199 là kiểm thử Postman. Chưa có biên bản chạy CR-07 kèm ngày, môi trường, người chạy và kết quả. Không tính các báo cáo hồi quy trước đó là bằng chứng cho 5 FR mới.
 
 ## 8. Cập nhật ma trận
 

@@ -1,5 +1,8 @@
 # Thiết kế cơ sở dữ liệu – Hệ thống quản lý spa thú cưng
 
+> **CR-07 · 20/12/2026 · `main` `934d5bd`**
+> Dữ liệu khóa tài khoản và khóa quyền đặt lịch nằm trên `Customer`. Trạng thái cho phép đăng nhập vẫn do `AppUser.IsActive` quyết định.
+
 > **Nguồn:** *Requirements & Business Analysis v2* (viết tắt **Req**) và *System Analysis & UI Design v1.3* (viết tắt **SA**). Khi hai tài liệu khác nhau, theo SA v1.3.
 > **Ký hiệu cột:** `PK` khóa chính · `FK→` khóa ngoại · `UQ` duy nhất · `NN` không null · `CK` ràng buộc kiểm tra · `NULL` cho phép null.
 > **Nhãn:** **(Đề xuất)** quyết định thiết kế của SA chưa có trong Req · **(Bổ sung)** ngoài Req v2, theo yêu cầu nhóm.
@@ -83,6 +86,9 @@ package "Tài khoản" {
     UserId : uuid <<FK, UQ, NULL>>
     Phone : varchar(20) <<UQ>>
     IsBookingLocked : boolean
+    AccountLockedAt : timestamptz
+    AccountLockReason : varchar(500)
+    BookingLockedAt : timestamptz
   }
   entity Staff {
     * StaffId : uuid <<PK>>
@@ -304,7 +310,22 @@ AppUser |o--o{ Payment : "ConfirmedByUserId"
 | Phone | varchar(20) | UQ, NN | Thông tin liên hệ duy nhất; khách có tài khoản thì bằng `AppUser.UserName` |
 | Email | varchar(150) | NULL | Tùy chọn |
 | IsBookingLocked | boolean | NN, mặc định false | true = bị khóa tự đặt lịch trực tuyến (BR-15); không áp dụng khi LT đặt thay |
+| AccountLockedAt | timestamptz | NULL | Thời điểm QL khóa tài khoản theo BR-28. Mở khóa đặt lại NULL. |
+| AccountLockReason | varchar(500) | NULL | Cùng có giá trị hoặc cùng NULL với AccountLockedAt. API kiểm tra 5–500 ký tự sau khi cắt khoảng trắng. |
+| BookingLockedAt | timestamptz | NULL | Thời điểm khóa quyền tự đặt lịch theo BR-15. Gỡ khóa đặt lịch đặt lại NULL. |
 | CreatedAt | timestamptz | NN | Thời điểm tạo |
+
+**Migration `20261208093235_AddCustomerAccountLock`.** PostgreSQL dùng extension `unaccent` để tìm tên không dấu và chỉ mục `IX_Customer_CreatedAt` để hỗ trợ sắp xếp. Với khách đã bị khóa đặt lịch mà thiếu thời điểm, migration ghi `now()` vào `BookingLockedAt`. Giá trị này phản ánh lúc chuyển dữ liệu, không xác nhận thời điểm vắng mặt ban đầu.
+
+Ràng buộc `CK_Customer_AccountLock` kiểm tra `("AccountLockedAt" IS NULL) = ("AccountLockReason" IS NULL)`. Ràng buộc chỉ kiểm tra cặp cột. Dịch vụ phối hợp với `AppUser` theo bảng sau.
+
+| Thao tác | Thay đổi | Giữ nguyên |
+| --- | --- | --- |
+| Khóa tài khoản | `IsActive=false`, ghi thời điểm và lý do. Sau commit, gọi `RevokeAllAsync` để thu hồi refresh token. | `IsBookingLocked`, `BookingLockedAt`, lịch, thú cưng và thanh toán |
+| Mở tài khoản | `IsActive=true`, xóa thời điểm và lý do khóa tài khoản | Quyền đặt lịch và các token đã thu hồi |
+| Gỡ khóa tự đặt lịch | `IsBookingLocked=false`, `BookingLockedAt=NULL` | `IsActive` và thông tin khóa tài khoản |
+
+Khách vãng lai không có `UserId`. Cả hai thao tác quản lý tài khoản trả 409 `CUSTOMER_NO_ACCOUNT` cho loại khách này.
 
 **`Staff`** – Hồ sơ nhân viên. Số điện thoại là `AppUser.UserName`, trạng thái hoạt động là `AppUser.IsActive`.
 
@@ -836,6 +857,7 @@ Với lịch gồm các dịch vụ đã chọn cho thú cưng P, mốc bắt đ
 | BR-24 | Không có trạng thái hoàn tiền (`Payment.Status` chỉ `Unpaid`/`Paid`) |
 | BR-25 | `Pet.IsActive` (xóa mềm); chưa từng có lịch hẹn thì xóa hẳn |
 | BR-26, BR-27 | `Confirmed → Pending` xóa `AppointmentStaff`, `CageId = NULL` |
+| BR-28 | `AppUser.IsActive`, `Customer.AccountLockedAt`, `Customer.AccountLockReason`, `RefreshToken.RevokedAt`. Hai cột khóa đặt lịch thuộc BR-15. |
 | BR-16 | Kiểm tra quyền sở hữu/phạm vi ở tầng service (không phải ràng buộc CSDL) |
 
 ---

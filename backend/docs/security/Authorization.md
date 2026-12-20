@@ -1,5 +1,8 @@
 # Authorization – Hệ thống quản lý spa thú cưng
 
+> **CR-07 · 20/12/2026 · `main` `934d5bd`**
+> BR-28 áp dụng cho tài khoản khách hàng. BR-15 chỉ kiểm soát quyền tự đặt lịch. Xem mục 4, 5 và 8.
+
 *Xác thực và phân quyền*
 
 **Nguồn:** *Requirements & Business Analysis v2* (**Req**: 3.1, 3.4, 4.3, 5.1, 5.2, 6.1, 7.2), *System Analysis & UI Design v1.3* (**SA**: 2.1, 2.4, 3.1, 4.2, 5.1, 5.3, 6.2, 6.6, 7.1, 7.2), *Use Case* (**UC**). Mã FR, BR, R, D, X, UC giữ nguyên như tài liệu nguồn. **(Bổ sung)** là nội dung do SA thêm; **(Đề xuất)** là nội dung chưa có trong Req, do SA hoặc tài liệu này đề xuất để chốt các vấn đề còn mở (mục 10), cần nhóm xác nhận.
@@ -81,7 +84,7 @@ Không phải người dùng hệ thống:
 
 - **Rate limiting** cho đăng ký, đăng nhập, làm mới token và đặt lịch của KH; vượt giới hạn trả `429`. Ngưỡng khởi điểm (Đề xuất): đăng ký, đăng nhập, làm mới token tối đa 10 request/phút mỗi IP; đặt lịch tối đa 10 request/phút mỗi tài khoản; điều chỉnh qua RateLimit__* (SA 7.2 ghi giá trị này chưa chốt).
 - **CORS** chỉ cho phép đúng 3 origin web (quản lý, nhân viên, khách hàng); **HTTPS** bắt buộc.
-- **Kiểm tra `IsActive` ở mỗi request đã xác thực** (Đề xuất): tài khoản bị vô hiệu hóa nhận `401` ngay cả khi access token chưa hết hạn (FR-STF-03).
+- **Kiểm tra `IsActive` ở mỗi request đã xác thực** (`OnTokenValidated`): tài khoản bị vô hiệu hóa nhận `401` ngay cả khi access token chưa hết hạn (FR-STF-03).
 - **Không ghi** mật khẩu, token, secret vào log; secret (khóa ký JWT, connection string, secret cổng thanh toán) cấp qua biến môi trường/secret store, không nằm trong source code.
 - **Ghi log sự kiện bảo mật** (đăng nhập thất bại, request bị từ chối, webhook bị từ chối) kèm danh tính người thực hiện.
 
@@ -101,6 +104,9 @@ Nguồn: Req 5.1 (Bảng 1). “Có (của mình)” và “Có (được phân 
 | --- | --- | --- | --- | --- |
 | Quản lý tài khoản cá nhân (của chính mình) | Có | Có | Có | Có |
 | Ghi nhận khách vãng lai | Không | Có | Không | Không |
+| Tra cứu khách tại quầy theo SĐT | Không | Có | Không | Có, theo quyền quản lý |
+| Xem danh sách đầy đủ, bộ lọc, thống kê và chi tiết khách | Không | Không | Không | Có |
+| Khóa hoặc mở khóa tài khoản khách có đăng ký | Không | Không | Không | Có |
 | Quản lý hồ sơ thú cưng (tạo, sửa) | Có (của mình) | Có (khi phục vụ khách tại cửa hàng) | Không | Không |
 | Gỡ bỏ hồ sơ thú cưng | Có (của mình) | Không | Không | Không |
 | Xem hồ sơ thú cưng gắn với lịch hẹn | Có (của mình) | Có | Có (lịch hẹn được phân công) | Có |
@@ -136,7 +142,8 @@ Nguồn: Req 5.1 (Bảng 2).
 
 | Module dữ liệu | KH | LT | NVS | QL |
 | --- | --- | --- | --- | --- |
-| Khách vãng lai | Không có quyền | Ghi nhận, xem | Không có quyền | Không có quyền |
+| Khách vãng lai | Không có quyền | Ghi nhận, tra cứu | Không có quyền | Xem hồ sơ, không khóa hoặc mở tài khoản |
+| Tài khoản khách hàng | Xem và cập nhật hồ sơ của mình qua `/me` | Tra cứu để phục vụ tại quầy | Không có quyền quản trị | Xem danh sách, chi tiết và đổi trạng thái tài khoản. Không chỉnh hồ sơ của khách qua API quản trị. |
 | Hồ sơ thú cưng | Xem/thêm/sửa/xóa – chỉ hồ sơ do mình sở hữu | Xem/thêm/sửa – khi phục vụ khách tại cửa hàng | Chỉ xem – hồ sơ gắn với lịch hẹn được phân công | Chỉ xem – hồ sơ gắn với lịch hẹn trong cửa hàng |
 | Danh mục dịch vụ | Chỉ xem | Chỉ xem | Chỉ xem | Toàn quyền: thêm/sửa/ngừng cung cấp |
 | Chuồng và giá lưu trú | Chỉ xem giá và tình trạng còn chỗ | Xem giá, tình trạng còn chỗ và tình trạng chuồng | Không có quyền (không có chức năng tương ứng) | Toàn quyền: thêm/sửa/ngừng sử dụng chuồng, thiết lập giá |
@@ -161,6 +168,7 @@ Nguồn: Req 5.1 (Bảng 2).
 | BR-09 | Thanh toán trực tuyến chỉ áp dụng cho lịch hẹn spa sau khi hoàn tất, chỉ KH có tài khoản thực hiện. Mọi khoản thanh toán của lịch hẹn lưu trú thực hiện tại quầy. |
 | BR-10 | KH không có quyền chỉ định nhân viên spa; hệ thống đề xuất, QL quyết định cuối cùng. |
 | BR-15 | KH bị đánh dấu vắng mặt quá 3 lần trong 30 ngày (A-05) bị khóa quyền tự đặt lịch trực tuyến. Khóa không áp dụng khi LT đặt thay. QL gỡ khóa khi KH liên hệ trực tiếp (FR-BOOK-07). |
+| BR-28 | Chỉ QL khóa hoặc mở tài khoản đã đăng ký. Lưu lịch sử nghiệp vụ và giữ nguyên quyền tự đặt lịch. Khi tài khoản bị khóa, đăng nhập, refresh và yêu cầu dùng JWT đã cấp đều trả 401. |
 
 ---
 
@@ -198,15 +206,18 @@ Tiền tố `/api/v1`. “Ẩn danh” là không cần token; “Đã đăng nh
 | --- | --- | --- | --- |
 | **Xác thực và tài khoản** | | | |
 | POST | /auth/register | Ẩn danh | FR-ACC-01 |
-| POST | /auth/login | Ẩn danh | FR-ACC-02 |
-| POST | /auth/refresh | Ẩn danh (refresh token) | Req. 5.2 |
+| POST | /auth/login | Ẩn danh | FR-ACC-02, FR-ACC-08 |
+| POST | /auth/refresh | Ẩn danh (refresh token) | FR-ACC-02, FR-ACC-08, Req. 5.2 |
 | POST | /auth/logout | Đã đăng nhập | Req. 5.2 |
 | GET | /me | Đã đăng nhập | FR-ACC-03 |
 | PUT | /me | Đã đăng nhập | FR-ACC-03 |
 | **Khách hàng** | | | |
-| GET | /customers?search= | LT; QL (chỉ khách bị khóa) | FR-ACC-04, FR-BOOK-07 |
+| GET | /customers | LT tra SĐT, QL xem toàn bộ, lọc và xem counts | FR-ACC-04, FR-ACC-05, FR-ACC-06, FR-BOOK-07 |
+| GET | /customers/{id} | QL, kể cả khi xem khách vãng lai | FR-ACC-07 |
+| POST | /customers/{id}/lock-account | QL, khách phải có tài khoản đang hoạt động | FR-ACC-08, BR-28 |
+| POST | /customers/{id}/unlock-account | QL, khách phải có tài khoản bị khóa | FR-ACC-09, BR-28 |
 | POST | /customers/walk-in | LT | FR-ACC-04 |
-| POST | /customers/{id}/unlock-booking | QL | FR-BOOK-07 |
+| POST | /customers/{id}/unlock-booking | QL | FR-BOOK-07, BR-15 |
 | **Thú cưng** | | | |
 | POST | /pets | KH (của mình); LT (kèm customerId) | FR-PET-01, FR-PET-04 |
 | GET | /pets | KH (của mình); LT (?customerId) | FR-PET-02 |
@@ -277,7 +288,7 @@ Tiền tố `/api/v1`. “Ẩn danh” là không cần token; “Đã đăng nh
 | --- | --- | --- |
 | 401 | UNAUTHENTICATED | Thiếu/sai/hết hạn token; đăng nhập sai; tài khoản bị vô hiệu hóa; webhook sai chữ ký; X-Job-Secret sai. |
 | 403 | FORBIDDEN | Sai vai trò hoặc ngoài phạm vi sở hữu (BR-16). |
-| 403 | BOOKING_LOCKED | KH tự đặt lịch khi tài khoản bị khóa (BR-15). |
+| 403 | BOOKING_LOCKED | KH tự đặt lịch khi quyền tự đặt lịch bị khóa (BR-15). |
 | 409 | CHANGE_WINDOW_CLOSED | KH tự đổi/hủy quá mốc BR-08; hướng dẫn liên hệ hotline. |
 | 429 | RATE_LIMITED | Vượt giới hạn tần suất: đăng ký, đăng nhập, làm mới token, đặt lịch. |
 

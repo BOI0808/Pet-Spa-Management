@@ -136,6 +136,8 @@ Thực hiện trong cùng giao dịch với việc chuyển trạng thái.
 - Thời điểm ghi nhận (BR-07): Spa khi lịch Completed (quầy hoặc trực tuyến); Stay khi lịch Confirmed, trước tiếp nhận và không chờ xác nhận chi phí mới (BR-23), là điều kiện sang InStay (chỉ quầy); LateFee khi trả thú cưng ở InStay, là điều kiện sang Completed nếu có phí (chỉ quầy).
 - `CostConfirmation`: Pending → Accepted, Rejected, Expired; tối đa một yêu cầu Pending mỗi lịch hẹn; Rejected/Expired ⇒ hủy lịch hẹn, lý do CostNotConfirmed.
 - `Customer.IsBookingLocked`: khóa khi vắng mặt lần thứ 4 trong 30 ngày (BR-15); quản lý gỡ khóa (FR-BOOK-07).
+- **CR-07, BR-28.** Dùng `AppUser.IsActive` cho đăng nhập và `Customer.IsBookingLocked` cho tự đặt lịch. Ghi ID quản lý và khách khi khóa hoặc mở tài khoản. Không ghi token, mật khẩu hoặc nội dung lý do vào log sự kiện này.
+- Dùng các mã 409 `CUSTOMER_NO_ACCOUNT`, `ACCOUNT_ALREADY_LOCKED`, `ACCOUNT_NOT_LOCKED` cho thao tác tài khoản. `CUSTOMER_NOT_LOCKED` chỉ dành cho gỡ khóa tự đặt lịch. Xem [API-Notes mục 11](../api/API-Notes.md).
 
 ### 4.5 Domain service
 
