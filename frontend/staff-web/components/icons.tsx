@@ -51,12 +51,14 @@ const ICON_PATHS = {
       <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
     </>
   ),
-  grid: (
+  kennel: (
     <>
-      <rect x="3" y="3" width="7" height="7" rx="1.5" />
-      <rect x="14" y="3" width="7" height="7" rx="1.5" />
-      <rect x="3" y="14" width="7" height="7" rx="1.5" />
-      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      <path d="m2 10 10-8 10 8M4 8.5V21h4.5v-5a3.5 3.5 0 0 1 7 0v5H20V8.5" />
+      <path
+        fill="currentColor"
+        stroke="none"
+        d="M10 8h4a1.1 1.1 0 1 1 1.6 1 1.1 1.1 0 1 1-1.6 1h-4a1.1 1.1 0 1 1-1.6-1A1.1 1.1 0 1 1 10 8Z"
+      />
     </>
   ),
   wallet: (

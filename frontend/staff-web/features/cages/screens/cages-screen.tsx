@@ -79,7 +79,7 @@ export function CagesScreen() {
   } else if (all.length === 0) {
     content = (
       <Card>
-        <EmptyState title="Cửa hàng chưa có chuồng nào." description="Quản lý thêm chuồng ở Web Quản lý." icon="grid" />
+        <EmptyState title="Cửa hàng chưa có chuồng nào." description="Quản lý thêm chuồng ở Web Quản lý." icon="kennel" />
       </Card>
     );
   } else if (shown.length === 0) {
@@ -87,7 +87,7 @@ export function CagesScreen() {
       <Card>
         <EmptyState
           title="Không có chuồng nào khớp bộ lọc."
-          icon="grid"
+          icon="kennel"
           action={
             <Button size="sm" onClick={() => setFilters(NO_CAGE_FILTERS)}>
               Bỏ lọc

@@ -167,7 +167,7 @@ function DashboardContent({ now }: { now: number }) {
           }
         />
         <KpiTile
-          icon="grid"
+          icon="kennel"
           label="Chuồng đang chứa"
           value={
             cageSummary ? (

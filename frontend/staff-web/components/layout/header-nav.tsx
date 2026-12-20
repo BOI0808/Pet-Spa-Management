@@ -26,7 +26,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: ROUTES.checkOut, label: "Trả thú cưng", icon: "bed", roles: ROUTE_ROLES.checkOut },
   { href: ROUTES.customers, label: "Khách hàng", icon: "users", roles: ROUTE_ROLES.customers },
   { href: ROUTES.bookForCustomer, label: "Đặt lịch thay", icon: "calendar-plus", roles: ROUTE_ROLES.bookForCustomer },
-  { href: ROUTES.cages, label: "Chuồng", icon: "grid", roles: ROUTE_ROLES.cages },
+  { href: ROUTES.cages, label: "Chuồng", icon: "kennel", roles: ROUTE_ROLES.cages },
   { href: ROUTES.payments, label: "Thanh toán", icon: "wallet", roles: ROUTE_ROLES.payments },
   { href: ROUTES.workHistory, label: "Lịch sử công việc", icon: "history", roles: ROUTE_ROLES.workHistory },
   // Cả hai vai trò được vào SW-14, nhưng chỉ nhân viên spa có mục này trên menu; lễ tân mở từ menu tài khoản (ui-demo).
