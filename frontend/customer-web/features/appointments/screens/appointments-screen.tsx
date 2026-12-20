@@ -77,13 +77,22 @@ function TicketListSkeleton() {
   );
 }
 
-function BookingLink({ type, primary = false }: { type?: AppointmentType; primary?: boolean }) {
-  const isHotel = type === "Hotel";
+function BookingLinks({ type, primary = false }: { type?: AppointmentType; primary?: boolean }) {
   return (
-    <ButtonLink href={isHotel ? ROUTES.hotelBooking : ROUTES.spaBooking} variant={primary ? "primary" : "secondary"}>
-      <Icon name="plus" />
-      {isHotel ? "Đặt lưu trú" : "Đặt lịch spa"}
-    </ButtonLink>
+    <div className="flex flex-wrap justify-center gap-2.5">
+      {type !== "Hotel" && (
+        <ButtonLink href={ROUTES.spaBooking} variant={primary ? "primary" : "secondary"}>
+          <Icon name="plus" />
+          Đặt lịch spa
+        </ButtonLink>
+      )}
+      {type !== "Spa" && (
+        <ButtonLink href={ROUTES.hotelBooking} variant={primary && type === "Hotel" ? "primary" : "secondary"}>
+          <Icon name="plus" />
+          Đặt lưu trú
+        </ButtonLink>
+      )}
+    </div>
   );
 }
 
@@ -93,7 +102,7 @@ function EmptyTab({ tab, type }: { tab: AppointmentTab; type?: AppointmentType }
       <EmptyState
         icon="calendar"
         title={EMPTY_TITLES[tab]}
-        action={tab === "upcoming" ? <BookingLink type={type} /> : undefined}
+        action={tab === "upcoming" ? <BookingLinks type={type} /> : undefined}
       />
     </Card>
   );
@@ -223,7 +232,7 @@ export function AppointmentsScreen() {
               <Icon name="history" />
               Lịch sử dịch vụ
             </ButtonLink>
-            <BookingLink type={type} primary />
+            <BookingLinks type={type} primary />
           </div>
         }
       />
