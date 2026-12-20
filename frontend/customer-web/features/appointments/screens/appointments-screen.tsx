@@ -77,20 +77,23 @@ function TicketListSkeleton() {
   );
 }
 
-function EmptyTab({ tab }: { tab: AppointmentTab }) {
+function BookingLink({ type, primary = false }: { type?: AppointmentType; primary?: boolean }) {
+  const isHotel = type === "Hotel";
+  return (
+    <ButtonLink href={isHotel ? ROUTES.hotelBooking : ROUTES.spaBooking} variant={primary ? "primary" : "secondary"}>
+      <Icon name="plus" />
+      {isHotel ? "Đặt lưu trú" : "Đặt lịch spa"}
+    </ButtonLink>
+  );
+}
+
+function EmptyTab({ tab, type }: { tab: AppointmentTab; type?: AppointmentType }) {
   return (
     <Card>
       <EmptyState
         icon="calendar"
         title={EMPTY_TITLES[tab]}
-        action={
-          tab === "upcoming" ? (
-            <ButtonLink href={ROUTES.spaBooking}>
-              <Icon name="plus" />
-              Đặt lịch spa
-            </ButtonLink>
-          ) : undefined
-        }
+        action={tab === "upcoming" ? <BookingLink type={type} /> : undefined}
       />
     </Card>
   );
@@ -179,7 +182,7 @@ export function AppointmentsScreen() {
           />
         </Card>
       ) : items.length === 0 ? (
-        <EmptyTab tab={tab} />
+        <EmptyTab tab={tab} type={type} />
       ) : (
         <>
           <ul className="flex flex-col gap-3">
@@ -220,10 +223,7 @@ export function AppointmentsScreen() {
               <Icon name="history" />
               Lịch sử dịch vụ
             </ButtonLink>
-            <ButtonLink href={ROUTES.spaBooking} variant="primary">
-              <Icon name="plus" />
-              Đặt lịch spa
-            </ButtonLink>
+            <BookingLink type={type} primary />
           </div>
         }
       />
