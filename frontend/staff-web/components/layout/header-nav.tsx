@@ -182,6 +182,14 @@ export function HeaderNav({
             <div className="break-words font-semibold">{userName ?? "Tài khoản"}</div>
             {role && <div className="text-xs text-muted">{STAFF_ROLE_LABELS[role]}</div>}
           </div>
+          <Link
+            href={ROUTES.profile}
+            aria-current={pathname === ROUTES.profile ? "page" : undefined}
+            className={dropdownItemClass}
+          >
+            <Icon name="user" />
+            Hồ sơ cá nhân
+          </Link>
           {/* Lễ tân mở danh mục dịch vụ từ đây; nhân viên spa có mục "Dịch vụ" trên menu. */}
           {canSee(["Receptionist"], role) && (
             <Link href={ROUTES.services} className={dropdownItemClass}>
