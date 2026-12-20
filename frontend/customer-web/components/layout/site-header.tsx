@@ -30,7 +30,7 @@ export function SiteHeader() {
           className="flex items-center gap-2.5 whitespace-nowrap text-base font-semibold tracking-[-0.01em] text-ink hover:text-ink max-[860px]:gap-0"
         >
           <BrandMark />
-          <span className="max-[860px]:sr-only">Spa thú cưng</span>
+          <span className="font-display max-[860px]:sr-only">Spa thú cưng</span>
         </Link>
         <Suspense fallback={<HeaderNav pathname={null} />}>
           <ActiveHeaderNav />

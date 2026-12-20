@@ -15,7 +15,7 @@ export function SiteHeader() {
           <span className="grid size-8 place-items-center rounded-[9px] bg-lagoon">
             <PawLogo className="size-[18px] fill-white" />
           </span>
-          <span className="max-[1160px]:sr-only">Spa thú cưng</span>
+          <span className="font-display max-[1160px]:sr-only">Spa thú cưng</span>
         </Link>
         <Suspense fallback={<HeaderNav pathname={null} pendingCount={null} />}>
           <ActiveHeaderNav />
