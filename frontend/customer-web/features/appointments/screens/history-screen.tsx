@@ -97,7 +97,7 @@ function PetHistory({ petId, pet }: { petId: string; pet: Pet | null }) {
             // Hồ sơ đã gỡ (mở qua URL) không đặt lịch được nên không có nút.
             pet ? (
               <ButtonLink href={ROUTES.spaBookingForPet(petId)}>
-                <Icon name="plus" />
+                <Icon name="droplet" />
                 Đặt lịch spa
               </ButtonLink>
             ) : undefined

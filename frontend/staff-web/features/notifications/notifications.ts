@@ -5,10 +5,10 @@ import { formatAppointmentCode } from "@/lib/format";
 import { NOTIFICATION_TYPE_LABELS } from "@/lib/labels";
 import { addDays, getStoreToday, toStoreDate, toStoreTime } from "@/lib/time";
 
-/** Ô biểu tượng theo `type` (UI-Screens 2.4 – NotificationType; phân công dùng `#i-user-plus` như ui-demo SW-13). */
+/** Ô biểu tượng theo `type` (UI-Screens 2.4 – NotificationType). */
 export const NOTIFICATION_ICONS: Record<NotificationType, { icon: IconName; className: string }> = {
   BookingReceived: { icon: "calendar-plus", className: "bg-st-pending-bg text-st-pending" },
-  ConfirmedAssigned: { icon: "user-plus", className: "bg-st-confirmed-bg text-st-confirmed" },
+  ConfirmedAssigned: { icon: "user-check", className: "bg-st-confirmed-bg text-st-confirmed" },
   StatusChanged: { icon: "clipboard", className: "bg-st-received-bg text-st-received" },
   Cancelled: { icon: "x-circle", className: "bg-st-cancelled-bg text-st-cancelled" },
   PaymentRecorded: { icon: "wallet", className: "bg-success-50 text-success" },

@@ -29,7 +29,6 @@ const ICON_PATHS = {
       <path d="M16 2v4M8 2v4M3 10h18" />
     </>
   ),
-  // Sáu biểu tượng dưới đây dùng cho menu Web Nhân viên (`.sw-nav` trong ui-demo).
   clipboard: (
     <>
       <rect x="8" y="2" width="8" height="4" rx="1" />
@@ -37,13 +36,7 @@ const ICON_PATHS = {
       <path d="m9 14 2 2 4-4" />
     </>
   ),
-  handover: (
-    <>
-      <path d="M11 17h3l6-4a1.6 1.6 0 0 0-2-2.5l-4 2.5" />
-      <path d="M2 15h3l3.5-2.5a2 2 0 0 1 2.6.2L13 14.5H9.5" />
-      <path d="M2 21h3v-8H2zM15 4.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z" />
-    </>
-  ),
+  "bed-out": <path d="M2 6v15M2 11h18a2 2 0 0 1 2 2v8M2 18h20M6 11v7M11 5h10m-3-3 3 3-3 3" />,
   users: (
     <>
       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -67,7 +60,14 @@ const ICON_PATHS = {
       <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
     </>
   ),
-  list: <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
+  menu: <path d="M3 6h18M3 12h18M3 18h18" />,
+  scissors: (
+    <>
+      <circle cx="6" cy="6" r="3" />
+      <circle cx="6" cy="18" r="3" />
+      <path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12" />
+    </>
+  ),
   "chev-d": <path d="m6 9 6 6 6-6" />,
   bell: (
     <>
@@ -113,12 +113,11 @@ const ICON_PATHS = {
       <path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3" />
     </>
   ),
-  // Thông báo phân công ở SW-13 (`#i-user-plus` của ui-demo).
-  "user-plus": (
+  "user-check": (
     <>
       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
       <circle cx="9" cy="7" r="4" />
-      <path d="M19 8v6M22 11h-6" />
+      <path d="m16 11 2 2 4-5" />
     </>
   ),
   "x-circle": (

@@ -19,16 +19,16 @@ type NavItem = {
 
 const MAIN_ITEMS: NavItem[] = [
   { href: ROUTES.dashboard, label: "Tổng quan", icon: "dashboard" },
-  { href: ROUTES.appointments, label: "Lịch hẹn", icon: "list" },
-  { href: ROUTES.pending, label: "Chờ xác nhận", icon: "clipboard", showsPendingCount: true },
+  { href: ROUTES.appointments, label: "Lịch hẹn", icon: "calendar" },
+  { href: ROUTES.pending, label: "Chờ xác nhận", icon: "clipboard-pending", showsPendingCount: true },
   { href: ROUTES.services, label: "Dịch vụ", icon: "scissors" },
-  { href: ROUTES.staff, label: "Nhân viên", icon: "users" },
-  { href: ROUTES.customers, label: "Khách hàng", icon: "user" },
+  { href: ROUTES.staff, label: "Nhân viên", icon: "staff-badge" },
+  { href: ROUTES.customers, label: "Khách hàng", icon: "users" },
 ];
 
 const MORE_ITEMS: NavItem[] = [
   { href: ROUTES.cages, label: "Chuồng & giá", icon: "kennel" },
-  { href: ROUTES.workShifts, label: "Lịch làm việc", icon: "calendar" },
+  { href: ROUTES.workShifts, label: "Lịch làm việc", icon: "calendar-clock" },
   { href: ROUTES.payments, label: "Thanh toán", icon: "wallet" },
   { href: ROUTES.config, label: "Cấu hình", icon: "sliders" },
 ];
@@ -106,7 +106,7 @@ export function HeaderNav({ pathname, pendingCount, userName, onLogout }: Header
             buttonClassName={`${navItemClass(!profileActive)} cursor-pointer`}
             label={
               <>
-                <Icon name="list" />
+                <Icon name="menu" />
                 Menu
                 <PendingBadge count={pendingCount} />
                 <Icon name="chev-d" className="size-4" />

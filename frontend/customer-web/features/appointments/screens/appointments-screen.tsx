@@ -82,13 +82,13 @@ function BookingLinks({ type, primary = false }: { type?: AppointmentType; prima
     <div className="flex flex-wrap justify-center gap-2.5">
       {type !== "Hotel" && (
         <ButtonLink href={ROUTES.spaBooking} variant={primary ? "primary" : "secondary"}>
-          <Icon name="plus" />
+          <Icon name="droplet" />
           Đặt lịch spa
         </ButtonLink>
       )}
       {type !== "Spa" && (
         <ButtonLink href={ROUTES.hotelBooking} variant={primary && type === "Hotel" ? "primary" : "secondary"}>
-          <Icon name="plus" />
+          <Icon name="bed" />
           Đặt lưu trú
         </ButtonLink>
       )}

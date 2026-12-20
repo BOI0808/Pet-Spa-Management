@@ -30,7 +30,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: ROUTES.payments, label: "Thanh toán", icon: "wallet", roles: ROUTE_ROLES.payments },
   { href: ROUTES.workHistory, label: "Lịch sử công việc", icon: "history", roles: ROUTE_ROLES.workHistory },
   // Cả hai vai trò được vào SW-14, nhưng chỉ nhân viên spa có mục này trên menu; lễ tân mở từ menu tài khoản (ui-demo).
-  { href: ROUTES.services, label: "Dịch vụ", icon: "list", roles: ["SpaStaff"] },
+  { href: ROUTES.services, label: "Dịch vụ", icon: "scissors", roles: ["SpaStaff"] },
 ];
 
 /** Chưa biết vai trò (`role = null`, đang tải phiên) thì không mục nào hiện: không để lộ mục của vai trò kia rồi mới ẩn. */
@@ -121,7 +121,7 @@ export function HeaderNav({
               buttonClassName={`${navItemClass(visibleItems.some((item) => isUnder(pathname, item.href)))} cursor-pointer`}
               label={
                 <>
-                  <Icon name="list" />
+                  <Icon name="menu" />
                   Menu
                   <Icon name="chev-d" className="size-4" />
                 </>
@@ -193,7 +193,7 @@ export function HeaderNav({
           {/* Lễ tân mở danh mục dịch vụ từ đây; nhân viên spa có mục "Dịch vụ" trên menu. */}
           {canSee(["Receptionist"], role) && (
             <Link href={ROUTES.services} className={dropdownItemClass}>
-              <Icon name="list" />
+              <Icon name="scissors" />
               Danh mục dịch vụ
             </Link>
           )}

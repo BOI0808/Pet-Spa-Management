@@ -29,21 +29,14 @@ const ICON_PATHS = {
       <path d="M16 2v4M8 2v4M3 10h18" />
     </>
   ),
-  // Sáu biểu tượng dưới đây dùng cho menu Web Nhân viên (`.sw-nav`) và thanh bên Web Quản lý (`.side-nav`) trong ui-demo.
-  clipboard: (
+  "clipboard-pending": (
     <>
       <rect x="8" y="2" width="8" height="4" rx="1" />
       <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-      <path d="m9 14 2 2 4-4" />
+      <path d="M8 13h.1M12 13h.1M16 13h.1" />
     </>
   ),
-  handover: (
-    <>
-      <path d="M11 17h3l6-4a1.6 1.6 0 0 0-2-2.5l-4 2.5" />
-      <path d="M2 15h3l3.5-2.5a2 2 0 0 1 2.6.2L13 14.5H9.5" />
-      <path d="M2 21h3v-8H2zM15 4.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z" />
-    </>
-  ),
+  "bed-out": <path d="M2 6v15M2 11h18a2 2 0 0 1 2 2v8M2 18h20M6 11v7M11 5h10m-3-3 3 3-3 3" />,
   users: (
     <>
       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -67,8 +60,31 @@ const ICON_PATHS = {
       <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
     </>
   ),
-  list: <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
-  // Bốn biểu tượng dưới đây chỉ thanh bên Web Quản lý dùng (`.side-nav` trong ui-demo).
+  menu: <path d="M3 6h18M3 12h18M3 18h18" />,
+  "calendar-clock": (
+    <>
+      <path d="M9 21H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4M16 2v4M8 2v4M3 10h11" />
+      <circle cx="17" cy="17" r="5.5" />
+      <path d="M17 14v3l2 1" />
+    </>
+  ),
+  "staff-badge": (
+    <>
+      <rect x="4" y="4" width="16" height="18" rx="2" />
+      <path d="M12 2v4" />
+      <circle cx="12" cy="11" r="2.5" />
+      <path d="M7.5 19a4.6 4 0 0 1 9 0" />
+    </>
+  ),
+  "price-tag": (
+    <>
+      <path d="M3 4a1 1 0 0 1 1-1h8l9 9a2 2 0 0 1 0 2.8L14.8 21a2 2 0 0 1-2.8 0l-9-9Z" />
+      <circle cx="8" cy="8" r="1.5" />
+    </>
+  ),
+  trash: (
+    <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+  ),
   dashboard: (
     <>
       <rect x="3" y="3" width="7" height="9" rx="1.5" />

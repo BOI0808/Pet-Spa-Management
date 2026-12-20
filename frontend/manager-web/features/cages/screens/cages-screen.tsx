@@ -95,7 +95,7 @@ export function CagesScreen() {
           aria-current={tab === "pricing" ? "page" : undefined}
           className={tabClass(tab === "pricing")}
         >
-          <Icon name="list" />
+          <Icon name="price-tag" />
           Giá lưu trú và phí trả muộn
         </Link>
       </nav>

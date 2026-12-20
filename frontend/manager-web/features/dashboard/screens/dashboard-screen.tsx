@@ -130,7 +130,7 @@ function DashboardContent({ now }: { now: number }) {
           </p>
         </div>
         <Link href={ROUTES.appointments} className={linkButtonClass}>
-          <Icon name="list" />
+          <Icon name="calendar" />
           Tất cả lịch hẹn
         </Link>
       </div>
@@ -138,7 +138,7 @@ function DashboardContent({ now }: { now: number }) {
       {/* Vùng 2 – Thẻ số liệu */}
       <div className="mb-4 grid grid-cols-4 gap-4 max-[1180px]:grid-cols-2 max-[640px]:grid-cols-1">
         <KpiTile
-          icon="clipboard"
+          icon="clipboard-pending"
           label="Chờ xác nhận"
           value={isPendingPending ? kpiValueFallback : (pendingTotal ?? kpiValueFallback)}
           accent={pendingTotal !== undefined && pendingTotal > 0}

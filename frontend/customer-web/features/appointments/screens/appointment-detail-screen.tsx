@@ -159,7 +159,7 @@ function AppointmentDetailView({ appointment, pet, isPaymentReturn }: DetailView
           <ChangeCancelCard appointment={appointment} />
           {isCancelled && appointment.type === "Spa" && (
             <ButtonLink href={ROUTES.spaBookingForPet(appointment.petId)} variant="secondary">
-              <Icon name="refresh" />
+              <Icon name="calendar-plus" />
               Đặt lại lịch cho {petName}
             </ButtonLink>
           )}
