@@ -23,7 +23,7 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { href: ROUTES.appointments, label: "Lịch hẹn", icon: "calendar", roles: ROUTE_ROLES.appointments },
   { href: ROUTES.checkIn, label: "Tiếp nhận", icon: "clipboard", roles: ROUTE_ROLES.checkIn },
-  { href: ROUTES.checkOut, label: "Trả thú cưng", icon: "handover", roles: ROUTE_ROLES.checkOut },
+  { href: ROUTES.checkOut, label: "Trả thú cưng", icon: "bed", roles: ROUTE_ROLES.checkOut },
   { href: ROUTES.customers, label: "Khách hàng", icon: "users", roles: ROUTE_ROLES.customers },
   { href: ROUTES.bookForCustomer, label: "Đặt lịch thay", icon: "calendar-plus", roles: ROUTE_ROLES.bookForCustomer },
   { href: ROUTES.cages, label: "Chuồng", icon: "grid", roles: ROUTE_ROLES.cages },
