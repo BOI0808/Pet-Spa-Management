@@ -275,57 +275,67 @@ public sealed class AccountRepository(
     public async Task<Guid> ActivateWalkInAccountAsync(
         Guid customerId, string password, string? email, CancellationToken ct = default)
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+
+        var connection = db.Database.GetDbConnection();
+        if (connection.State != ConnectionState.Open)
+            await connection.OpenAsync(ct);
+
+        await using (var command = connection.CreateCommand())
+        {
+            command.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
+            command.CommandText = "SELECT 1 FROM \"Customer\" WHERE \"CustomerId\" = @id FOR UPDATE";
+
+            var parameter = command.CreateParameter();
+            parameter.ParameterName = "@id";
+            parameter.Value = customerId;
+            command.Parameters.Add(parameter);
+
+            if (await command.ExecuteScalarAsync(ct) is null)
+                throw new BusinessException(ErrorCodes.NotFound);
+        }
+
+        var customer = await db.Set<Customer>().FirstOrDefaultAsync(c => c.CustomerId == customerId, ct)
+            ?? throw new BusinessException(ErrorCodes.NotFound);
+
+        if (customer.UserId is not null)
+            throw new BusinessException(ErrorCodes.CustomerAlreadyHasAccount);
+
+        var user = new AppUser
+        {
+            Id = Guid.NewGuid(),
+            UserName = customer.Phone,
+            Role = UserRole.Customer,
+            IsActive = true
+        };
+
+        IdentityResult result;
         try
         {
-            await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            result = await userManager.CreateAsync(user, password);
+        }
+        catch (DbUpdateException ex) when (IsUniqueViolation(ex))
+        {
+            throw new BusinessException(ErrorCodes.DuplicateContact);
+        }
 
-            var connection = db.Database.GetDbConnection();
-            if (connection.State != ConnectionState.Open)
-                await connection.OpenAsync(ct);
+        if (!result.Succeeded) throw ToBusinessException(result);
 
-            await using (var command = connection.CreateCommand())
-            {
-                command.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
-                command.CommandText = "SELECT 1 FROM \"Customer\" WHERE \"CustomerId\" = @id FOR UPDATE";
+        customer.UserId = user.Id;
+        if (email is not null)
+            customer.Email = email;
 
-                var parameter = command.CreateParameter();
-                parameter.ParameterName = "@id";
-                parameter.Value = customerId;
-                command.Parameters.Add(parameter);
-
-                if (await command.ExecuteScalarAsync(ct) is null)
-                    throw new BusinessException(ErrorCodes.NotFound);
-            }
-
-            var customer = await db.Set<Customer>().FirstOrDefaultAsync(c => c.CustomerId == customerId, ct)
-                ?? throw new BusinessException(ErrorCodes.NotFound);
-
-            if (customer.UserId is not null)
-                throw new BusinessException(ErrorCodes.CustomerAlreadyHasAccount);
-
-            var user = new AppUser
-            {
-                Id = Guid.NewGuid(),
-                UserName = customer.Phone,
-                Role = UserRole.Customer,
-                IsActive = true
-            };
-
-            var result = await userManager.CreateAsync(user, password);
-            if (!result.Succeeded) throw ToBusinessException(result);
-
-            customer.UserId = user.Id;
-            if (email is not null)
-                customer.Email = email;
-
+        try
+        {
             await db.SaveChangesAsync(ct);
-            await transaction.CommitAsync(ct);
-            return user.Id;
         }
         catch (DbUpdateException ex) when (IsUniqueViolation(ex))
         {
             throw new BusinessException(ErrorCodes.CustomerAlreadyHasAccount);
         }
+
+        await transaction.CommitAsync(ct);
+        return user.Id;
     }
 
     private async Task<CustomerAccountLockState> LockAndGetAccountStateAsync(Guid customerId, CancellationToken ct)

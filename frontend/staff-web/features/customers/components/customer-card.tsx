@@ -161,11 +161,13 @@ export function CustomerCard({ customer }: { customer: Customer }) {
         <h3 className="mb-3">Thú cưng</h3>
         <CustomerPets customer={customer} onSelect={selectCustomer} />
       </div>
-      <ActivateAccountDialog
-        open={activatingAccount}
-        customer={customer}
-        onClose={() => setActivatingAccount(false)}
-      />
+      {activatingAccount && (
+        <ActivateAccountDialog
+          open
+          customer={customer}
+          onClose={() => setActivatingAccount(false)}
+        />
+      )}
     </Card>
   );
 }
