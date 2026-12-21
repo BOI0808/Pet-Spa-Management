@@ -141,7 +141,6 @@ function DashboardContent({ now }: { now: number }) {
           icon="clipboard-pending"
           label="Chờ xác nhận"
           value={isPendingPending ? kpiValueFallback : (pendingTotal ?? kpiValueFallback)}
-          accent={pendingTotal !== undefined && pendingTotal > 0}
           href={ROUTES.pending}
           note={
             isPendingPending

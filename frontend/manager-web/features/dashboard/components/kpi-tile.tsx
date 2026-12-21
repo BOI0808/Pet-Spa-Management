@@ -7,23 +7,19 @@ type KpiTileProps = {
   label: string;
   value: ReactNode;
   note: ReactNode;
-  /** Thẻ nhấn mạnh (nền Apricot) cho việc cần Quản lý xử lý. */
-  accent?: boolean;
   /** Bấm thẻ để mở màn chi tiết của số liệu. */
   href: string;
 };
 
-/** Thẻ số liệu của MW-02 vùng 2 (`.kpi`, `.kpi.accent` của ui-demo). */
-export function KpiTile({ icon, label, value, note, accent = false, href }: KpiTileProps) {
+/** Thẻ số liệu của MW-02 vùng 2. */
+export function KpiTile({ icon, label, value, note, href }: KpiTileProps) {
   return (
     <Link
       href={href}
-      className={`flex flex-col gap-1.5 rounded-[14px] border px-5 py-[18px] ${
-        accent ? "border-[#EBCF97] bg-white shadow-[inset_0_3px_0_var(--color-apricot)]" : "border-line bg-white hover:border-line-strong"
-      }`}
+      className="flex flex-col gap-1.5 rounded-[14px] border border-line bg-white px-5 py-[18px] hover:border-line-strong"
     >
       <span className="flex items-center gap-2 text-[13px] text-muted">
-        <Icon name={icon} className={`size-[18px] ${accent ? "text-warning" : "text-muted"}`} />
+        <Icon name={icon} className="size-[18px]" />
         {label}
       </span>
       <span className="text-[32px] font-semibold leading-[38px] tracking-[-0.025em] tabular-nums">{value}</span>
