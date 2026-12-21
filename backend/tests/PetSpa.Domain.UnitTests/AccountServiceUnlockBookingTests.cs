@@ -83,6 +83,10 @@ public class AccountServiceUnlockBookingTests
 
         public Task UnlockAccountAsync(Guid customerId, CancellationToken ct = default) =>
             throw new NotImplementedException();
+
+        public Task<Guid> ActivateWalkInAccountAsync(
+            Guid customerId, string password, string? email, CancellationToken ct = default) =>
+            throw new NotImplementedException();
     }
 
     private sealed class FakeAutoCancelRepository : IAutoCancelRepository

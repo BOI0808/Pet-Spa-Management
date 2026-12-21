@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { PetAvatar } from "@/components/domain/pet-avatar";
 import { ErrorAlert } from "@/components/feedback/error-alert";
 import { Icon } from "@/components/icons";
@@ -16,6 +17,7 @@ import { SIZE_GROUP_LABELS, SPECIES_LABELS } from "@/lib/labels";
 import { usePets } from "@/lib/queries/pets";
 import { bookForCustomerRoute, petCreateRoute, petEditRoute } from "@/lib/routes";
 import { setServingCustomer, useServingCustomer, type ServingCustomer } from "@/lib/serving-customer";
+import { ActivateAccountDialog } from "./activate-account-dialog";
 
 /**
  * Thông tin khách đang phục vụ khi chọn một thẻ khách. Giữ nhãn vãng lai nếu chính khách này vừa được ghi nhận ở SW-04
@@ -90,6 +92,7 @@ function CustomerPets({ customer, onSelect }: { customer: Customer; onSelect: ()
 export function CustomerCard({ customer }: { customer: Customer }) {
   const router = useRouter();
   const servingCustomer = useServingCustomer();
+  const [activatingAccount, setActivatingAccount] = useState(false);
 
   // Mọi thao tác trên thẻ đặt khách này làm khách đang phục vụ trước khi chuyển màn (UI-Screens SW-04, Hành vi).
   const selectCustomer = () => setServingCustomer(toServingCustomer(customer, servingCustomer));
@@ -104,6 +107,8 @@ export function CustomerCard({ customer }: { customer: Customer }) {
     router.push(bookForCustomerRoute({ customerId: customer.customerId }));
   };
 
+  const isWalkIn = customer.hasAccount === false;
+
   return (
     <Card>
       <div className="p-5">
@@ -112,6 +117,8 @@ export function CustomerCard({ customer }: { customer: Customer }) {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="break-words">{customer.fullName}</h2>
+              {customer.hasAccount === true && <Tag tone="default">Có tài khoản</Tag>}
+              {isWalkIn && <Tag tone="walkin">Khách vãng lai</Tag>}
               {customer.isBookingLocked ? (
                 <Tag tone="lock">Bị khóa tự đặt lịch</Tag>
               ) : (
@@ -131,8 +138,14 @@ export function CustomerCard({ customer }: { customer: Customer }) {
               )}
             </div>
           </div>
-          {/* Màn hẹp: hai nút xuống dòng riêng, chia đôi bề rộng, để tên khách không bị bóp. */}
-          <div className="flex gap-2 max-[640px]:w-full max-[640px]:*:flex-1">
+          {/* Màn hẹp: các nút xuống dòng riêng, để tên khách không bị bóp. */}
+          <div className="flex flex-wrap gap-2 max-[640px]:w-full max-[640px]:*:flex-1">
+            {isWalkIn && (
+              <Button onClick={() => setActivatingAccount(true)}>
+                <Icon name="user-plus" />
+                Kích hoạt tài khoản
+              </Button>
+            )}
             <Button onClick={addPet}>
               <Icon name="plus" />
               Thêm thú cưng
@@ -148,6 +161,13 @@ export function CustomerCard({ customer }: { customer: Customer }) {
         <h3 className="mb-3">Thú cưng</h3>
         <CustomerPets customer={customer} onSelect={selectCustomer} />
       </div>
+      {activatingAccount && (
+        <ActivateAccountDialog
+          open
+          customer={customer}
+          onClose={() => setActivatingAccount(false)}
+        />
+      )}
     </Card>
   );
 }

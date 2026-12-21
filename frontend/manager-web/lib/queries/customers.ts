@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  activateWalkInAccount,
   getCustomer,
   listCustomers,
   lockCustomerAccount,
@@ -7,7 +8,7 @@ import {
   unlockCustomerBooking,
 } from "@/lib/api/endpoints/customers";
 import type { ApiError } from "@/lib/api/errors";
-import type { CustomerListParams } from "@/lib/api/types";
+import type { ActivateWalkInAccountRequest, CustomerListParams } from "@/lib/api/types";
 
 /** 20 dòng mỗi trang (Quan-ly-khach-hang/03 MW-09 vùng 6). */
 export const CUSTOMER_LIST_PAGE_SIZE = 20;
@@ -68,4 +69,13 @@ export function useUnlockCustomerAccount() {
  */
 export function useUnlockCustomerBooking() {
   return useMutation({ mutationFn: unlockCustomerBooking, ...useInvalidateCustomers() });
+}
+
+/** POST /customers/{id}/account – kích hoạt tài khoản cho khách vãng lai. */
+export function useActivateWalkInAccount() {
+  return useMutation({
+    mutationFn: ({ customerId, body }: { customerId: string; body: ActivateWalkInAccountRequest }) =>
+      activateWalkInAccount(customerId, body),
+    ...useInvalidateCustomers(),
+  });
 }

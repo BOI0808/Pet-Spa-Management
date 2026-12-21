@@ -304,6 +304,33 @@ paths:
         '409':
           description: "CUSTOMER_NOT_LOCKED — khách không bị khóa quyền tự đặt lịch."
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/ProblemDetails' } } }
+  /customers/{id}/account:
+    post:
+      tags: ["Khách hàng"]
+      operationId: activateWalkInAccount
+      summary: Kích hoạt tài khoản đăng nhập cho khách vãng lai
+      description: "Tạo AppUser (Role = Customer, UserName = Customer.Phone) và liên kết vào hồ sơ khách vãng lai hiện có, giữ nguyên CustomerId, thú cưng và lịch sử hẹn."
+      x-roles: [LT, QL]
+      parameters:
+        - { $ref: '#/components/parameters/CustomerId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ActivateWalkInAccountRequest' }
+      responses:
+        '201':
+          description: Đã kích hoạt tài khoản.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActivateWalkInAccountResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: "CUSTOMER_ALREADY_HAS_ACCOUNT — hồ sơ khách hàng đã được liên kết với tài khoản đăng nhập."
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/ProblemDetails' } } }
   # ───────────── Thú cưng ─────────────
   /pets:
     post:
@@ -1918,6 +1945,17 @@ components:
       required: [customerId]
       properties:
         customerId: { type: string, format: uuid }
+    ActivateWalkInAccountRequest:
+      type: object
+      required: [password]
+      properties:
+        password: { type: string, minLength: 6 }
+        email: { type: string, maxLength: 150, format: email, nullable: true }
+    ActivateWalkInAccountResponse:
+      type: object
+      required: [userId]
+      properties:
+        userId: { type: string, format: uuid }
     # ── Thú cưng ──
     Pet:
       type: object

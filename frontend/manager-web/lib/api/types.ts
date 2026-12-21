@@ -232,6 +232,17 @@ export type LockCustomerAccountResult = {
   upcomingAppointmentCount: number;
 };
 
+/** Body của POST /customers/{id}/account: kích hoạt tài khoản cho khách vãng lai. */
+export type ActivateWalkInAccountRequest = {
+  password: string;
+  email?: string | null;
+};
+
+/** Phản hồi 201 của POST /customers/{id}/account. */
+export type ActivateWalkInAccountResult = {
+  userId: string;
+};
+
 // ── Nhân viên (FR-STF-01 → 03) ──
 
 /** Một nhân viên trong `items` của GET /staff (gồm cả người đã vô hiệu hóa). Chưa có ngày tạo, ngày vô hiệu hóa (UI-Screens G-09). */

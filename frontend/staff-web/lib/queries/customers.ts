@@ -1,5 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createWalkInCustomer, listCustomers, type CustomerSearchParams } from "@/lib/api/endpoints/customers";
+import {
+  activateWalkInAccount,
+  createWalkInCustomer,
+  listCustomers,
+  type CustomerSearchParams,
+} from "@/lib/api/endpoints/customers";
+import { toApiError } from "@/lib/api/errors";
+import type { ActivateWalkInAccountRequest } from "@/lib/api/types";
 
 export const customerKeys = {
   all: ["customers"] as const,
@@ -21,5 +28,19 @@ export function useCreateWalkInCustomer() {
     mutationFn: createWalkInCustomer,
     // Lần tìm lại số này phải thấy khách vừa ghi nhận.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: customerKeys.all }),
+  });
+}
+
+export function useActivateWalkInAccount() {
+  const queryClient = useQueryClient();
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: customerKeys.all });
+  return useMutation({
+    mutationFn: ({ customerId, body }: { customerId: string; body: ActivateWalkInAccountRequest }) =>
+      activateWalkInAccount(customerId, body),
+    onSuccess: invalidate,
+    onError: (error) => {
+      const { status } = toApiError(error);
+      if (status === 404 || status === 409) return invalidate();
+    },
   });
 }

@@ -15,14 +15,22 @@ type CustomerDetailHeaderProps = {
   onLockAccount?: () => void;
   /** Mở MW-09·D3 “Mở khóa tài khoản?”. Không truyền thì không hiện nút. */
   onUnlockAccount?: () => void;
+  /** Mở hộp thoại kích hoạt tài khoản cho khách vãng lai. Không truyền thì không hiện nút. */
+  onActivateAccount?: () => void;
 };
 
 /**
  * MW-14 vùng 2, 3: avatar lớn, họ tên, tag tình trạng, số điện thoại, email, “Khách từ”; nút khóa / mở khóa tài khoản bên phải
- * (khách vãng lai không có). Tài khoản bị khóa: avatar xám và cảnh báo đỏ ghi thời điểm, lý do khóa.
+ * (khách vãng lai có nút kích hoạt tài khoản). Tài khoản bị khóa: avatar xám và cảnh báo đỏ ghi thời điểm, lý do khóa.
  */
-export function CustomerDetailHeader({ customer, onLockAccount, onUnlockAccount }: CustomerDetailHeaderProps) {
+export function CustomerDetailHeader({
+  customer,
+  onLockAccount,
+  onUnlockAccount,
+  onActivateAccount,
+}: CustomerDetailHeaderProps) {
   const isLocked = customer.accountStatus === "Locked";
+  const isWalkIn = customer.accountStatus === "NoAccount";
   const action =
     customer.accountStatus === "Active" && onLockAccount ? (
       <Button variant="danger" onClick={onLockAccount}>
@@ -33,6 +41,11 @@ export function CustomerDetailHeader({ customer, onLockAccount, onUnlockAccount 
       <Button onClick={onUnlockAccount}>
         <Icon name="unlock" />
         Mở khóa tài khoản
+      </Button>
+    ) : isWalkIn && onActivateAccount ? (
+      <Button variant="primary" onClick={onActivateAccount}>
+        <Icon name="user-plus" />
+        Kích hoạt tài khoản
       </Button>
     ) : null;
 

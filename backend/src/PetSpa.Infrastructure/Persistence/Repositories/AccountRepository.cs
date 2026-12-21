@@ -22,8 +22,20 @@ public sealed class AccountRepository(
     public async Task<Guid> CreateCustomerAccountAsync(
         string phone, string fullName, string? email, string password, CancellationToken ct = default)
     {
-        if (await db.Set<Customer>().AnyAsync(c => c.Phone == phone, ct))
+        var existingCustomer = await db.Set<Customer>().AsNoTracking()
+            .Where(c => c.Phone == phone)
+            .Select(c => new { c.UserId })
+            .FirstOrDefaultAsync(ct);
+
+        if (existingCustomer is not null)
+        {
+            if (existingCustomer.UserId is null)
+                throw new BusinessException(
+                    ErrorCodes.DuplicateContact,
+                    "Số điện thoại này đã có hồ sơ khách vãng lai tại cửa hàng. Vui lòng liên hệ lễ tân để kích hoạt tài khoản.");
+
             throw new BusinessException(ErrorCodes.DuplicateContact);
+        }
 
         var user = new AppUser { Id = Guid.NewGuid(), UserName = phone, Role = UserRole.Customer };
 
@@ -168,7 +180,7 @@ public sealed class AccountRepository(
         var items = await query
             .OrderBy(c => c.FullName).ThenBy(c => c.CustomerId)
             .Skip((page - 1) * pageSize).Take(pageSize)
-            .Select(c => new CustomerSummary(c.CustomerId, c.FullName, c.Phone, c.Email, c.IsBookingLocked))
+            .Select(c => new CustomerSummary(c.CustomerId, c.FullName, c.Phone, c.Email, c.IsBookingLocked, c.UserId != null))
             .ToListAsync(ct);
 
         return new PagedResult<CustomerSummary>(items, page, pageSize, total);
@@ -258,6 +270,72 @@ public sealed class AccountRepository(
                 .SetProperty(c => c.AccountLockReason, (string?)null), ct);
 
         await transaction.CommitAsync(ct);
+    }
+
+    public async Task<Guid> ActivateWalkInAccountAsync(
+        Guid customerId, string password, string? email, CancellationToken ct = default)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+
+        var connection = db.Database.GetDbConnection();
+        if (connection.State != ConnectionState.Open)
+            await connection.OpenAsync(ct);
+
+        await using (var command = connection.CreateCommand())
+        {
+            command.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
+            command.CommandText = "SELECT 1 FROM \"Customer\" WHERE \"CustomerId\" = @id FOR UPDATE";
+
+            var parameter = command.CreateParameter();
+            parameter.ParameterName = "@id";
+            parameter.Value = customerId;
+            command.Parameters.Add(parameter);
+
+            if (await command.ExecuteScalarAsync(ct) is null)
+                throw new BusinessException(ErrorCodes.NotFound);
+        }
+
+        var customer = await db.Set<Customer>().FirstOrDefaultAsync(c => c.CustomerId == customerId, ct)
+            ?? throw new BusinessException(ErrorCodes.NotFound);
+
+        if (customer.UserId is not null)
+            throw new BusinessException(ErrorCodes.CustomerAlreadyHasAccount);
+
+        var user = new AppUser
+        {
+            Id = Guid.NewGuid(),
+            UserName = customer.Phone,
+            Role = UserRole.Customer,
+            IsActive = true
+        };
+
+        IdentityResult result;
+        try
+        {
+            result = await userManager.CreateAsync(user, password);
+        }
+        catch (DbUpdateException ex) when (IsUniqueViolation(ex))
+        {
+            throw new BusinessException(ErrorCodes.DuplicateContact);
+        }
+
+        if (!result.Succeeded) throw ToBusinessException(result);
+
+        customer.UserId = user.Id;
+        if (email is not null)
+            customer.Email = email;
+
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (IsUniqueViolation(ex))
+        {
+            throw new BusinessException(ErrorCodes.CustomerAlreadyHasAccount);
+        }
+
+        await transaction.CommitAsync(ct);
+        return user.Id;
     }
 
     private async Task<CustomerAccountLockState> LockAndGetAccountStateAsync(Guid customerId, CancellationToken ct)

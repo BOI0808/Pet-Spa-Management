@@ -146,6 +146,25 @@ public sealed class AccountService(
         logger.LogInformation("CustomerAccountUnlocked {CustomerId} by {ManagerUserId}", customerId, managerUserId);
     }
 
+    // Lễ tân hoặc quản lý kích hoạt tài khoản đăng nhập cho hồ sơ khách vãng lai (UserId = null),
+    // giữ nguyên CustomerId, thú cưng và toàn bộ lịch sử hẹn.
+    public async Task<Guid> ActivateWalkInAccountAsync(
+        Guid customerId, string password, string? email, Guid actorUserId, CancellationToken ct = default)
+    {
+        var state = await accounts.GetAccountLockStateAsync(customerId, ct)
+            ?? throw new BusinessException(ErrorCodes.NotFound);
+
+        if (state.HasAccount)
+            throw new BusinessException(ErrorCodes.CustomerAlreadyHasAccount);
+
+        var userId = await accounts.ActivateWalkInAccountAsync(
+            customerId, password, NormalizeEmail(email), ct);
+        logger.LogInformation(
+            "WalkInAccountActivated {CustomerId} {UserId} by {ActorUserId}",
+            customerId, userId, actorUserId);
+        return userId;
+    }
+
     private static string ValidateLockReason(string? reason)
     {
         if (string.IsNullOrWhiteSpace(reason))

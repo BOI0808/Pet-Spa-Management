@@ -19,6 +19,7 @@ import { CustomerDetailHeader } from "../components/customer-detail/customer-det
 import { CustomerPetsCard } from "../components/customer-detail/customer-pets-card";
 import { CustomerRecentAppointmentsCard } from "../components/customer-detail/customer-recent-appointments-card";
 import { CustomerStatTiles } from "../components/customer-detail/customer-stat-tiles";
+import { ActivateAccountDialog } from "../components/activate-account-dialog";
 import { LockAccountDialog } from "../components/lock-account-dialog";
 import { UnlockAccountDialog } from "../components/unlock-account-dialog";
 import { UnlockBookingDialog } from "../components/unlock-booking-dialog";
@@ -64,6 +65,7 @@ export function CustomerDetailScreen() {
   const [unlockingBooking, setUnlockingBooking] = useState(false);
   const [lockingAccount, setLockingAccount] = useState(false);
   const [unlockingAccount, setUnlockingAccount] = useState(false);
+  const [activatingAccount, setActivatingAccount] = useState(false);
 
   // Đường dẫn trên cùng như `.crumb` của ui-demo: “Khách hàng › <tên>”; quay về MW-09 giữ nguyên bộ lọc.
   const backLink = (
@@ -86,6 +88,7 @@ export function CustomerDetailScreen() {
             customer={customer}
             onLockAccount={() => setLockingAccount(true)}
             onUnlockAccount={() => setUnlockingAccount(true)}
+            onActivateAccount={() => setActivatingAccount(true)}
           />
           <CustomerStatTiles stats={customer.stats} />
           <div className={splitClass}>
@@ -107,6 +110,7 @@ export function CustomerDetailScreen() {
             />
           )}
           {unlockingAccount && <UnlockAccountDialog customer={customer} onClose={() => setUnlockingAccount(false)} />}
+          {activatingAccount && <ActivateAccountDialog customer={customer} onClose={() => setActivatingAccount(false)} />}
         </>
       ) : query.isError ? (
         isForbiddenError(query.error) ? (

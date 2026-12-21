@@ -29,3 +29,7 @@ public sealed class ListCustomersQuery
 public sealed record LockAccountRequest(string? Reason);
 
 public sealed record LockAccountResponse(int UpcomingAppointmentCount);
+
+public sealed record ActivateWalkInAccountRequest(string Password, string? Email = null);
+
+public sealed record ActivateWalkInAccountResponse(Guid UserId);

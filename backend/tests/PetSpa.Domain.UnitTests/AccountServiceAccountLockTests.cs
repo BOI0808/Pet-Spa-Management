@@ -41,6 +41,8 @@ public class AccountServiceAccountLockTests
         public int UpcomingAppointments { get; set; }
         public int LockCallCount { get; private set; }
         public int UnlockCallCount { get; private set; }
+        public int ActivateCallCount { get; private set; }
+        public string? LastActivatedEmail { get; private set; }
         public string? LastLockReason { get; private set; }
         public DateTimeOffset? LastLockedAt { get; private set; }
         public TaskCompletionSource? BothReadGate { get; set; }
@@ -98,6 +100,24 @@ public class AccountServiceAccountLockTests
                 AccountState = AccountState with { IsActive = true };
                 UnlockCallCount++;
                 return Task.CompletedTask;
+            }
+        }
+
+        public Task<Guid> ActivateWalkInAccountAsync(
+            Guid customerId, string password, string? email, CancellationToken ct = default)
+        {
+            lock (gate)
+            {
+                if (AccountState is null)
+                    throw new BusinessException(ErrorCodes.NotFound);
+                if (AccountState.HasAccount)
+                    throw new BusinessException(ErrorCodes.CustomerAlreadyHasAccount);
+
+                var userId = Guid.NewGuid();
+                AccountState = AccountState with { UserId = userId, IsActive = true };
+                ActivateCallCount++;
+                LastActivatedEmail = email;
+                return Task.FromResult(userId);
             }
         }
 
@@ -396,5 +416,83 @@ public class AccountServiceAccountLockTests
         var failed = Assert.Single(results, r => !r.Success);
         Assert.Equal(ErrorCodes.AccountNotLocked, failed.Error?.Code);
         Assert.Equal(1, accounts.UnlockCallCount);
+    }
+
+    [Fact]
+    public async Task ActivateWalkInAccountAsync_WalkInCustomer_ActivatesTrimsEmailAndLogsWithoutPassword()
+    {
+        var accounts = new FakeAccountRepository
+        {
+            AccountState = new CustomerAccountLockState(CustomerId, null, false)
+        };
+        var logger = new RecordingLogger<AccountService>();
+        var service = new AccountService(accounts, new StubAutoCancelRepository(), logger);
+        const string password = "Password@123";
+
+        var userId = await service.ActivateWalkInAccountAsync(
+            CustomerId, password, "  walkin@petspa.vn  ", ManagerUserId);
+
+        Assert.NotEqual(Guid.Empty, userId);
+        Assert.Equal(1, accounts.ActivateCallCount);
+        Assert.Equal("walkin@petspa.vn", accounts.LastActivatedEmail);
+        Assert.True(accounts.AccountState!.HasAccount);
+        Assert.True(accounts.AccountState.IsActive);
+
+        var entry = Assert.Single(logger.Entries);
+        Assert.Equal(LogLevel.Information, entry.Level);
+        Assert.Contains("WalkInAccountActivated", entry.Message);
+        Assert.DoesNotContain(password, entry.Message);
+    }
+
+    [Fact]
+    public async Task ActivateWalkInAccountAsync_CustomerNotFound_ThrowsNotFound()
+    {
+        var accounts = new FakeAccountRepository { AccountState = null };
+        var service = new AccountService(accounts, new StubAutoCancelRepository(), new RecordingLogger<AccountService>());
+
+        var ex = await Assert.ThrowsAsync<BusinessException>(
+            () => service.ActivateWalkInAccountAsync(CustomerId, "Password@123", null, ManagerUserId));
+
+        Assert.Equal(ErrorCodes.NotFound, ex.Code);
+        Assert.Equal(0, accounts.ActivateCallCount);
+    }
+
+    [Fact]
+    public async Task ActivateWalkInAccountAsync_AlreadyHasAccount_ThrowsCustomerAlreadyHasAccount()
+    {
+        var accounts = new FakeAccountRepository
+        {
+            AccountState = new CustomerAccountLockState(CustomerId, CustomerUserId, true)
+        };
+        var service = new AccountService(accounts, new StubAutoCancelRepository(), new RecordingLogger<AccountService>());
+
+        var ex = await Assert.ThrowsAsync<BusinessException>(
+            () => service.ActivateWalkInAccountAsync(CustomerId, "Password@123", null, ManagerUserId));
+
+        Assert.Equal(ErrorCodes.CustomerAlreadyHasAccount, ex.Code);
+        Assert.Equal(0, accounts.ActivateCallCount);
+    }
+
+    [Fact]
+    public async Task ActivateWalkInAccountAsync_ConcurrentActors_OneSucceedsAndOneGetsAlreadyHasAccount()
+    {
+        var accounts = new FakeAccountRepository
+        {
+            AccountState = new CustomerAccountLockState(CustomerId, null, false),
+            BothReadGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+        };
+        var service = new AccountService(accounts, new StubAutoCancelRepository(), new RecordingLogger<AccountService>());
+
+        var task1 = service.ActivateWalkInAccountAsync(CustomerId, "Password@123", null, ManagerUserId);
+        var task2 = service.ActivateWalkInAccountAsync(CustomerId, "Password@123", null, Guid.NewGuid());
+
+        var results = await Task.WhenAll(
+            task1.ContinueWith(t => (Success: t.IsCompletedSuccessfully, Error: t.Exception?.InnerException as BusinessException)),
+            task2.ContinueWith(t => (Success: t.IsCompletedSuccessfully, Error: t.Exception?.InnerException as BusinessException)));
+
+        Assert.Single(results, r => r.Success);
+        var failed = Assert.Single(results, r => !r.Success);
+        Assert.Equal(ErrorCodes.CustomerAlreadyHasAccount, failed.Error?.Code);
+        Assert.Equal(1, accounts.ActivateCallCount);
     }
 }
