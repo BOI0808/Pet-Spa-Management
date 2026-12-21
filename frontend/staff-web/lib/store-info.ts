@@ -1,16 +1,11 @@
-// Thông tin tĩnh của cửa hàng, không phải secret (UI-Screens G-16). Cùng chỗ với customer-web (lib/store-info.ts).
-// Tài khoản ngân hàng lấy theo ui-demo SW-09 để minh họa, nhóm cần chốt tài khoản thật.
+// Tài khoản nhận chuyển khoản tại quầy (SW-09, G-16).
 export const STORE_BANK = {
   bankName: "Vietcombank",
   /** Mã BIN ngân hàng theo chuẩn VietQR (Vietcombank = 970436). */
   bankBin: "970436",
-  accountNumber: "0071000686868",
+  accountNumber: "1049473590",
+  accountHolder: "TRINH QUANG GIANG",
 } as const;
-
-/** “0071000686868” → “0071 0006 86868” như ui-demo. Chỉ để hiển thị. */
-export function formatAccountNumber(accountNumber: string) {
-  return accountNumber.replace(/^(\d{4})(\d{4})(\d+)$/, "$1 $2 $3");
-}
 
 /**
  * Ảnh mã VietQR của tài khoản cửa hàng kèm số tiền và nội dung (img.vietqr.io, Vinh chốt ở thẻ 128). Web không có thư viện
