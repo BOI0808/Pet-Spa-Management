@@ -42,7 +42,7 @@ Kiểm tra trước khi tạo PR: `npm run lint`, `npx tsc --noEmit` và `npm ru
 | `lib/time.ts` | Ngày giờ theo múi giờ cửa hàng `Asia/Ho_Chi_Minh` (giống customer-web) |
 | `lib/image-resize.ts` | Thu nhỏ ảnh trước khi tải lên (cạnh dài 1600px, JPEG 0,8) |
 | `lib/number-input.ts` | Đọc số tiền người dùng nhập (“250.000”) – chép từ manager-web |
-| `lib/store-info.ts` | Tài khoản ngân hàng cửa hàng và ảnh mã VietQR cho SW-09 (G-16; giá trị minh họa, nhóm cần chốt) |
+| `lib/store-info.ts` | Thông tin tài khoản nhận chuyển khoản tại quầy và mã VietQR theo từng khoản cần thu cho SW-09 (G-16) |
 | `lib/serving-customer.ts` | Khách đang phục vụ (SW-04 → SW-05, SW-06) |
 | `lib/routes.ts` | Đường dẫn các màn hình SW-01 → SW-15 |
 | `lib/staff-role.ts` | Vai trò nhân viên: lễ tân, nhân viên spa |
