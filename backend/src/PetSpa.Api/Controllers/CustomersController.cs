@@ -87,4 +87,16 @@ public sealed class CustomersController(AccountService accountService) : Control
         await accountService.UnlockAccountAsync(id, User.ToCurrentUser().UserId, ct);
         return NoContent();
     }
+
+    [HttpPost("{id}/account")]
+    [Authorize(Policy = AuthorizationPolicies.ReceptionistOrManager)]
+    [EndpointSummary("Kích hoạt tài khoản cho khách vãng lai")]
+    [EndpointDescription("Lễ tân hoặc quản lý tạo AppUser (Role = Customer, UserName = Customer.Phone) và liên kết vào hồ sơ khách vãng lai hiện có, giữ nguyên CustomerId, thú cưng và lịch sử hẹn. Không tìm thấy trả 404 NOT_FOUND; khách đã có tài khoản trả 409 CUSTOMER_ALREADY_HAS_ACCOUNT; mật khẩu không đạt yêu cầu trả 400 VALIDATION_ERROR. Thành công trả 201.")]
+    public async Task<IActionResult> ActivateWalkInAccount(
+        Guid id, [FromBody] ActivateWalkInAccountRequest request, CancellationToken ct)
+    {
+        var userId = await accountService.ActivateWalkInAccountAsync(
+            id, request.Password, request.Email, User.ToCurrentUser().UserId, ct);
+        return StatusCode(StatusCodes.Status201Created, new ActivateWalkInAccountResponse(userId));
+    }
 }

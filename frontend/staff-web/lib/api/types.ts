@@ -51,6 +51,7 @@ export type Customer = {
   phone: string;
   email?: string | null;
   isBookingLocked: boolean;
+  hasAccount?: boolean;
 };
 
 export type CustomerPage = Page<Customer>;
@@ -59,6 +60,14 @@ export type CustomerPage = Page<Customer>;
 export type WalkInRequest = { fullName: string; phone: string };
 
 export type WalkInCreated = { customerId: string };
+
+/** Body của POST /customers/{id}/account: kích hoạt tài khoản cho khách vãng lai. */
+export type ActivateWalkInAccountRequest = {
+  password: string;
+  email?: string | null;
+};
+
+export type ActivateWalkInAccountResult = { userId: string };
 
 // ── Thú cưng (SW-05) – giống customer-web ──
 export type Pet = {

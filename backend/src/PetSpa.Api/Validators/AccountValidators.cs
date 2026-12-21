@@ -64,3 +64,17 @@ public sealed class LockAccountRequestValidator : AbstractValidator<LockAccountR
             .WithMessage("Lý do khóa tài khoản phải từ 5 đến 500 ký tự.");
     }
 }
+
+public sealed class ActivateWalkInAccountRequestValidator : AbstractValidator<ActivateWalkInAccountRequest>
+{
+    public ActivateWalkInAccountRequestValidator()
+    {
+        RuleFor(x => x.Password)
+            .NotEmpty().WithMessage("Vui lòng nhập mật khẩu.");
+
+        RuleFor(x => x.Email)
+            .MaximumLength(150).WithMessage("Email tối đa 150 ký tự.")
+            .EmailAddress().WithMessage("Email không đúng định dạng.")
+            .When(x => !string.IsNullOrWhiteSpace(x.Email));
+    }
+}
