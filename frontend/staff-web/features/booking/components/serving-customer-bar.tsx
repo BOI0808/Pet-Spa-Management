@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { Tag } from "@/components/ui/tag";
@@ -19,7 +20,8 @@ export function ServingCustomerBar({ customer }: { customer: ServingCustomer }) 
         <div className="text-[13px] tabular-nums text-muted">{formatPhone(customer.phone)}</div>
       </div>
       {customer.isWalkIn && <Tag tone="walkin">Khách vãng lai</Tag>}
-      <ButtonLink href={ROUTES.customers} variant="ghost" size="sm">
+      <ButtonLink href={ROUTES.customers} variant="secondary" className="ml-auto border-lagoon! max-[420px]:w-full">
+        <Icon name="swap" />
         Đổi khách
       </ButtonLink>
     </div>

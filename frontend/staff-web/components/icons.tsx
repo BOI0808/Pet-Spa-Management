@@ -37,6 +37,7 @@ const ICON_PATHS = {
     </>
   ),
   "bed-out": <path d="M2 6v15M2 11h18a2 2 0 0 1 2 2v8M2 18h20M6 11v7M11 5h10m-3-3 3 3-3 3" />,
+  swap: <path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16" />,
   users: (
     <>
       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
