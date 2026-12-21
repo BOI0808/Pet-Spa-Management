@@ -42,6 +42,7 @@ internal static class ErrorCatalog
         [ErrorCodes.StaffOutOfShift] = new(StatusCodes.Status409Conflict, "Nhân viên ngoài ca", "Nhân viên được chọn không có ca làm trong khoảng thời gian này."),
         [ErrorCodes.CustomerNotLocked] = new(StatusCodes.Status409Conflict, "Khách hàng không bị khóa", "Khách hàng này hiện không bị khóa quyền tự đặt lịch."),
         [ErrorCodes.CustomerNoAccount] = new(StatusCodes.Status409Conflict, "Khách hàng không có tài khoản", "Khách vãng lai không có tài khoản đăng nhập để khóa hoặc mở khóa."),
+        [ErrorCodes.CustomerAlreadyHasAccount] = new(StatusCodes.Status409Conflict, "Khách hàng đã có tài khoản", "Hồ sơ khách hàng này đã được liên kết với tài khoản đăng nhập."),
         [ErrorCodes.AccountAlreadyLocked] = new(StatusCodes.Status409Conflict, "Tài khoản đã bị khóa", "Tài khoản của khách hàng này đã bị khóa trước đó."),
         [ErrorCodes.AccountNotLocked] = new(StatusCodes.Status409Conflict, "Tài khoản không bị khóa", "Tài khoản của khách hàng này đang hoạt động."),
         [ErrorCodes.DuplicateCageCode] = new(StatusCodes.Status409Conflict, "Mã chuồng đã tồn tại", "Vui lòng nhập mã chuồng khác."),

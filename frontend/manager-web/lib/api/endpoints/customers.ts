@@ -1,5 +1,12 @@
 import { apiClient } from "@/lib/api/client";
-import type { CustomerDetail, CustomerListParams, CustomerPage, LockCustomerAccountResult } from "@/lib/api/types";
+import type {
+  ActivateWalkInAccountRequest,
+  ActivateWalkInAccountResult,
+  CustomerDetail,
+  CustomerListParams,
+  CustomerPage,
+  LockCustomerAccountResult,
+} from "@/lib/api/types";
 
 /**
  * GET /customers của Quản lý – FR-ACC-05 (Quan-ly-khach-hang/02 mục 3.1). Toàn bộ khách, lọc theo tìm kiếm, tình trạng tài khoản,
@@ -42,4 +49,13 @@ export async function lockCustomerAccount(customerId: string, reason: string) {
  */
 export async function unlockCustomerAccount(customerId: string) {
   await apiClient.post(`/customers/${customerId}/unlock-account`);
+}
+
+/**
+ * POST /customers/{id}/account – Lễ tân hoặc Quản lý kích hoạt tài khoản cho khách vãng lai.
+ * Giữ nguyên CustomerId, thú cưng và lịch sử hẹn. 201; không có khách → 404; đã có tài khoản → 409 CUSTOMER_ALREADY_HAS_ACCOUNT.
+ */
+export async function activateWalkInAccount(customerId: string, body: ActivateWalkInAccountRequest) {
+  const { data } = await apiClient.post<ActivateWalkInAccountResult>(`/customers/${customerId}/account`, body);
+  return data;
 }

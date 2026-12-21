@@ -165,7 +165,7 @@ export function PendingScreen() {
             />
           ) : (
             <EmptyState
-              icon="clipboard"
+              icon="clipboard-pending"
               title={`Không có lịch ${filter === "all" ? "" : APPOINTMENT_TYPE_LABELS[filter].toLocaleLowerCase("vi-VN")} chờ xác nhận`}
               description="Chọn “Tất cả” để xem các lịch còn lại."
             />

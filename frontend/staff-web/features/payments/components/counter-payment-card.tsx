@@ -24,7 +24,7 @@ import { PAYMENT_METHOD_LABELS, SIZE_GROUP_LABELS, SPECIES_LABELS } from "@/lib/
 import { useHotelPricing } from "@/lib/queries/hotel";
 import { useRecordCounterPayment } from "@/lib/queries/payments";
 import { useServices } from "@/lib/queries/services";
-import { formatAccountNumber, STORE_BANK, vietQrImageUrl } from "@/lib/store-info";
+import { STORE_BANK, vietQrImageUrl } from "@/lib/store-info";
 import { getStoreToday, toStoreDate, toStoreTime } from "@/lib/time";
 import { findPricing, nightsOf } from "@/features/appointments/appointments";
 import {
@@ -307,8 +307,9 @@ export function CounterPaymentCard({ appointment, pet, payment }: CounterPayment
               <div className="flex w-full min-w-0 flex-col gap-3">
                 <div>
                   <KeyValue label="Ngân hàng">{STORE_BANK.bankName}</KeyValue>
+                  <KeyValue label="Chủ tài khoản">{STORE_BANK.accountHolder}</KeyValue>
                   <KeyValue label="Số tài khoản">
-                    <span className="tabular-nums">{formatAccountNumber(STORE_BANK.accountNumber)}</span>
+                    <span className="tabular-nums">{STORE_BANK.accountNumber}</span>
                   </KeyValue>
                   <KeyValue label="Nội dung">{content}</KeyValue>
                 </div>

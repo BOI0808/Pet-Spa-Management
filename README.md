@@ -8,18 +8,18 @@ Gồm một backend ASP.NET Core Web API (Clean Architecture) và 3 Web Next.js:
 
 ## 1. Tài liệu kỹ thuật bàn giao
 
-Cập nhật ngày 07/12/2026 (ID 181 – WBS 1.9.2), đối chiếu với mã nguồn nhánh `develop` tại commit `02fe540`.
+Cập nhật CR-07 ngày 20/12/2026, đối chiếu mã nguồn `main` tại `934d5bd`. Phần ghi nhận bàn giao ngày 07/12 trong từng tài liệu dùng mốc `02fe540`.
 
 | Tài liệu | Đường dẫn | Nội dung |
 | --- | --- | --- |
-| Requirements | [`backend/docs/requirements/Requirements_Business_Analysis_v2.md`](backend/docs/requirements/Requirements_Business_Analysis_v2.md) | Nghiệp vụ, 27 BR, 61 FR, yêu cầu phi chức năng, bảo mật, rủi ro. Phần 8: trạng thái yêu cầu khi bàn giao. |
-| Use Case | [`backend/docs/requirements/Usecase.md`](backend/docs/requirements/Usecase.md) | 36 use case, actor, luồng cơ bản và ngoại lệ. |
-| SDS (System Analysis & UI Design v1.3) | [`backend/docs/requirements/System_Analysis_UI_Design_v1.3.md`](backend/docs/requirements/System_Analysis_UI_Design_v1.3.md) | Thiết kế kiến trúc, dữ liệu, API, lớp, tuần tự, trạng thái, giao diện, cấu hình. Phần VIII: hiện trạng khi bàn giao. |
-| Technical Architecture | [`backend/docs/architecture/Backend-Architecture.md`](backend/docs/architecture/Backend-Architecture.md) | Tầng, port/adapter, quy tắc nghiệp vụ theo tầng, bảo mật, đồng thời, tác vụ nền, tích hợp, triển khai. Mục 15: hiện trạng khi bàn giao. |
+| Requirements | [`backend/docs/requirements/Requirements_Business_Analysis_v2.md`](backend/docs/requirements/Requirements_Business_Analysis_v2.md) | Nghiệp vụ, 28 BR, 66 FR, yêu cầu phi chức năng, bảo mật, rủi ro. Phần 8: trạng thái yêu cầu khi bàn giao. |
+| Use Case | [`backend/docs/requirements/Usecase.md`](backend/docs/requirements/Usecase.md) | 36 use case nền và luồng quản lý khách hàng theo CR-07, actor, luồng cơ bản và ngoại lệ. |
+| SDS (System Analysis & UI Design v1.3) | [`backend/docs/requirements/System_Analysis_UI_Design_v1.3.md`](backend/docs/requirements/System_Analysis_UI_Design_v1.3.md) | Thiết kế kiến trúc, dữ liệu, API, lớp, tuần tự, trạng thái, giao diện, cấu hình. Phần VIII ghi nhận bàn giao, phần IX bổ sung CR-07. |
+| Technical Architecture | [`backend/docs/architecture/Backend-Architecture.md`](backend/docs/architecture/Backend-Architecture.md) | Tầng, port/adapter, quy tắc nghiệp vụ theo tầng, bảo mật, đồng thời, tác vụ nền, tích hợp, triển khai. Mục 15 ghi nhận bàn giao, mục 16 bổ sung CR-07. |
 | Quy ước backend | [`backend/docs/architecture/Backend-Conventions.md`](backend/docs/architecture/Backend-Conventions.md) | Quy ước mã nguồn, lỗi, giao dịch, kiểm thử. |
 | Thiết kế CSDL | [`backend/docs/database/DatabaseDesign.md`](backend/docs/database/DatabaseDesign.md) | Bảng, ràng buộc, chỉ mục. |
 | Phân quyền | [`backend/docs/security/Authorization.md`](backend/docs/security/Authorization.md) | Ma trận vai trò, sở hữu dữ liệu theo endpoint. |
-| Tài liệu API | [`backend/docs/api/openapi.yaml`](backend/docs/api/openapi.yaml), [`backend/docs/api/API-Notes.md`](backend/docs/api/API-Notes.md) | OpenAPI 3.0.3 (64 operation, 60 đã hiện thực); quy ước, quy tắc theo luồng, mã lỗi. Swagger UI chạy kèm backend ở môi trường Development. |
+| Tài liệu API | [`backend/docs/api/openapi.yaml`](backend/docs/api/openapi.yaml), [`backend/docs/api/API-Notes.md`](backend/docs/api/API-Notes.md) | OpenAPI 3.0.3 (bản 1.2.0, 67 operation, 63 route đã có trong controller); quy ước, quy tắc theo luồng, mã lỗi. Swagger UI chạy kèm backend ở môi trường Development. |
 | Kiểm thử API | [`backend/docs/api`](backend/docs/api) | Bộ Postman `Pet-Spa-Management-API.postman_collection.json` và báo cáo: hồi quy, business rule, xử lý đồng thời. |
 | Ma trận truy vết | [`backend/docs/requirements/Traceability-Matrix.md`](backend/docs/requirements/Traceability-Matrix.md) | FR → BR → UC → màn hình → API → controller → kiểm thử; BR → FR; màn hình → đường dẫn; endpoint → vai trò; các điểm thiết kế chưa hiện thực. |
 | Thiết kế 3 Web | [`frontend/docs/design`](frontend/docs/design) | Design System, Frontend Architecture, Frontend Conventions, UI-Screens (từng màn CW/SW/MW), User-Flows, wireframes. |
@@ -27,7 +27,8 @@ Cập nhật ngày 07/12/2026 (ID 181 – WBS 1.9.2), đối chiếu với mã n
 
 ### Hiện trạng tóm tắt
 
-- 59/61 FR của Requirements đạt; FR-ACC-03 và FR-PAY-03 hiện thực một phần.
+- Tại mốc 07/12, 59/61 FR nền đã hiện thực. FR-ACC-03 và FR-PAY-03 còn một phần.
+- CR-07 bổ sung FR-ACC-05 đến FR-ACC-09 và BR-28. Cần đối chiếu số lần vắng mặt trên danh sách, bộ lọc khách có tài khoản và giới hạn 10 lịch ở chi tiết. Folder Postman 13 có ca thử, chưa có báo cáo chạy CR-07.
 - Chưa hiện thực: cấu hình tham số trên giao diện (`GET/PUT /config`, MW-13), cổng MoMo, `GET /health`, màn lịch làm việc MW-12 (API đã có), màn hồ sơ cá nhân SW-15 và MW-11 (API đã có).
 - Chi tiết: Traceability-Matrix mục 7.
 
@@ -58,7 +59,7 @@ frontend/
 
 ### 3.1 Backend
 
-Yêu cầu: .NET SDK 9, một CSDL PostgreSQL có extension `btree_gist` (Supabase đã có sẵn).
+Yêu cầu: .NET SDK 9, một CSDL PostgreSQL có extension `btree_gist` và `unaccent` (Supabase đã có sẵn).
 
 1. Đặt biến môi trường theo `backend/.env.example` (backend không tự đọc tệp `.env`; chạy local thì đặt trong biến môi trường của máy hoặc `launchSettings.json`, không đặt secret trong tệp được commit). Tối thiểu: `ConnectionStrings__Default`, `Jwt__SigningKey`, `Cors__AllowedOrigins`; lần đầu thêm `Seed__ManagerUserName`, `Seed__ManagerPassword` để tạo tài khoản Quản lý.
 2. Tạo bảng bằng migration EF Core (backend không tự chạy migration khi khởi động):

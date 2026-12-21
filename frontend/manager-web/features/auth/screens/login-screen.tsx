@@ -92,9 +92,9 @@ export function LoginScreen() {
           <span className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-white">
             <PawLogo className="size-[18px] fill-lagoon" />
           </span>
-          <span>
+          <span className="font-display">
             Spa thú cưng
-            <small className="block text-[11px] font-medium leading-[14px] text-[#9DBDB7]">Web quản lý</small>
+            <small className="block font-sans text-[11px] font-medium leading-[14px] text-[#9DBDB7]">Web quản lý</small>
           </span>
         </div>
         <h2 className="relative mt-auto max-w-[480px] text-[38px] font-semibold leading-[46px] tracking-[-0.028em]">

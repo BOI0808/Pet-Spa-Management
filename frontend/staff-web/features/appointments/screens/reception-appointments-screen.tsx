@@ -156,7 +156,6 @@ export function ReceptionAppointmentsScreen() {
               <Input
                 id="appointment-date"
                 type="date"
-                prefixIcon="calendar"
                 value={date}
                 onChange={(event) => changeDate(event.target.value)}
               />

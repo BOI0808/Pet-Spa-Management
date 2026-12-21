@@ -1,5 +1,8 @@
 # Use Case – Hệ thống quản lý spa thú cưng
 
+> **CR-07 · 20/12/2026 · `main` `934d5bd`**
+> Nhóm UC-01 của SRS SE214 bao quát BP-01. Trong tài liệu này UC-01 là đăng ký. Phần mở rộng BP-01 sau UC-04 dùng mã FR đã duyệt để tránh trùng mã UC.
+
 **Nguồn:** *Requirements & Business Analysis v2* (**Req**), *System Analysis & UI Design v1.3* (**SA**), *Thiết kế cơ sở dữ liệu* (**DB**). Khi Req và SA khác nhau thì theo SA (DB cũng theo SA).
 Mã UC giữ nguyên như SA và DB. Mã FR, BR, BP, X lấy nguyên từ tài liệu nguồn.
 
@@ -12,7 +15,7 @@ Mã UC giữ nguyên như SA và DB. Mã FR, BR, BP, X lấy nguyên từ tài l
 | KH | Khách hàng | Chủ thú cưng có tài khoản; tự đặt lịch, quản lý thú cưng của mình (BR-16). | Web khách hàng |
 | LT | Lễ tân | Tiếp đón khách; đặt lịch thay, tiếp nhận, ghi cân nặng, trả thú cưng lưu trú, thu tiền tại quầy. Không cập nhật tiến độ spa, không phân công. | Web nhân viên |
 | NVS | Nhân viên spa | Thực hiện dịch vụ, tải ảnh trước/sau; chỉ thấy lịch hẹn được phân công. | Web nhân viên |
-| QL | Quản lý | Điều hành cửa hàng; quyết định cuối cùng về nhân viên phụ trách (BR-10) và gán chuồng (FR-HTL-05). | Web quản lý |
+| QL | Quản lý | Điều hành cửa hàng, quản lý khách hàng theo BR-28 và quyết định cuối cùng về nhân viên phụ trách (BR-10) và gán chuồng (FR-HTL-05). | Web quản lý |
 | HT | Hệ thống | Tác vụ nền, không giao diện: tính mốc giờ còn chỗ, đề xuất nhân viên/chuồng, tự hủy vắng mặt, khóa tự đặt lịch, hết hạn xác nhận chi phí, tạo thông báo. | — |
 | CTT | Cổng thanh toán | VNPAY/MoMo (sandbox), hệ thống ngoài; gọi webhook báo kết quả. | — |
 
@@ -42,6 +45,9 @@ rectangle "Hệ thống quản lý spa thú cưng" {
     usecase "UC-02\nĐăng nhập" as UC02
     usecase "UC-03\nCập nhật thông tin cá nhân" as UC03
     usecase "UC-04\nGhi nhận khách vãng lai" as UC04
+    usecase "FR-ACC-05/06\nDanh sách và tìm kiếm" as CRList
+    usecase "FR-ACC-07\nChi tiết khách hàng" as CRDetail
+    usecase "FR-ACC-08/09\nKhóa và mở tài khoản" as CRLock
   }
   package "Hồ sơ thú cưng (BP-02)" {
     usecase "UC-05\nTạo hồ sơ thú cưng" as UC05
@@ -135,6 +141,9 @@ NVS --> UC25
 NVS --> UC34
 
 QL --> UC02
+QL --> CRList
+QL --> CRDetail
+QL --> CRLock
 QL --> UC06
 QL --> UC08
 QL --> UC09
@@ -189,9 +198,10 @@ Quan hệ include/extend chỉ vẽ khi luồng của UC nêu rõ UC kia:
 | Mã | Tên use case | Actor | BP | FR |
 | --- | --- | --- | --- | --- |
 | UC-01 | Đăng ký tài khoản | KH | BP-01 | FR-ACC-01 |
-| UC-02 | Đăng nhập | KH, LT, NVS, QL | BP-01 | FR-ACC-02; Req 5.2 |
+| UC-02 | Đăng nhập | KH, LT, NVS, QL | BP-01 | FR-ACC-02, BR-28, Req 5.2 |
 | UC-03 | Cập nhật thông tin cá nhân | KH | BP-01 | FR-ACC-03 |
 | UC-04 | Ghi nhận khách vãng lai | LT | BP-01 | FR-ACC-04 |
+| BP-01 mở rộng | Danh sách, tìm kiếm, chi tiết và quản lý trạng thái tài khoản khách | QL | BP-01 | FR-ACC-05 → FR-ACC-09 |
 | UC-05 | Tạo hồ sơ thú cưng | KH, LT | BP-02 | FR-PET-01, FR-PET-04 |
 | UC-06 | Xem và cập nhật hồ sơ thú cưng | KH, LT, NVS, QL | BP-02 | FR-PET-02, FR-PET-04 |
 | UC-07 | Gỡ bỏ hồ sơ thú cưng | KH | BP-02 | FR-PET-03 |
@@ -247,7 +257,7 @@ Ghi chú: sau dấu “;” là actor phụ (HT, CTT). **Phủ FR:** 59 FR của
 | Mục | Nội dung |
 | --- | --- |
 | Actor | KH, LT, NVS, QL |
-| Tham chiếu | FR-ACC-02; Req 5.2 |
+| Tham chiếu | FR-ACC-02, BR-28, Req 5.2 |
 | Tiền điều kiện | Tài khoản tồn tại và đang hoạt động (IsActive = true). |
 | Hậu điều kiện | Phiên hợp lệ: access token (UserId, Role = Customer/Staff/Manager) và refresh token (lưu dạng băm). |
 | Luồng cơ bản | 1. Nhập thông tin xác thực.<br>2. Backend xác thực bằng ASP.NET Core Identity.<br>3. Backend cấp access token JWT thời hạn ngắn và refresh token; vai trò LT/NVS do backend lấy từ dữ liệu nhân viên.<br>4. Web điều hướng vào màn hình đúng vai trò. |
@@ -274,6 +284,19 @@ Ghi chú: sau dấu “;” là actor phụ (HT, CTT). **Phủ FR:** 59 FR của
 | Hậu điều kiện | Có bản ghi Customer (UserId = NULL), không có thông tin đăng nhập. |
 | Luồng cơ bản | 1. Tìm khách theo thông tin liên hệ.<br>2. Chưa có → nhập họ tên, thông tin liên hệ.<br>3. Hệ thống lưu khách vãng lai.<br>4. Chuyển sang tạo hồ sơ thú cưng (UC-05) hoặc đặt lịch thay (UC-10, UC-28). |
 | Luồng ngoại lệ | Thông tin liên hệ đã thuộc khách hiện có → từ chối tạo trùng, yêu cầu chọn khách hiện có. |
+
+### BP-01 mở rộng – Quản lý khách hàng theo CR-07
+
+**Tác nhân và phạm vi.** Quản lý đã đăng nhập. Các thao tác đọc áp dụng cả khách vãng lai. Khóa hoặc mở tài khoản chỉ áp dụng cho khách có tài khoản theo BR-28.
+
+1. QL mở MW12, xem khách theo trang, tìm theo tên, SĐT hoặc email, kết hợp bộ lọc và chọn khách (FR-ACC-05, 06). Không có kết quả thì xóa lọc hoặc đổi từ khóa.
+2. MW13 hiển thị thông tin liên hệ, quyền đặt lịch, tình trạng tài khoản, thú cưng và các lịch gần nhất (FR-ACC-07). Không sửa hồ sơ của khách.
+3. Khi khách đang hoạt động, QL nhập lý do dài 5–500 ký tự và xác nhận khóa (FR-ACC-08). Hệ thống vô hiệu hóa tài khoản, lưu lý do và thời điểm, thu hồi refresh token. QL nhận số lịch sắp tới. Các lịch vẫn giữ nguyên.
+4. Khi tài khoản bị khóa, QL xác nhận mở khóa (FR-ACC-09). Khách đăng nhập lại. Nếu bị khóa tự đặt lịch, thực hiện UC-22 riêng khi đủ điều kiện.
+
+**Ngoại lệ.** Hủy xác nhận thì không gửi lệnh. Lý do không hợp lệ trả 400. Sai vai trò trả 403. Không tìm thấy khách trả 404. Khách vãng lai hoặc trạng thái đã thay đổi trả 409. Khi xung đột, đọc lại hồ sơ trước khi thao tác tiếp.
+
+**Truy vết.** MW12 và MW13 là mã trong bộ CR-07. Xem [ma trận truy vết](Traceability-Matrix.md) về các điểm chưa đạt và mã màn hình của bộ thiết kế nền.
 
 ### UC-05 – Tạo hồ sơ thú cưng
 

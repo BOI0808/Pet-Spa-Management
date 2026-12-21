@@ -1,5 +1,8 @@
 # Backend Architecture – Hệ thống quản lý spa thú cưng
 
+> **CR-07 · 20/12/2026 · `main` `934d5bd`**
+> Phần 16 mô tả quản lý khách hàng. Phần 15 giữ số liệu tại thời điểm bàn giao 07/12 trước CR-07.
+
 Kiến trúc backend ASP.NET Core Web API · Phiên bản 1.1 · Ngày lập: 15/10/2026 · Cập nhật bàn giao: 07/12/2026 (ID 181 – WBS 1.9.2)
 
 > **Bản 1.1 (bàn giao):** đối chiếu với mã nguồn nhánh `develop` tại commit `02fe540`. Cấu trúc solution (3.6) ghi theo mã nguồn thật; hiện trạng từng hạng mục và các điểm thiết kế chưa hiện thực tổng hợp ở mục 15. Các mục khác giữ nguyên nội dung thiết kế, chỗ nào khác mã nguồn có ghi chú "Hiện trạng".
@@ -131,7 +134,7 @@ Nhóm theo SA 3.1; phân bổ use case theo BP của SA 2.2 (Đề xuất – t�
 
 | Nhóm | Trách nhiệm | Use case | Quy tắc chính |
 | --- | --- | --- | --- |
-| Auth | Đăng ký, đăng nhập, làm mới/thu hồi token, tài khoản cá nhân, ghi nhận khách vãng lai. | UC-01 → UC-04 | BR-01, BR-16 |
+| Auth và Accounts | Đăng ký, đăng nhập, token, hồ sơ, khách vãng lai, tra cứu và khóa tài khoản khách hàng. | UC-01 → UC-04, BP-01 mở rộng | BR-01, BR-15, BR-16, BR-28 |
 | Pet / Catalog / Staff / Config | Hồ sơ thú cưng; danh mục dịch vụ; chuồng và giá lưu trú; nhân viên; tham số cấu hình. | UC-05 → UC-09, UC-26, UC-27, UC-36 | BR-11, BR-12, BR-19, BR-22, BR-25, BR-27 |
 | Booking / Slot | Mốc giờ còn chỗ; đặt lịch spa/lưu trú; xem lịch hẹn và lịch sử; khóa/gỡ khóa tự đặt lịch; khách tự đổi/hủy, quản lý đổi/hủy. | UC-10, UC-11, UC-14, UC-15, UC-22, UC-28 | BR-02, BR-08, BR-13, BR-15, BR-18, BR-26 |
 | Assignment / Lifecycle / Shift | Đề xuất và xác nhận nhân viên/chuồng; từ chối; tiếp nhận, đối chiếu cân nặng, xác nhận chi phí mới; thực hiện, ảnh minh chứng, hoàn tất; trả thú cưng; tình trạng chuồng; ca làm; tự hủy vắng mặt. | UC-12, UC-13, UC-16 → UC-21, UC-29 → UC-33, UC-35 | BR-04, BR-05, BR-06, BR-14, BR-20, BR-21, BR-23 |
@@ -356,7 +359,7 @@ BR-24 (hoàn tiền) nằm ngoài hệ thống; backend không có trạng thái
 | Access token | JWT ngắn hạn; claim UserId, Role (Customer, Staff, Manager). Thời hạn đề xuất 15 phút (`Jwt__AccessTokenMinutes`; Đề xuất – tài liệu này, R-01). |
 | Refresh token | Lưu băm (`RefreshToken.TokenHash`), thu hồi bằng `RevokedAt`; xoay vòng khi làm mới (Đề xuất). Thời hạn đề xuất 7 ngày (`Jwt__RefreshTokenDays`). Nếu một refresh token đã thu hồi bị gửi lại, thu hồi mọi refresh token của tài khoản đó (Đề xuất – tài liệu này). |
 | Mật khẩu | Băm bằng PasswordHasher của Identity; không bao giờ trả `PasswordHash` trong response. |
-| Tài khoản vô hiệu hóa | `IsActive = false`: từ chối đăng nhập và làm mới token; thu hồi các refresh token của tài khoản. Với access token đã cấp, mỗi request đã xác thực kiểm tra thêm `AppUser.IsActive` qua port danh tính và token; `false` → 401, để tài khoản mất quyền ngay (FR-STF-03) mà không chờ token hết hạn (Đề xuất – tài liệu này; một truy vấn theo khóa chính mỗi request là chấp nhận được ở quy mô một cửa hàng). |
+| Tài khoản vô hiệu hóa | Khi `IsActive=false`, đăng nhập và làm mới token trả 401. `OnTokenValidated` kiểm tra trạng thái ở mỗi yêu cầu, kể cả khi JWT chưa hết hạn (FR-STF-03, FR-ACC-08). |
 | Tạo tài khoản | Đăng ký luôn tạo Role = Customer. Tạo nhân viên luôn tạo Role = Staff kèm `StaffRole` (Receptionist hoặc SpaStaff) do quản lý chọn. Không có chức năng tạo tài khoản quản lý qua giao diện; tài khoản quản lý đầu tiên tạo bằng bước khởi tạo chạy khi triển khai (SA 7.2), đọc `Seed__ManagerUserName`, `Seed__ManagerPassword`; idempotent: không làm gì nếu đã có tài khoản Role = Manager; sau lần chạy đầu, gỡ hai biến này khỏi môi trường (Đề xuất – tài liệu này, R-02). |
 | Đăng nhập lỗi | 401, thông báo chung không nêu trường sai; ghi log (không ghi mật khẩu). |
 
@@ -533,7 +536,7 @@ Chi tiết cột, kiểu, ràng buộc: SA 4.2. Dưới đây là các điểm �
 | Nhóm | Route gốc | Vai trò |
 | --- | --- | --- |
 | Xác thực, tài khoản | `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/me` | Ẩn danh (đăng ký, đăng nhập, làm mới); còn lại đã đăng nhập |
-| Khách hàng | `/customers` | Lễ tân; quản lý (khách bị khóa) |
+| Khách hàng | `/customers` | LT tra cứu và tạo khách vãng lai. QL xem mọi khách, xem chi tiết và quản lý hai loại khóa. |
 | Thú cưng | `/pets` | Khách hàng, lễ tân, nhân viên spa (xem, lịch được phân công), quản lý (xem) |
 | Danh mục dịch vụ | `/services` | Đã đăng nhập (xem); quản lý (ghi) |
 | Đặt lịch, truy vấn lịch hẹn | `/spa/slots`, `/appointments/spa`, `/hotel/availability`, `/appointments/hotel`, `/appointments` | Khách hàng, lễ tân, nhân viên spa, quản lý (theo phạm vi) |
@@ -703,3 +706,16 @@ Các quyết định dưới đây là đề xuất của tài liệu này (D-01
 | Mã lỗi nghiệp vụ | 25 mã trong `ErrorCodes`, đều có trong SA 5.1.2 và `openapi.yaml` |
 | Unit test | 516 phương thức (`[Fact]` 444, `[Theory]` 72) trong 2 project test |
 | Postman | 12 folder, 822 request (`Pet-Spa-Management-API.postman_collection.json`) |
+
+## 16. Quản lý khách hàng theo CR-07
+
+| Thành phần | Trách nhiệm |
+| --- | --- |
+| `CustomersController` | Tách tra cứu SĐT của LT khỏi truy vấn quản trị của QL. Chỉ QL xem chi tiết, khóa, mở tài khoản và gỡ khóa tự đặt lịch. |
+| `AccountService` | Chuẩn hóa bộ lọc, ghép số liệu toàn cửa hàng, tính số lần vắng mặt trong khoảng cấu hình ở trang chi tiết, kiểm tra lý do và trạng thái khóa. |
+| `IAccountRepository` và `AccountRepository` | Chiếu kết quả theo vai trò. Tìm tên qua PostgreSQL `unaccent`. Khóa dòng và kiểm tra lại trạng thái trong giao dịch trước khi cập nhật người dùng và khách. |
+| `IIdentityTokenService` | Kiểm tra tài khoản đang hoạt động và thu hồi refresh token sau khi giao dịch khóa đã commit. |
+
+Khóa theo BR-28 giữ nguyên lịch, thanh toán, thú cưng và trạng thái BR-15. Nếu bước thu hồi token lỗi sau commit, trạng thái khóa đã được lưu. Trước khi thử lại cần đọc lại trạng thái. Yêu cầu khóa lặp lại sẽ trả 409. Sau khi mở tài khoản, khách vẫn cần QL gỡ khóa đặt lịch riêng nếu đã vượt ngưỡng vắng mặt.
+
+OpenAPI 1.2.0 có 67 operation, trong đó 63 khớp route của controller. Ba route mới là `GET /customers/{id}` và hai lệnh POST `lock-account`, `unlock-account`. `GET /customers` mở rộng trên route cũ. Xem [API mục 11](../api/API-Notes.md) và [các điểm chưa khớp với yêu cầu](../requirements/Traceability-Matrix.md).

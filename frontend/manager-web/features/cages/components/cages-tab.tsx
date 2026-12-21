@@ -90,7 +90,7 @@ export function CagesTab({ query, onAdd, onEdit }: CagesTabProps) {
       <Card>
         {items.length === 0 ? (
           <EmptyState
-            icon="grid"
+            icon="kennel"
             title="Chưa có chuồng nào"
             description="Thêm chuồng mới để tính vào sức chứa lưu trú."
             action={

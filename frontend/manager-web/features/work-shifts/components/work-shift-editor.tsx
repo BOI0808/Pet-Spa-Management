@@ -124,7 +124,7 @@ export function WorkShiftEditor({ staff, shift, startOn, onClose }: Props) {
       {shift && confirmDelete && (
         <ConfirmDialog
           title="Xóa ca làm?"
-          icon="x-circle"
+          icon="trash"
           tone="danger"
           confirmLabel="Xóa ca"
           loading={remove.isPending}

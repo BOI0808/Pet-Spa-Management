@@ -75,7 +75,7 @@ export function CageRow({ cage, today, onEdit }: CageRowProps) {
           Sửa
         </Button>
         {status === "free" && (
-          <Button variant="ghost" size="sm" onClick={() => handleSetActive(false)} loading={setStatus.isPending}>
+          <Button variant="danger" size="sm" onClick={() => handleSetActive(false)} loading={setStatus.isPending}>
             Ngừng sử dụng
           </Button>
         )}

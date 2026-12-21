@@ -7,7 +7,8 @@ public sealed record MeProfile(
     Guid UserId, string UserName, UserRole Role, StaffRole? StaffRole,
     string? FullName, string? Phone, string? Email);
 
-public sealed record CustomerSummary(Guid CustomerId, string FullName, string Phone, string? Email, bool IsBookingLocked);
+public sealed record CustomerSummary(
+    Guid CustomerId, string FullName, string Phone, string? Email, bool IsBookingLocked, bool HasAccount = false);
 
 public sealed record CustomerListFilter(
     string? Search,
@@ -131,4 +132,10 @@ public interface IAccountRepository
     Task<int> LockAccountAsync(Guid customerId, string reason, DateTimeOffset now, CancellationToken ct = default);
 
     Task UnlockAccountAsync(Guid customerId, CancellationToken ct = default);
+
+    // Kích hoạt tài khoản đăng nhập cho khách vãng lai (Customer.UserId = NULL) trong một giao dịch.
+    // Giữ nguyên CustomerId, thú cưng và lịch sử hẹn.
+    // Không tìm thấy -> NOT_FOUND; đã có tài khoản -> CUSTOMER_ALREADY_HAS_ACCOUNT; mật khẩu yếu -> VALIDATION_ERROR.
+    Task<Guid> ActivateWalkInAccountAsync(
+        Guid customerId, string password, string? email, CancellationToken ct = default);
 }

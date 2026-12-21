@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Pet-Spa API
-  version: 1.1.0
+  version: 1.2.0
   description: |
     API backend hệ thống quản lý spa thú cưng (ASP.NET Core Web API, JSON UTF-8).
     Căn cứ: System_Analysis_UI_Design v1.3 mục 5.1 (endpoint, request, response), Backend-Conventions 1.0, Authorization, Requirements v2, DatabaseDesign. Quy ước và điểm chưa chốt: xem API-Notes.md.
@@ -12,7 +12,9 @@ info:
     - `x-proposal: true`: nội dung đề xuất, chưa có trong SA 5.1, chờ nhóm duyệt.
     - `x-implemented: false`: operation có trong thiết kế nhưng chưa có trong mã nguồn khi bàn giao.
 
-    Bản 1.1.0 (bàn giao, 07/12/2026): đã đối chiếu với mã nguồn nhánh `develop` commit `02fe540` — 60/64 operation đã hiện thực, đúng method, đường dẫn và vai trò; 4 operation đánh dấu `x-implemented: false` (`GET/PUT /config`, `GET /health`, `POST /payments/ipn/momo`). Thanh toán trực tuyến hiện chỉ hỗ trợ `gateway = VNPAY`. Xem API-Notes.md mục "Hiện trạng khi bàn giao".
+    Bản 1.2.0 (CR-07, 20/12/2026) đối chiếu mã nguồn main 934d5bd.
+    Có 63 trong 67 operation có route tương ứng. GET và PUT /config, GET /health và POST /payments/ipn/momo chưa được triển khai.
+    Danh sách khách hàng trả dữ liệu theo vai trò. Khóa tài khoản (BR-28) độc lập với khóa quyền tự đặt lịch (BR-15).
     - Mọi endpoint có thể trả 500 (không lộ chi tiết nội bộ).
 servers:
   - url: /api/v1
@@ -67,7 +69,7 @@ paths:
       description: "Cấp access token và refresh token. Sai thông tin, tài khoản bị vô hiệu hóa (IsActive = false) đều trả 401, thông báo chung không nêu trường sai."
       security: []
       x-roles: [Ẩn danh]
-      x-fr: [FR-ACC-02]
+      x-fr: [FR-ACC-02, FR-ACC-08]
       requestBody:
         required: true
         content:
@@ -90,7 +92,7 @@ paths:
       description: "Xoay vòng: thu hồi refresh token cũ, cấp cặp token mới. Từ chối nếu token đã thu hồi, hết hạn hoặc tài khoản bị vô hiệu hóa. Token đã thu hồi bị gửi lại → thu hồi mọi refresh token của tài khoản."
       security: []
       x-roles: ["Ẩn danh (refresh token)"]
-      x-fr: ["Req. 5.2"]
+      x-fr: [FR-ACC-02, FR-ACC-08, "Req. 5.2"]
       requestBody:
         required: true
         content:
@@ -161,25 +163,104 @@ paths:
     get:
       tags: ["Khách hàng"]
       operationId: listCustomers
-      summary: Tìm khách theo thông tin liên hệ / xem khách bị khóa
-      description: "LT tìm khách theo `search`. QL chỉ xem danh sách khách bị khóa tự đặt lịch (FR-BOOK-07)."
-      x-roles: [LT, "QL (chỉ khách bị khóa)"]
-      x-fr: [FR-ACC-04, FR-BOOK-07]
+      summary: Tra cứu tại quầy hoặc xem danh sách quản trị
+      description: |
+        LT tìm theo số điện thoại và nhận CustomerPage. QL nhận ManagerCustomerPage gồm cả khách vãng lai.
+        QL có thể tìm theo tên không dấu, một phần số điện thoại hoặc email. Bộ lọc, sắp xếp và counts chỉ áp dụng cho QL.
+        total theo bộ lọc, counts theo toàn cửa hàng. Số lần vắng mặt trong cửa sổ theo dõi hiện chỉ có ở API chi tiết.
+      x-roles: [LT, QL]
+      x-fr: [FR-ACC-04, FR-ACC-05, FR-ACC-06, FR-BOOK-07]
       parameters:
-        - name: search
+        - { name: search, in: query, schema: { type: string }, description: "LT tra số điện thoại. QL tra tên, số điện thoại hoặc email." }
+        - name: accountStatus
           in: query
-          description: Thông tin liên hệ cần tìm.
-          schema: { type: string }
-        - { $ref: '#/components/parameters/Page' }
-        - { $ref: '#/components/parameters/PageSize' }
+          description: "Active và Locked dành cho khách có tài khoản. NoAccount là khách vãng lai."
+          schema: { $ref: '#/components/schemas/CustomerAccountStatus' }
+        - { name: bookingLocked, in: query, schema: { type: boolean }, description: Trạng thái khóa tự đặt lịch theo BR-15. }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [CreatedAtDesc, NameAsc, LastAppointmentDesc], default: CreatedAtDesc }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 1000000, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
       responses:
         '200':
-          description: Danh sách khách.
+          description: Kết quả phân trang theo vai trò người gọi.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/CustomerPage' }
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/CustomerPage'
+                  - $ref: '#/components/schemas/ManagerCustomerPage'
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /customers/{id}:
+    get:
+      tags: ["Khách hàng"]
+      operationId: getCustomerDetail
+      summary: Xem chi tiết một khách hàng, kể cả khách vãng lai
+      description: Trả cả thú cưng đã gỡ và tối đa 10 lịch hẹn theo thời điểm bắt đầu giảm dần.
+      x-roles: [QL]
+      x-fr: [FR-ACC-07]
+      parameters:
+        - { $ref: '#/components/parameters/CustomerId' }
+      responses:
+        '200':
+          description: Thông tin liên hệ, hai trạng thái khóa, thống kê, thú cưng và lịch hẹn.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerDetail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /customers/{id}/lock-account:
+    post:
+      tags: ["Khách hàng"]
+      operationId: lockCustomerAccount
+      summary: Khóa đăng nhập của khách có tài khoản
+      description: Vô hiệu hóa AppUser, lưu thời điểm và lý do khóa. Sau khi giao dịch hoàn tất, thu hồi refresh token. Giữ nguyên lịch hẹn và khóa tự đặt lịch.
+      x-roles: [QL]
+      x-fr: [FR-ACC-08, FR-ACC-02]
+      parameters:
+        - { $ref: '#/components/parameters/CustomerId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LockAccountRequest' }
+      responses:
+        '200':
+          description: Số lịch sắp tới của khách tại thời điểm khóa.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LockAccountResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: CUSTOMER_NO_ACCOUNT với khách vãng lai hoặc ACCOUNT_ALREADY_LOCKED nếu đã khóa.
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/ProblemDetails' } } }
+  /customers/{id}/unlock-account:
+    post:
+      tags: ["Khách hàng"]
+      operationId: unlockCustomerAccount
+      summary: Mở khóa đăng nhập và xóa thông tin khóa tài khoản
+      description: Không có request body. Giữ nguyên quyền tự đặt lịch và các refresh token đã thu hồi.
+      x-roles: [QL]
+      x-fr: [FR-ACC-09]
+      parameters:
+        - { $ref: '#/components/parameters/CustomerId' }
+      responses:
+        '204': { description: Mở khóa thành công. Không có nội dung phản hồi. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: CUSTOMER_NO_ACCOUNT với khách vãng lai hoặc ACCOUNT_NOT_LOCKED nếu đang hoạt động.
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/ProblemDetails' } } }
   /customers/walk-in:
     post:
       tags: ["Khách hàng"]
@@ -210,7 +291,7 @@ paths:
       tags: ["Khách hàng"]
       operationId: unlockBooking
       summary: Gỡ khóa quyền tự đặt lịch trực tuyến
-      description: Đặt IsBookingLocked = false (BR-15).
+      description: Đặt IsBookingLocked = false và xóa BookingLockedAt (BR-15). Giữ nguyên trạng thái đăng nhập (BR-28).
       x-roles: [QL]
       x-fr: [FR-BOOK-07]
       parameters:
@@ -221,7 +302,34 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: "CUSTOMER_NOT_LOCKED (đề xuất) — khách không ở trạng thái bị khóa."
+          description: "CUSTOMER_NOT_LOCKED — khách không bị khóa quyền tự đặt lịch."
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/ProblemDetails' } } }
+  /customers/{id}/account:
+    post:
+      tags: ["Khách hàng"]
+      operationId: activateWalkInAccount
+      summary: Kích hoạt tài khoản đăng nhập cho khách vãng lai
+      description: "Tạo AppUser (Role = Customer, UserName = Customer.Phone) và liên kết vào hồ sơ khách vãng lai hiện có, giữ nguyên CustomerId, thú cưng và lịch sử hẹn."
+      x-roles: [LT, QL]
+      parameters:
+        - { $ref: '#/components/parameters/CustomerId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ActivateWalkInAccountRequest' }
+      responses:
+        '201':
+          description: Đã kích hoạt tài khoản.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActivateWalkInAccountResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: "CUSTOMER_ALREADY_HAS_ACCOUNT — hồ sơ khách hàng đã được liên kết với tài khoản đăng nhập."
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/ProblemDetails' } } }
   # ───────────── Thú cưng ─────────────
   /pets:
@@ -1589,7 +1697,7 @@ components:
       type: string
       description: |
         Mã lỗi nghiệp vụ (SA 5.1.2). HTTP: 400 VALIDATION_ERROR · 401 UNAUTHENTICATED · 403 FORBIDDEN, BOOKING_LOCKED · 404 NOT_FOUND ·
-        409 DUPLICATE_CONTACT, SLOT_FULL, NO_CAPACITY, STAFF_CONFLICT, CAGE_CONFLICT, INVALID_TRANSITION, CHANGE_WINDOW_CLOSED, PHOTO_REQUIRED, SERVICES_INCOMPLETE, STAFF_COUNT_MISMATCH, SHIFT_OVERLAP, SHIFT_HAS_APPOINTMENTS, COST_CONFIRMATION_PENDING, PAYMENT_NOT_DUE, AMOUNT_MISMATCH, STAFF_OUT_OF_SHIFT, CUSTOMER_NOT_LOCKED, DUPLICATE_CAGE_CODE, COST_CONFIRMATION_EXPIRED (3 mã sau là đề xuất, cần thêm vào SA 5.1.2) · 429 RATE_LIMITED.
+        409 DUPLICATE_CONTACT, SLOT_FULL, NO_CAPACITY, STAFF_CONFLICT, CAGE_CONFLICT, INVALID_TRANSITION, CHANGE_WINDOW_CLOSED, PHOTO_REQUIRED, SERVICES_INCOMPLETE, STAFF_COUNT_MISMATCH, SHIFT_OVERLAP, SHIFT_HAS_APPOINTMENTS, COST_CONFIRMATION_PENDING, PAYMENT_NOT_DUE, AMOUNT_MISMATCH, STAFF_OUT_OF_SHIFT, CUSTOMER_NOT_LOCKED, DUPLICATE_CAGE_CODE, COST_CONFIRMATION_EXPIRED, CUSTOMER_NO_ACCOUNT, ACCOUNT_ALREADY_LOCKED, ACCOUNT_NOT_LOCKED · 429 RATE_LIMITED.
       enum:
         - VALIDATION_ERROR
         - UNAUTHENTICATED
@@ -1613,6 +1721,9 @@ components:
         - AMOUNT_MISMATCH
         - STAFF_OUT_OF_SHIFT
         - CUSTOMER_NOT_LOCKED
+        - CUSTOMER_NO_ACCOUNT
+        - ACCOUNT_ALREADY_LOCKED
+        - ACCOUNT_NOT_LOCKED
         - DUPLICATE_CAGE_CODE
         - COST_CONFIRMATION_EXPIRED
         - RATE_LIMITED
@@ -1680,7 +1791,7 @@ components:
       type: object
       required: [accessToken, refreshToken]
       properties:
-        accessToken: { type: string, description: JWT, mặc định 15 phút (Jwt__AccessTokenMinutes). }
+        accessToken: { type: string, description: "JWT, mặc định 15 phút (Jwt__AccessTokenMinutes)." }
         refreshToken: { type: string, description: Mặc định 7 ngày (Jwt__RefreshTokenDays); lưu băm ở backend. }
     RefreshRequest:
       type: object
@@ -1718,12 +1829,111 @@ components:
         email: { type: string, nullable: true }
         isBookingLocked: { type: boolean }
     CustomerPage:
+      description: Danh sách cho lễ tân.
+      not: { required: [counts] }
       allOf:
         - $ref: '#/components/schemas/PageInfo'
         - type: object
           required: [items]
           properties:
             items: { type: array, items: { $ref: '#/components/schemas/Customer' } }
+    CustomerAccountStatus:
+      type: string
+      enum: [Active, Locked, NoAccount]
+    ManagerCustomerPage:
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          required: [items, counts]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/CustomerListItem' } }
+            counts: { $ref: '#/components/schemas/CustomerCounts' }
+    CustomerCounts:
+      type: object
+      description: Tổng toàn cửa hàng. bookingLocked có thể trùng với các nhóm khác.
+      required: [all, active, locked, noAccount, bookingLocked]
+      properties:
+        all: { type: integer }
+        active: { type: integer }
+        locked: { type: integer }
+        noAccount: { type: integer }
+        bookingLocked: { type: integer }
+    CustomerListItem:
+      allOf:
+        - $ref: '#/components/schemas/Customer'
+        - type: object
+          required: [hasAccount, accountStatus, createdAt, petCount, appointmentCount, lastAppointmentAt]
+          properties:
+            hasAccount: { type: boolean }
+            accountStatus: { $ref: '#/components/schemas/CustomerAccountStatus' }
+            createdAt: { type: string, format: date-time }
+            petCount: { type: integer, description: Số thú cưng đang hoạt động. }
+            appointmentCount: { type: integer }
+            lastAppointmentAt: { type: string, format: date-time, nullable: true }
+    CustomerDetail:
+      allOf:
+        - $ref: '#/components/schemas/Customer'
+        - type: object
+          required: [createdAt, hasAccount, accountStatus, accountLockedAt, accountLockReason, bookingLockedAt, noShowCountInWindow, noShowWindowDays, stats, pets, recentAppointments]
+          properties:
+            createdAt: { type: string, format: date-time }
+            hasAccount: { type: boolean }
+            accountStatus: { $ref: '#/components/schemas/CustomerAccountStatus' }
+            accountLockedAt: { type: string, format: date-time, nullable: true }
+            accountLockReason: { type: string, maxLength: 500, nullable: true }
+            bookingLockedAt: { type: string, format: date-time, nullable: true }
+            noShowCountInWindow: { type: integer }
+            noShowWindowDays: { type: integer, description: Số ngày theo cấu hình NoShow.WindowDays. }
+            stats: { $ref: '#/components/schemas/CustomerStats' }
+            pets: { type: array, items: { $ref: '#/components/schemas/CustomerPetItem' } }
+            recentAppointments: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/CustomerAppointmentItem' } }
+    CustomerStats:
+      type: object
+      required: [totalAppointments, upcoming, completed, cancelled, noShowTotal, totalPaid]
+      properties:
+        totalAppointments: { type: integer }
+        upcoming: { type: integer }
+        completed: { type: integer }
+        cancelled: { type: integer }
+        noShowTotal: { type: integer, description: Tổng số lần vắng mặt trong toàn bộ lịch sử. }
+        totalPaid: { type: number }
+    CustomerPetItem:
+      type: object
+      required: [petId, name, species, breed, sizeGroup, weightKg, isActive]
+      properties:
+        petId: { type: string, format: uuid }
+        name: { type: string }
+        species: { $ref: '#/components/schemas/Species' }
+        breed: { type: string }
+        sizeGroup: { $ref: '#/components/schemas/SizeGroup' }
+        weightKg: { type: number }
+        isActive: { type: boolean }
+    CustomerAppointmentItem:
+      type: object
+      required: [appointmentId, type, petName, status, cancelReason, startAt, endAt]
+      properties:
+        appointmentId: { type: string, format: uuid }
+        type: { $ref: '#/components/schemas/AppointmentType' }
+        petName: { type: string }
+        status: { $ref: '#/components/schemas/AppointmentStatus' }
+        cancelReason: { type: string, nullable: true, enum: [CustomerCancelled, StoreUnable, CustomerBeyondDeadline, NoShow, CostNotConfirmed, null] }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+    LockAccountRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          description: Nhập lý do từ 5 đến 500 ký tự sau khi cắt khoảng trắng hai đầu.
+          minLength: 5
+          maxLength: 500
+          example: Khách yêu cầu tạm khóa tài khoản
+    LockAccountResponse:
+      type: object
+      required: [upcomingAppointmentCount]
+      properties:
+        upcomingAppointmentCount: { type: integer, minimum: 0 }
     WalkInRequest:
       type: object
       required: [fullName, phone]
@@ -1735,6 +1945,17 @@ components:
       required: [customerId]
       properties:
         customerId: { type: string, format: uuid }
+    ActivateWalkInAccountRequest:
+      type: object
+      required: [password]
+      properties:
+        password: { type: string, minLength: 6 }
+        email: { type: string, maxLength: 150, format: email, nullable: true }
+    ActivateWalkInAccountResponse:
+      type: object
+      required: [userId]
+      properties:
+        userId: { type: string, format: uuid }
     # ── Thú cưng ──
     Pet:
       type: object
@@ -2067,7 +2288,7 @@ components:
       required: [status]
       properties:
         status: { $ref: '#/components/schemas/AppointmentStatus' }
-        lateFee: { type: integer, description: Phí phạt trả muộn (VND), nếu có. }
+        lateFee: { type: integer, description: "Phí phạt trả muộn (VND), nếu có." }
     PhotoUploadRequest:
       type: object
       required: [kind, file]
@@ -2095,7 +2316,7 @@ components:
         paymentId: { type: string, format: uuid }
         appointmentId: { type: string, format: uuid }
         kind: { $ref: '#/components/schemas/PaymentKind' }
-        amount: { type: integer, minimum: 0, description: Số tiền phải trả (VND), do hệ thống tính. }
+        amount: { type: integer, minimum: 0, description: "Số tiền phải trả (VND), do hệ thống tính." }
         status: { $ref: '#/components/schemas/PaymentStatus' }
         method:
           allOf: [{ $ref: '#/components/schemas/PaymentMethod' }]

@@ -1,5 +1,8 @@
 # HỆ THỐNG QUẢN LÝ SPA THÚ CƯNG
 
+> **CR-07 · 20/12/2026 · `main` `934d5bd`**
+> Phạm vi SE214 gồm 12 BP, **66 FR và 28 BR**. Phần 8 ghi nhận mốc 07/12. Kết quả đối chiếu bổ sung nằm ở mục 8.4.
+
 *Requirements & Business Analysis*
 
 > Cập nhật bàn giao 07/12/2026 (ID 181 – WBS 1.9.2): thêm Phần 8 – trạng thái yêu cầu khi bàn giao, đối chiếu với mã nguồn. Phần 1 – 7 giữ nguyên.
@@ -38,8 +41,8 @@
 | Thanh toán trực tuyến | Khách hàng có tài khoản thanh toán qua cổng thanh toán (VNPAY/MoMo - bản sandbox) trên web, áp dụng cho lịch hẹn spa sau khi hoàn tất. |
 | Thông báo | Thông tin hệ thống gửi tới actor có tài khoản khi có thay đổi quan trọng về lịch hẹn (xác nhận, phân công, đổi trạng thái, hủy, yêu cầu xác nhận chi phí mới, thanh toán). |
 | Business Process (BP) | Một quy trình nghiệp vụ (BP-01 -> BP-12). |
-| Business Rule (BR) | Một quy tắc nghiệp vụ ràng buộc hệ thống (BR-01 -> BR-27). |
-| Functional Requirement (FR) | Một yêu cầu chức năng cụ thể, viết dạng “Hệ thống phải…” (61 FR). |
+| Business Rule (BR) | Một quy tắc nghiệp vụ ràng buộc hệ thống (BR-01 -> BR-28). |
+| Functional Requirement (FR) | Một yêu cầu chức năng cụ thể, viết dạng “Hệ thống phải…” (66 FR). |
 | Non-Functional Requirement (NFR) | Yêu cầu phi chức năng (bảo mật, toàn vẹn dữ liệu, độ tin cậy, hiệu năng...). |
 | Acceptance Criteria | Tiêu chí nghiệm thu của một FR, dùng để kiểm thử. |
 | Permission Matrix | Bảng thể hiện actor nào được phép thực hiện nhóm hành động nào. |
@@ -156,7 +159,7 @@ Nhân viên gồm 2 vai trò do quản lý thiết lập khi tạo tài khoản 
 
 - **Vai trò:** Người điều hành hoạt động của cửa hàng.
 - **Mục tiêu:** Đảm bảo cửa hàng vận hành hiệu quả, dịch vụ được cung cấp đúng, nhân viên và chuồng được sắp xếp hợp lý, lịch hẹn xử lý thông suốt.
-- **Trách nhiệm/hoạt động:** Quản lý danh mục dịch vụ (thêm, sửa, ngừng cung cấp); quản lý chuồng và giá lưu trú; quản lý danh sách/hồ sơ nhân viên (ở mức nghiệp vụ cơ bản, gồm vai trò lễ tân/nhân viên spa); xem và xử lý (xác nhận/từ chối) lịch hẹn; xem xét đề xuất nhân viên spa phù hợp từ hệ thống, xác nhận hoặc điều chỉnh nhân viên phụ trách; xác nhận lịch hẹn lưu trú và gán chuồng; giám sát tiến độ thực hiện dịch vụ toàn cửa hàng; xử lý thay đổi hoặc hủy lịch hẹn khi cần can thiệp; có thể trực tiếp cập nhật trạng thái thực hiện của một lịch hẹn khi cần (BR-05); ghi nhận thanh toán tại quầy; theo dõi tình hình thanh toán; gỡ khóa quyền tự đặt lịch trực tuyến cho khách hàng bị khóa do vi phạm chính sách vắng mặt, khi khách hàng liên hệ trực tiếp.
+- **Trách nhiệm/hoạt động:** Tra cứu khách và quản lý trạng thái tài khoản theo BR-28. Quản lý danh mục dịch vụ (thêm, sửa, ngừng cung cấp); quản lý chuồng và giá lưu trú; quản lý danh sách/hồ sơ nhân viên (ở mức nghiệp vụ cơ bản, gồm vai trò lễ tân/nhân viên spa); xem và xử lý (xác nhận/từ chối) lịch hẹn; xem xét đề xuất nhân viên spa phù hợp từ hệ thống, xác nhận hoặc điều chỉnh nhân viên phụ trách; xác nhận lịch hẹn lưu trú và gán chuồng; giám sát tiến độ thực hiện dịch vụ toàn cửa hàng; xử lý thay đổi hoặc hủy lịch hẹn khi cần can thiệp; có thể trực tiếp cập nhật trạng thái thực hiện của một lịch hẹn khi cần (BR-05); ghi nhận thanh toán tại quầy; theo dõi tình hình thanh toán; gỡ khóa quyền tự đặt lịch trực tuyến cho khách hàng bị khóa do vi phạm chính sách vắng mặt, khi khách hàng liên hệ trực tiếp.
 - **Lưu ý phạm vi:** Quản lý không thực hiện kế toán tổng hợp, quản lý lương, hay vận hành nhiều chi nhánh.
 - **Nền tảng:** Web quản lý.
 
@@ -250,7 +253,7 @@ Trạng thái lịch hẹn chỉ được chuyển đổi theo đúng trình t�
 
 ## 3.4. Quy tắc nghiệp vụ
 
-27 quy tắc nghiệp vụ (BR-01 -> BR-27) ràng buộc hệ thống trong toàn bộ tài liệu, được tham chiếu xuyên suốt Phần 4 và Phần 5:
+28 quy tắc nghiệp vụ (BR-01 -> BR-28) ràng buộc hệ thống trong toàn bộ tài liệu, được tham chiếu xuyên suốt Phần 4 và Phần 5:
 
 | **Mã** | **Quy tắc** |
 |---|---|
@@ -281,6 +284,7 @@ Trạng thái lịch hẹn chỉ được chuyển đổi theo đúng trình t�
 | BR-25 | Khi khách hàng gỡ hồ sơ thú cưng: hồ sơ chưa từng phát sinh lịch hẹn thì xóa hẳn; hồ sơ đã có lịch sử lịch hẹn thì xóa mềm - chuyển từ “đang hoạt động” sang “ngừng hoạt động” và ẩn khỏi giao diện khách hàng, dữ liệu vẫn được giữ cho các lịch hẹn liên quan. |
 | BR-26 | Khi khách hàng tự thay đổi lịch hẹn (khung giờ hoặc thời điểm nhận/trả, thú cưng, dịch vụ), lịch hẹn quay về “Chờ xác nhận” để quản lý duyệt; khi duyệt, hệ thống tính lại số tiền khách hàng phải trả (BR-11, BR-22) và quản lý xem xét lại việc phân công nhân viên spa hoặc gán chuồng; quản lý có thể từ chối nếu cửa hàng không thể đáp ứng. |
 | BR-27 | Khi tài khoản nhân viên spa bị vô hiệu hóa, các lịch hẹn spa “Đã xác nhận” đã phân công cho nhân viên đó quay về “Chờ xác nhận” để quản lý phân công lại; nếu nhân viên đó là nhân viên cuối cùng rảnh trong khung giờ của lịch hẹn thì quản lý từ chối lịch hẹn (cửa hàng không thể đáp ứng). Khách hàng được thông báo. |
+| BR-28 | Chỉ Quản lý được khóa hoặc mở tài khoản của khách đã đăng ký. Khi khóa, từ chối đăng nhập và làm mới phiên, thu hồi refresh token. Giữ nguyên hồ sơ, thú cưng, lịch, thanh toán và khóa tự đặt lịch theo BR-15. Lễ tân vẫn phục vụ tại quầy. |
 
 ### Bảng mốc phân nhóm kích cỡ (BR-19)
 
@@ -308,7 +312,7 @@ Trạng thái lịch hẹn chỉ được chuyển đổi theo đúng trình t�
 
 | **Nhóm tính năng** | **Business Process** | **Mã FR** | **Platform** |
 |---|---|---|---|
-| 4.2.1 Account Management - Đăng ký, đăng nhập, cập nhật thông tin khách hàng; ghi nhận khách vãng lai | BP-01 | FR-ACC-01 -> FR-ACC-04 | Web khách hàng; web nhân viên (FR-ACC-04) |
+| 4.2.1 Quản lý tài khoản và khách hàng | BP-01 | FR-ACC-01 → FR-ACC-09 | Web khách hàng, Web nhân viên và Web quản lý |
 | 4.2.2 Pet Profile Management - Tạo, xem/cập nhật, gỡ bỏ hồ sơ thú cưng; xác định nhóm kích cỡ | BP-02 | FR-PET-01 -> FR-PET-04 | Web khách hàng; web nhân viên; hệ thống (FR-PET-04) |
 | 4.2.3 Service Catalog Management - Thêm/sửa/ngừng dịch vụ; xem danh mục | BP-03 | FR-SVC-01 -> FR-SVC-04 | Web quản lý (quản lý); web khách hàng, web nhân viên (xem) |
 | 4.2.4 Appointment Booking - Chọn thú cưng/dịch vụ, xem khung giờ, gửi yêu cầu đặt lịch spa, theo dõi trạng thái/lịch sử, khóa & gỡ khóa do vắng mặt | BP-04 | FR-BOOK-01 -> FR-BOOK-07 | Web khách hàng; web nhân viên (lễ tân đặt thay); web quản lý (FR-BOOK-07); hệ thống (FR-BOOK-06) |
@@ -353,11 +357,11 @@ Trạng thái lịch hẹn chỉ được chuyển đổi theo đúng trình t�
 
 **Ngoại lệ:** Nếu thông tin xác thực không đúng, hệ thống phải từ chối đăng nhập và thông báo lỗi.
 
-**Quy tắc nghiệp vụ:** không có ràng buộc nghiệp vụ riêng; là điều kiện tiên quyết cho các FR khác.
+**Quy tắc nghiệp vụ.** BR-28 áp dụng cho khách có tài khoản. Từ chối đăng nhập và làm mới phiên khi tài khoản bị khóa, kể cả khi mật khẩu đúng.
 
 **Tiêu chí nghiệm thu:**
 
-- Khi người dùng đăng nhập với thông tin xác thực đúng, hệ thống cấp quyền truy cập vào các chức năng của khách hàng.
+- Khi tài khoản đang hoạt động và thông tin xác thực đúng, hệ thống cấp quyền truy cập vào các chức năng của khách hàng.
 - Khi người dùng đăng nhập với thông tin xác thực sai, hệ thống từ chối và báo lỗi.
 
 #### FR-ACC-03 – Cập nhật thông tin cá nhân khách hàng
@@ -393,6 +397,36 @@ Trạng thái lịch hẹn chỉ được chuyển đổi theo đúng trình t�
 
 - Khi lễ tân nhập thông tin hợp lệ, chưa tồn tại, hệ thống lưu khách vãng lai và không tạo thông tin đăng nhập.
 - Hệ thống từ chối và báo lỗi trùng lặp nếu thông tin liên hệ đã tồn tại.
+
+#### FR-ACC-05 – Quản lý xem danh sách khách hàng
+
+Quản lý xem cả khách đã đăng ký và khách vãng lai trên Web quản lý. Danh sách phân trang, mặc định khách mới nhất trước. Mỗi dòng cần họ tên, SĐT, email nếu có, loại khách, trạng thái tài khoản, quyền tự đặt lịch, số lần vắng mặt trong 30 ngày và ngày tạo.
+
+**Nghiệm thu.** Đối chiếu các cột, thứ tự và phân trang với ít nhất 25 khách. Khách vãng lai không có trạng thái hoạt động của tài khoản. Tài khoản khác không xem được dữ liệu quản trị. Lễ tân giữ quyền tra SĐT tại quầy.
+
+#### FR-ACC-06 – Quản lý lọc và tìm kiếm khách hàng
+
+Cho phép tìm theo một phần họ tên, SĐT hoặc email. Tìm tên không phân biệt hoa thường và dấu. Có thể kết hợp loại khách, trạng thái tài khoản và trạng thái quyền tự đặt lịch.
+
+**Nghiệm thu.** Bộ lọc tài khoản bị khóa chỉ trả khách có tài khoản bị khóa. Xóa lọc khôi phục toàn bộ danh sách. Không có kết quả là trạng thái rỗng hợp lệ.
+
+#### FR-ACC-07 – Quản lý xem thông tin chi tiết khách hàng
+
+Từ danh sách, Quản lý mở hồ sơ chỉ đọc gồm liên hệ, loại khách, hai trạng thái khóa, số lần vắng mặt trong 30 ngày, thú cưng kể cả đã gỡ và lịch sử spa, lưu trú.
+
+**Nghiệm thu.** Dữ liệu thuộc đúng khách được chọn. Không trả mật khẩu hay token. Lễ tân, nhân viên spa và khách hàng không có quyền truy cập chức năng quản trị này.
+
+#### FR-ACC-08 – Quản lý khóa tài khoản khách hàng
+
+Sau khi Quản lý xác nhận, áp dụng BR-28 cho khách đã đăng ký. Giữ nguyên dữ liệu nghiệp vụ và quyền tự đặt lịch.
+
+**Nghiệm thu.** Danh sách và chi tiết phản ánh trạng thái bị khóa. Khách không đăng nhập hay làm mới phiên được. Không khóa tài khoản cho khách vãng lai. Kiểm tra lịch đã xác nhận và trạng thái BR-15 trước, sau thao tác.
+
+#### FR-ACC-09 – Quản lý mở khóa tài khoản khách hàng
+
+Sau khi xác nhận, Quản lý cho phép tài khoản đăng nhập trở lại. Không tự gỡ khóa quyền tự đặt lịch.
+
+**Nghiệm thu.** Khách đăng nhập thành công bằng thông tin đúng. Nếu còn bị khóa tự đặt lịch, khách chỉ tự đặt được sau khi Quản lý gỡ riêng theo FR-BOOK-07 và đáp ứng các điều kiện đặt lịch khác.
 
 ### 4.2.2 Quản lý hồ sơ thú cưng (BP-02)
 
@@ -597,7 +631,7 @@ Trạng thái lịch hẹn chỉ được chuyển đổi theo đúng trình t�
 
 **Actor:** Quản lý | **Platform:** Web quản lý
 
-**Điều kiện tiên quyết:** Tài khoản khách hàng đang bị khóa (BR-15).
+**Điều kiện tiên quyết:** Quyền tự đặt lịch của khách đang bị khóa (BR-15).
 
 **Điều kiện kích hoạt:** Khách hàng liên hệ trực tiếp (hotline) sau khi bị khóa.
 
@@ -605,7 +639,7 @@ Trạng thái lịch hẹn chỉ được chuyển đổi theo đúng trình t�
 
 **Quy tắc nghiệp vụ:** BR-15.
 
-**Tiêu chí nghiệm thu:** Khi quản lý gỡ khóa tài khoản đang bị khóa, khách hàng có thể tự đặt lịch trở lại.
+**Tiêu chí nghiệm thu:** Gỡ khóa tự đặt lịch không đổi trạng thái tài khoản. Khách có tài khoản đang hoạt động được tự đặt lại nếu đủ các điều kiện khác.
 
 ### 4.2.5 Xác nhận lịch hẹn spa và phân công nhân viên spa (BP-05)
 
@@ -1224,6 +1258,8 @@ Thông báo chỉ gửi tới actor có tài khoản; khách vãng lai không nh
 | Xem tình trạng chuồng (thú cưng, khách hàng trong chuồng) | Không | Có | Không | Có |
 | Đặt lịch hẹn spa / lưu trú | Có (thú cưng của mình) | Có (thay khách đến trực tiếp) | Không | Không |
 | Gỡ khóa quyền tự đặt lịch của khách hàng (do vắng mặt) | Không | Không | Không | Có |
+| Xem danh sách quản trị, lọc và xem chi tiết khách hàng | Không | Không | Không | Có |
+| Khóa hoặc mở tài khoản khách đã đăng ký (BR-28) | Không | Không | Không | Có |
 | Xác nhận/từ chối lịch hẹn | Không | Không | Không | Có |
 | Xem xét/điều chỉnh nhân viên spa phụ trách; gán chuồng | Không | Không | Không | Có |
 | Thay đổi/hủy lịch hẹn (spa, lưu trú) trong hạn tự phục vụ | Có (lịch hẹn của mình) | Không | Không | Có (khi cần can thiệp) |
@@ -1245,7 +1281,8 @@ Thông báo chỉ gửi tới actor có tài khoản; khách vãng lai không nh
 
 | **Module dữ liệu** | **Khách hàng** | **Lễ tân** | **Nhân viên spa** | **Quản lý** |
 |---|---|---|---|---|
-| Khách vãng lai | Không có quyền | Ghi nhận, xem | Không có quyền | Không có quyền |
+| Khách vãng lai | Không có quyền | Ghi nhận và tra cứu | Không có quyền | Xem danh sách và chi tiết, không có tài khoản để khóa |
+| Tài khoản khách đã đăng ký | Hồ sơ của mình | Tra cứu tại quầy | Không quản trị | Xem, khóa hoặc mở theo BR-28 |
 | Hồ sơ thú cưng | Xem/thêm/sửa/xóa - chỉ hồ sơ do mình sở hữu | Xem/thêm/sửa - khi phục vụ khách tại cửa hàng | Chỉ xem - hồ sơ gắn với lịch hẹn được phân công | Chỉ xem - hồ sơ gắn với lịch hẹn trong cửa hàng |
 | Danh mục dịch vụ | Chỉ xem | Chỉ xem | Chỉ xem | Toàn quyền: thêm/sửa/ngừng cung cấp |
 | Chuồng và giá lưu trú | Chỉ xem giá và tình trạng còn chỗ | Xem giá, tình trạng còn chỗ và tình trạng chuồng | Không có quyền (không có chức năng tương ứng) | Toàn quyền: thêm/sửa/ngừng sử dụng chuồng, thiết lập giá |
@@ -1367,7 +1404,7 @@ Bổ sung ngày 07/12/2026 cho tài liệu kỹ thuật bàn giao (ID 181 – WB
 | 4.2.10 Staff Management | FR-STF-01 -> FR-STF-03 | 3 | 3 | |
 | 4.2.11 Notification | FR-NOT-01 -> FR-NOT-06 | 6 | 6 | |
 | 4.2.12 – 4.2.13 Cage, Hotel Pricing & Hotel | FR-HTL-01 -> FR-HTL-09 | 9 | 9 | |
-| **Tổng** | | **61** | **59** | 2 FR hiện thực một phần, không FR nào chưa hiện thực. |
+| **Tổng ngày 07/12, trước CR-07** | | **61** | **59** | 2 FR hiện thực một phần, không FR nào chưa hiện thực. |
 
 "Đạt" nghĩa là backend và mọi màn hình liên quan đã hiện thực, có ca kiểm thử truy vết (unit test và/hoặc Postman). Kết quả kiểm thử: `backend/docs/api/Postman-Regression-Report.md`, `BusinessRule-Test-Report.md`, `Concurrency-Test-Report.md`.
 
@@ -1394,3 +1431,9 @@ Các yêu cầu sau không có trong Phần 4 mà được nhóm bổ sung ở *
 | D-01 | Đã đáp ứng | Technical architecture đã chốt R-01, R-04. |
 | D-02 | Đáp ứng một phần | Chỉ phụ thuộc VNPAY sandbox. |
 | D-03 | Đã đáp ứng | Kiểm tra sở hữu/phạm vi, đối chiếu số tiền và xử lý đồng thời đặt tập trung ở tầng Application và CSDL; kiểm thử BR-16, BR-17, BR-18 đạt. |
+
+## 8.4. Phạm vi bổ sung theo CR-07
+
+Năm FR bổ sung và BR-28 nâng phạm vi từ 61 lên 66 FR, từ 27 lên 28 BR. FR-STF-04 và FR-CFG-01 của bản thiết kế vẫn được theo dõi riêng. Số liệu ngày 07/12 không phải kết quả nghiệm thu CR-07.
+
+Cần đối chiếu ba điểm trước khi nghiệm thu. Danh sách chưa có số lần vắng mặt trong 30 ngày. Bộ lọc chưa tách riêng nhóm có tài khoản ở cả hai trạng thái. Chi tiết chỉ trả tối đa 10 lịch gần nhất. Xem [ma trận truy vết](Traceability-Matrix.md) để xác định ca thử cho từng yêu cầu.

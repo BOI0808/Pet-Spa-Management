@@ -132,7 +132,7 @@ export function StaffScreen() {
       ) : staff?.length === 0 ? (
         <Card>
           <EmptyState
-            icon="users"
+            icon="staff-badge"
             title="Chưa có nhân viên nào"
             description="Thêm tài khoản lễ tân hoặc nhân viên spa đầu tiên."
             action={<Button onClick={() => setDrawer("new")}>Thêm nhân viên</Button>}
@@ -195,7 +195,7 @@ export function StaffScreen() {
             </div>
             {visibleStaff?.length === 0 && (
               <EmptyState
-                icon="users"
+                icon="staff-badge"
                 title="Không có nhân viên nào"
                 description="Chưa có nhân viên nào thuộc mục này."
               />

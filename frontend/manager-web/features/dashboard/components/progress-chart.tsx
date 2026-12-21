@@ -186,7 +186,7 @@ export function ProgressChart({ rows, nowPercent, nowLabel }: ProgressChartProps
 export function ProgressChartEmpty() {
   return (
     <div className="flex flex-col items-center gap-2 px-5 py-8 text-center">
-      <Icon name="users" className="size-8 text-lagoon" />
+      <Icon name="staff-badge" className="size-8 text-lagoon" />
       <h3>Chưa có nhân viên spa nào</h3>
       <p className="max-w-[340px] text-muted">Thêm nhân viên spa ở mục Nhân viên để theo dõi tiến độ theo từng người.</p>
     </div>

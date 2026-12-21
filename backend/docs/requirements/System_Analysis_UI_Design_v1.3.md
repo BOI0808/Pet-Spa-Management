@@ -1,6 +1,9 @@
 # Hệ thống quản lý spa thú cưng – System Analysis & UI Design
 
-Phân tích hệ thống và thiết kế giao diện người dùng · Phiên bản 1.3 · Ngày lập: 04/10/2026 · Cập nhật: 15/10/2026 (chuyển kiến trúc backend từ Modular Monolith sang Clean Architecture – X-12) · Cập nhật bàn giao: 07/12/2026 (ID 181 – WBS 1.9.2): thêm phần VIII đối chiếu thiết kế với hệ thống đã xây dựng; các phần I – VII giữ nguyên nội dung thiết kế, chỗ khác mã nguồn có ghi chú **Hiện trạng**
+> **CR-07 · 20/12/2026 · `main` `934d5bd`**
+> Phần IX ghi nhận thiết kế quản lý khách hàng. Các mục 2.3, 4.2, 5.1 và 5.2 đã cập nhật. Phần VIII là số liệu tại mốc 07/12.
+
+Phân tích hệ thống và thiết kế giao diện người dùng · Phiên bản 1.3 · Ngày lập: 04/10/2026 · Cập nhật: 15/10/2026 (chuyển kiến trúc backend từ Modular Monolith sang Clean Architecture – X-12) · Cập nhật bàn giao: 07/12/2026 (ID 181 – WBS 1.9.2): thêm phần VIII đối chiếu thiết kế với hệ thống đã xây dựng; bản 07/12 giữ nguyên nội dung thiết kế trong các phần I – VII, chỗ khác mã nguồn có ghi chú **Hiện trạng**
 Tài liệu kèm theo *Requirements & Business Analysis (v2)*.
 
 > Ghi chú về bản md: các hình trong bản gốc được chuyển thành danh sách đánh số (luồng nghiệp vụ, kiến trúc, triển khai, ERD, lớp, tuần tự, trạng thái, luồng màn hình), bảng (use case tổng thể, sitemap) hoặc mô tả bằng chữ (wireframe, mockup). Các mã FR, BR, BP, A, C, R, D, NFR được lấy từ tài liệu Requirements & Business Analysis (v2) và giữ nguyên.
@@ -141,7 +144,7 @@ Hệ thống có 3 actor người dùng (A-02); nhân viên gồm hai vai trò. 
 | Khách vãng lai | Đến trực tiếp, không có tài khoản, không đăng nhập; không nhận thông báo. Không phải người dùng hệ thống. | Được lễ tân ghi nhận, đặt lịch thay. | Bản ghi Customer (UserId = NULL). |
 | Lễ tân | Tiếp đón khách tại cửa hàng; không cập nhật tiến độ thực hiện, không phân công (Requirements 3.1). | Ghi nhận khách vãng lai; đặt lịch thay; tiếp nhận, ghi cân nặng; trả thú cưng lưu trú; thu tiền tại quầy; xem chuồng. | Toàn cửa hàng; không cập nhật tiến độ thực hiện. Web nhân viên. |
 | Nhân viên spa | Người trực tiếp thực hiện dịch vụ chăm sóc thú cưng. | Cập nhật tiến độ, tải ảnh trước/sau, hoàn tất lịch spa; xem thông báo. | Chỉ lịch hẹn được phân công. Web nhân viên. |
-| Quản lý | Người điều hành hoạt động của cửa hàng; quyết định cuối cùng về nhân viên và chuồng (BR-10). | Quản lý danh mục, chuồng, giá, nhân viên; phân lịch làm việc cho nhân viên spa; xác nhận/từ chối; phân công nhân viên, gán chuồng; xử lý đổi/hủy; giám sát; gỡ khóa; theo dõi thanh toán; chỉnh tham số cấu hình. | Toàn cửa hàng. Web quản lý. |
+| Quản lý | Người điều hành hoạt động của cửa hàng; quyết định cuối cùng về nhân viên và chuồng (BR-10). | Quản lý khách hàng theo BR-28, danh mục, chuồng, giá, nhân viên; phân lịch làm việc cho nhân viên spa; xác nhận/từ chối; phân công nhân viên, gán chuồng; xử lý đổi/hủy; giám sát; gỡ khóa; theo dõi thanh toán; chỉnh tham số cấu hình. | Toàn cửa hàng. Web quản lý. |
 | Hệ thống (tác vụ nền) | Actor không giao diện. | Tính mốc giờ còn chỗ; đề xuất nhân viên; tự hủy vắng mặt; khóa tự đặt lịch; hết hạn xác nhận chi phí; tạo thông báo. | — |
 | Cổng thanh toán | Hệ thống ngoài VNPAY/MoMo (sandbox), nằm ngoài trust boundary (D-02). | Gọi webhook báo kết quả giao dịch. | Chỉ tin sau khi xác minh chữ ký. |
 
@@ -262,6 +265,7 @@ Sơ đồ gom 36 use case thành 16 nhóm chức năng. Các actor trên sơ đ�
 | UC-02 | Đăng nhập | Khách hàng, Lễ tân, Nhân viên spa, Quản lý | FR-ACC-02; Requirements 5.2 |
 | UC-03 | Cập nhật thông tin cá nhân | Khách hàng | FR-ACC-03 |
 | UC-04 | Ghi nhận khách vãng lai | Lễ tân | FR-ACC-04 |
+| BP-01 mở rộng | Quản lý khách hàng (nhóm UC-01 của SRS SE214) | Quản lý | FR-ACC-05 → FR-ACC-09, BR-28 |
 | UC-05 | Tạo hồ sơ thú cưng | Khách hàng | FR-PET-01, FR-PET-04 |
 | UC-06 | Xem và cập nhật hồ sơ thú cưng | Khách hàng | FR-PET-02, FR-PET-04 |
 | UC-07 | Gỡ bỏ hồ sơ thú cưng | Khách hàng | FR-PET-03 |
@@ -950,6 +954,9 @@ Khách hàng: có tài khoản (UserId ≠ NULL) hoặc khách vãng lai (UserId
 | Phone | varchar(20) | UQ, NN | Số điện thoại = thông tin liên hệ duy nhất, dùng chống trùng (FR-ACC-01, FR-ACC-04); khách có tài khoản thì bằng AppUser.UserName, đổi số phải cập nhật cả hai trong một giao dịch. |
 | Email | varchar(150) | NULL | Email liên hệ (tùy chọn). |
 | IsBookingLocked | boolean | NN, mặc định false | true = bị khóa quyền tự đặt lịch trực tuyến (BR-15); không áp dụng khi lễ tân đặt thay. |
+| AccountLockedAt | timestamptz | NULL | Thời điểm QL khóa tài khoản theo BR-28. Mở khóa đặt lại NULL. |
+| AccountLockReason | varchar(500) | NULL | Cùng có giá trị hoặc cùng NULL với AccountLockedAt. API kiểm tra 5–500 ký tự sau khi cắt khoảng trắng. |
+| BookingLockedAt | timestamptz | NULL | Thời điểm khóa quyền tự đặt lịch theo BR-15. Gỡ khóa đặt lịch đặt lại NULL. |
 | CreatedAt | timestamptz | NN | Thời điểm tạo. |
 
 ### 4.2.4 Staff
@@ -1236,7 +1243,7 @@ Tham số cấu hình nghiệp vụ lưu trong DB, quản lý chỉnh trên web 
 | 401 | Chưa xác thực | UNAUTHENTICATED: thiếu/sai/hết hạn token; đăng nhập sai; tài khoản vô hiệu hóa; webhook sai chữ ký. |
 | 403 | Không đủ quyền | FORBIDDEN: sai vai trò hoặc ngoài phạm vi sở hữu (BR-16); BOOKING_LOCKED: tài khoản bị khóa tự đặt lịch (BR-15). |
 | 404 | Không tìm thấy | NOT_FOUND. |
-| 409 | Xung đột nghiệp vụ | DUPLICATE_CONTACT; SLOT_FULL; NO_CAPACITY; STAFF_CONFLICT; CAGE_CONFLICT; INVALID_TRANSITION; CHANGE_WINDOW_CLOSED (quá mốc BR-08, hướng dẫn hotline); PHOTO_REQUIRED (thiếu ảnh trước/sau hợp lệ); SERVICES_INCOMPLETE; STAFF_COUNT_MISMATCH (số nhân viên chọn khác số cần); SHIFT_OVERLAP (chồng ca); SHIFT_HAS_APPOINTMENTS (còn lịch đã xác nhận trong phần ca bị bỏ); COST_CONFIRMATION_PENDING; PAYMENT_NOT_DUE; AMOUNT_MISMATCH; STAFF_OUT_OF_SHIFT (quản lý chọn nhân viên ngoài ca mà chưa xác nhận lại – Đề xuất); CUSTOMER_NOT_LOCKED (gỡ khóa khi khách không bị khóa – Đề xuất); DUPLICATE_CAGE_CODE (trùng mã chuồng – Đề xuất); COST_CONFIRMATION_EXPIRED (phản hồi xác nhận chi phí sau hạn – Đề xuất). |
+| 409 | Xung đột nghiệp vụ | DUPLICATE_CONTACT; SLOT_FULL; NO_CAPACITY; STAFF_CONFLICT; CAGE_CONFLICT; INVALID_TRANSITION; CHANGE_WINDOW_CLOSED (quá mốc BR-08, hướng dẫn hotline); PHOTO_REQUIRED (thiếu ảnh trước/sau hợp lệ); SERVICES_INCOMPLETE; STAFF_COUNT_MISMATCH (số nhân viên chọn khác số cần); SHIFT_OVERLAP (chồng ca); SHIFT_HAS_APPOINTMENTS (còn lịch đã xác nhận trong phần ca bị bỏ); COST_CONFIRMATION_PENDING; PAYMENT_NOT_DUE; AMOUNT_MISMATCH; STAFF_OUT_OF_SHIFT (quản lý chọn nhân viên ngoài ca mà chưa xác nhận lại – Đề xuất); CUSTOMER_NOT_LOCKED (gỡ khóa đặt lịch khi khách không bị khóa), CUSTOMER_NO_ACCOUNT, ACCOUNT_ALREADY_LOCKED, ACCOUNT_NOT_LOCKED; DUPLICATE_CAGE_CODE (trùng mã chuồng – Đề xuất); COST_CONFIRMATION_EXPIRED (phản hồi xác nhận chi phí sau hạn – Đề xuất). |
 | 429 | Quá giới hạn tần suất | RATE_LIMITED (đăng ký, đăng nhập, làm mới token, đặt lịch). |
 | 500 | Lỗi hệ thống | Không lộ chi tiết nội bộ; ghi log. |
 
@@ -1252,7 +1259,10 @@ Tham số cấu hình nghiệp vụ lưu trong DB, quản lý chỉnh trên web 
 | GET | /me | Đã đăng nhập | Xem tài khoản của chính mình (lấy từ token) | — → 200 hồ sơ cá nhân; 401 | FR-ACC-03 |
 | PUT | /me | Đã đăng nhập | Cập nhật thông tin cá nhân của chính mình | { fullName, phone?, email? } → 200; 400, 409 trùng liên hệ | FR-ACC-03 |
 | **Khách hàng** |  |  |  |  |  |
-| GET | /customers?search= | LT; QL (chỉ khách bị khóa) | Tìm khách theo thông tin liên hệ; QL xem danh sách khách bị khóa | query search → 200 danh sách khách; 403 | FR-ACC-04, FR-BOOK-07 |
+| GET | /customers | LT, QL | LT tìm theo SĐT. QL xem cả khách vãng lai | search, page, pageSize. QL thêm accountStatus, bookingLocked, sort và nhận counts. Trả 200 hoặc 400 | FR-ACC-04, FR-ACC-05, FR-ACC-06, FR-BOOK-07 |
+| GET | /customers/{id} | QL | Xem chi tiết | 200 CustomerDetail, 404 NOT_FOUND | FR-ACC-07 |
+| POST | /customers/{id}/lock-account | QL | Khóa tài khoản | { reason } → 200 { upcomingAppointmentCount }, 400, 404, 409 CUSTOMER_NO_ACCOUNT hoặc ACCOUNT_ALREADY_LOCKED | FR-ACC-08 |
+| POST | /customers/{id}/unlock-account | QL | Mở tài khoản | 204, 404, 409 CUSTOMER_NO_ACCOUNT hoặc ACCOUNT_NOT_LOCKED | FR-ACC-09 |
 | POST | /customers/walk-in | LT | Ghi nhận khách vãng lai (từ chối nếu trùng liên hệ) | { fullName, phone } → 201 { customerId }; 400, 409 DUPLICATE_CONTACT | FR-ACC-04 |
 | POST | /customers/{id}/unlock-booking | QL | Gỡ khóa quyền tự đặt lịch trực tuyến | — → 204; 404, 409 CUSTOMER_NOT_LOCKED (không bị khóa) | FR-BOOK-07 |
 | **Thú cưng** |  |  |  |  |  |
@@ -1376,7 +1386,7 @@ Mô hình lớp của tầng **Domain** (3.1): các thực thể và hai domain 
 **Các lớp** (thuộc tính; phương thức):
 
 1. **AppUser:** UserId, UserName, Role, IsActive. (Mật khẩu băm và refresh token do Infrastructure quản lý qua port danh tính & token – 3.1, 4.2.1–4.2.2.)
-2. **Customer:** FullName, Phone, IsBookingLocked; HasAccount().
+2. **Customer** lưu UserId tùy chọn, FullName, Phone, Email, CreatedAt, IsBookingLocked, BookingLockedAt, AccountLockedAt và AccountLockReason. Trạng thái hoạt động thuộc AppUser.
 3. **Notification:** Type, Message, IsRead.
 4. **Staff:** FullName, StaffRole.
 5. **WorkShift:** ShiftStart, ShiftEnd.
@@ -1743,7 +1753,7 @@ Menu hiển thị theo vai trò; trang ngoài vai trò không hiện trong menu 
 | MW-06 | Danh mục dịch vụ | UC-08, UC-09 |
 | MW-07 | Chuồng & giá lưu trú | UC-27, UC-33 |
 | MW-08 | Nhân viên | UC-26 |
-| MW-09 | Khách hàng bị khóa | UC-22 |
+| MW-09 | Quản lý khách hàng và gỡ khóa tự đặt lịch. Xem đối chiếu MW12, MW13 trong phần IX | UC-22, BP-01 mở rộng |
 | MW-10 | Thanh toán | UC-23, UC-25 |
 | MW-11 | Hồ sơ cá nhân | UC-03 |
 | MW-12 | Lịch làm việc nhân viên spa | UC-35 |
@@ -2151,3 +2161,18 @@ Các mục trên không chặn hai luồng nghiệp vụ chính (Spa và Lưu tr
 | Tài liệu API | `backend/docs/api/openapi.yaml`, `backend/docs/api/API-Notes.md`, bộ Postman và các báo cáo kiểm thử trong `backend/docs/api` |
 | Ma trận truy vết | `backend/docs/requirements/Traceability-Matrix.md` |
 | Thiết kế 3 Web | `frontend/docs/design/` (Design-System, Frontend-Architecture, Frontend-Conventions, UI-Screens, User-Flows, wireframes), UI demo `frontend/docs/SE358_PetSpa_UI_Demo.html` |
+
+# IX. Quản lý khách hàng theo CR-07
+
+| Màn hình trong CR-07 | Đường dẫn Web Quản lý | Luồng |
+| --- | --- | --- |
+| MW12 | `/khach-hang` | Xem danh sách, tra cứu, lọc và chọn khách. F17 gửi bộ lọc cho `GET /customers`. |
+| MW13 | `/khach-hang/[customerId]` | Xem thông tin khách, thú cưng và lịch hẹn. F18 khóa tài khoản, F19 mở tài khoản, F15 gỡ khóa đặt lịch. |
+
+Mã MW12, MW13 ở đây thuộc bộ SE214. MW-12 và MW-13 trong thiết kế nền lần lượt chỉ lịch làm việc và cấu hình. Dùng đường dẫn và mã FR khi ghép các tài liệu. Nhóm UC-01 của SRS chứa luồng quản trị BP-01, trong khi UC-01 của bộ 36 use case mô tả riêng đăng ký.
+
+**Luồng đọc.** `CustomersController` kiểm tra quyền rồi chuyển yêu cầu đến `AccountService`. Lễ tân chỉ tra cứu tại quầy. Với Quản lý, dịch vụ lấy dữ liệu theo trang và số đếm toàn cửa hàng. Khi mở chi tiết, dịch vụ lấy thú cưng kể cả đã gỡ, tối đa 10 lịch và tính số lần vắng mặt trong `NoShow.WindowDays`. Dữ liệu quản trị không trả mật khẩu hoặc token.
+
+**Luồng ghi.** Quản lý xác nhận thao tác. Lý do khóa phải có 5–500 ký tự sau khi cắt khoảng trắng. Trong giao dịch, hệ thống khóa dòng, kiểm tra trạng thái và cập nhật `AppUser` cùng `Customer`. Sau khi commit lệnh khóa, dịch vụ thu hồi refresh token. JWT của tài khoản bị khóa sẽ bị từ chối ở yêu cầu tiếp theo. Mở khóa tài khoản không thay thế F15.
+
+**Phạm vi kiểm thử.** Xem [ma trận truy vết](Traceability-Matrix.md) cho các khác biệt với FR-ACC-05, 06 và 07. Xem [OpenAPI 1.2.0](../api/openapi.yaml) để biết cấu trúc phản hồi và [thiết kế CSDL](../database/DatabaseDesign.md) cho migration `AddCustomerAccountLock`.
