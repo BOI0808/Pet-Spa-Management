@@ -19,7 +19,7 @@ import { validateFullName } from "@/lib/validation";
 
 function ProfileForm({ me, roleLabel }: { me: Me; roleLabel: string }) {
   const { showSuccess } = useToast();
-  const update = useUpdateFullName();
+  const update = useUpdateFullName(me.userId);
   const {
     register,
     handleSubmit,

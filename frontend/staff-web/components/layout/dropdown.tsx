@@ -75,4 +75,4 @@ export function Dropdown({ label, buttonClassName, align = "left", children }: D
 
 /** Lớp chung cho từng mục trong menu (`.dd-menu a` của ui-demo). */
 export const dropdownItemClass =
-  "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[9px] text-left text-sm text-ink hover:bg-mist aria-[current=page]:bg-lagoon-50 aria-[current=page]:font-semibold aria-[current=page]:text-lagoon-700";
+  "flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 py-[9px] text-left text-sm text-ink hover:bg-mist aria-[current=page]:bg-lagoon-50 aria-[current=page]:font-semibold aria-[current=page]:text-lagoon-700";
