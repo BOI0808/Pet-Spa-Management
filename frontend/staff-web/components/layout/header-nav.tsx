@@ -4,13 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
 import { useSession } from "@/lib/auth/use-session";
-import { getInitials } from "@/lib/format";
+import { getInitials, getShortName } from "@/lib/format";
 import { useUnreadNotificationCount } from "@/lib/queries/notifications";
 import { ROUTE_ROLES } from "@/lib/route-access";
 import { ROUTES } from "@/lib/routes";
 import { STAFF_ROLE_LABELS, type StaffRole } from "@/lib/staff-role";
 import { Dropdown, dropdownItemClass } from "./dropdown";
-import { onDarkFocusClass } from "./header-styles";
 
 type NavItem = {
   href: string;
@@ -24,14 +23,14 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { href: ROUTES.appointments, label: "Lịch hẹn", icon: "calendar", roles: ROUTE_ROLES.appointments },
   { href: ROUTES.checkIn, label: "Tiếp nhận", icon: "clipboard", roles: ROUTE_ROLES.checkIn },
-  { href: ROUTES.checkOut, label: "Trả thú cưng", icon: "handover", roles: ROUTE_ROLES.checkOut },
+  { href: ROUTES.checkOut, label: "Trả thú cưng", icon: "bed", roles: ROUTE_ROLES.checkOut },
   { href: ROUTES.customers, label: "Khách hàng", icon: "users", roles: ROUTE_ROLES.customers },
   { href: ROUTES.bookForCustomer, label: "Đặt lịch thay", icon: "calendar-plus", roles: ROUTE_ROLES.bookForCustomer },
-  { href: ROUTES.cages, label: "Chuồng", icon: "grid", roles: ROUTE_ROLES.cages },
+  { href: ROUTES.cages, label: "Chuồng", icon: "kennel", roles: ROUTE_ROLES.cages },
   { href: ROUTES.payments, label: "Thanh toán", icon: "wallet", roles: ROUTE_ROLES.payments },
   { href: ROUTES.workHistory, label: "Lịch sử công việc", icon: "history", roles: ROUTE_ROLES.workHistory },
   // Cả hai vai trò được vào SW-14, nhưng chỉ nhân viên spa có mục này trên menu; lễ tân mở từ menu tài khoản (ui-demo).
-  { href: ROUTES.services, label: "Dịch vụ", icon: "list", roles: ["SpaStaff"] },
+  { href: ROUTES.services, label: "Dịch vụ", icon: "scissors", roles: ["SpaStaff"] },
 ];
 
 /** Chưa biết vai trò (`role = null`, đang tải phiên) thì không mục nào hiện: không để lộ mục của vai trò kia rồi mới ẩn. */
@@ -44,13 +43,11 @@ function isUnder(pathname: string | null, base: string) {
   return pathname === base || pathname.startsWith(`${base}/`);
 }
 
-// Vùng chạm cao 44px cho web nhân viên (mục 6.1).
-const navItemClass = `inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 font-medium text-[#CFE0DC] hover:bg-white/8 hover:text-white max-[640px]:gap-0 max-[640px]:px-[11px] ${onDarkFocusClass}`;
-const navItemActiveClass = "bg-white/14 font-semibold text-white hover:bg-white/14 hover:text-white";
-
-// Màn hẹp hơn 640px chỉ còn icon (như ui-demo); nhãn vẫn còn cho trình đọc màn hình.
-function NavLabel({ children }: { children: string }) {
-  return <span className="max-[640px]:sr-only">{children}</span>;
+function navItemClass(active: boolean) {
+  const state = active
+    ? "border-lagoon font-semibold text-ink"
+    : "border-transparent font-medium text-ink-2 hover:text-lagoon";
+  return `inline-flex h-16 items-center gap-1.5 whitespace-nowrap border-b-2 px-2 pt-0.5 text-sm focus-visible:-outline-offset-2 ${state}`;
 }
 
 type HeaderNavProps = {
@@ -71,9 +68,9 @@ type HeaderNavProps = {
 // Khung xương của menu trong lúc chờ biết vai trò; giữ chỗ để thanh trên không nhảy.
 function NavSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Đang tải menu" className="flex items-center gap-0.5 p-1 max-[980px]:flex-1">
+    <div aria-busy="true" aria-label="Đang tải menu" className="flex min-w-0 items-center gap-2 overflow-hidden">
       {[0, 1, 2].map((index) => (
-        <span key={index} className="h-11 w-24 animate-pulse rounded-[10px] bg-white/10 max-[640px]:w-11" />
+        <span key={index} className="h-8 w-24 animate-pulse rounded-lg bg-mist max-[640px]:w-10" />
       ))}
     </div>
   );
@@ -91,33 +88,49 @@ export function HeaderNav({
 }: HeaderNavProps) {
   const notificationsActive = isUnder(pathname, ROUTES.notifications);
 
+  const visibleItems = NAV_ITEMS.filter((item) => canSee(item.roles, role));
+  const desktopClass = role === "SpaStaff" ? "max-[760px]:hidden" : "max-[980px]:hidden";
+  const mobileClass = role === "SpaStaff" ? "min-[760px]:hidden" : "min-[980px]:hidden";
+
+  function renderLink(item: NavItem, inMenu: boolean) {
+    const active = isUnder(pathname, item.href);
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        aria-current={active ? "page" : undefined}
+        className={inMenu ? dropdownItemClass : navItemClass(active)}
+      >
+        <Icon name={item.icon} />
+        {item.label}
+      </Link>
+    );
+  }
+
   return (
     <>
-      {/* `relative`: nhãn `sr-only` (position: absolute) của mục bị cuộn khuất phải nằm trong vùng cuộn này,
-          nếu không chúng tràn ra ngoài và làm cả trang cuộn ngang ở màn hẹp.
-          `p-1`: chừa chỗ cho vòng focus, vì vùng cuộn cắt mọi thứ nằm ngoài nó. */}
       {role === null ? (
         <NavSkeleton />
       ) : (
-      <nav
-        aria-label="Menu nhân viên"
-        className="relative flex min-w-0 items-center gap-0.5 overflow-x-auto p-1 [scrollbar-width:none] max-[980px]:flex-1 [&::-webkit-scrollbar]:hidden"
-      >
-        {NAV_ITEMS.filter((item) => canSee(item.roles, role)).map((item) => {
-          const active = isUnder(pathname, item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={`${navItemClass} ${active ? navItemActiveClass : ""}`}
+        <nav aria-label="Menu nhân viên">
+          <div className={`flex items-center ${desktopClass}`}>
+            {visibleItems.map((item) => renderLink(item, false))}
+          </div>
+          <div className={mobileClass}>
+            <Dropdown
+              buttonClassName={`${navItemClass(visibleItems.some((item) => isUnder(pathname, item.href)))} cursor-pointer`}
+              label={
+                <>
+                  <Icon name="menu" />
+                  Menu
+                  <Icon name="chev-d" className="size-4" />
+                </>
+              }
             >
-              <Icon name={item.icon} />
-              <NavLabel>{item.label}</NavLabel>
-            </Link>
-          );
-        })}
-      </nav>
+              {visibleItems.map((item) => renderLink(item, true))}
+            </Dropdown>
+          </div>
+        </nav>
       )}
 
       <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -128,10 +141,8 @@ export function HeaderNav({
             aria-label={unread > 0 ? `Thông báo, ${unread} chưa đọc` : "Thông báo"}
             title="Thông báo"
             aria-current={notificationsActive ? "page" : undefined}
-            // Chỉ một bộ màu trong mỗi trạng thái: để hai lớp màu chữ cùng lúc thì lớp nào thắng tùy thứ tự trong CSS.
-            // Chuông đang chọn giống mục menu đang chọn (Design System v2): nền trắng mờ, chữ trắng.
-            className={`relative grid size-11 place-items-center rounded-[10px] text-white ${onDarkFocusClass} ${
-              notificationsActive ? "bg-white/14" : "hover:bg-white/10"
+            className={`relative grid size-11 place-items-center rounded-[10px] ${
+              notificationsActive ? "bg-lagoon-50 text-lagoon-700" : "text-ink hover:bg-mist"
             }`}
           >
             <Icon name="bell" className="size-[22px]" />
@@ -139,7 +150,7 @@ export function HeaderNav({
             {unread > 0 && (
               <span
                 aria-hidden="true"
-                className="absolute right-[3px] top-1 h-[18px] min-w-[18px] rounded-full border-2 border-lagoon-700 bg-danger px-[5px] text-center text-[11px] font-bold leading-[14px] text-white tabular-nums"
+                className="absolute right-[3px] top-1 h-[18px] min-w-[18px] rounded-full border-2 border-white bg-danger px-[5px] text-center text-[11px] font-bold leading-[14px] text-white tabular-nums"
               >
                 {unread > 99 ? "99+" : unread}
               </span>
@@ -149,7 +160,7 @@ export function HeaderNav({
         {/* Tên và vai trò người dùng (`.user-chip` và `.uc-text` trong ui-demo); màn hẹp chỉ còn biểu tượng. */}
         <Dropdown
           align="right"
-          buttonClassName={`flex h-11 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-[10px] pl-1 pr-2 text-sm font-medium text-white hover:bg-white/8 max-[860px]:gap-1 max-[860px]:pr-1.5 ${onDarkFocusClass}`}
+          buttonClassName="flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-[10px] pl-1 pr-2 text-sm font-medium text-ink hover:bg-mist max-[1120px]:gap-1 max-[1120px]:pr-1.5"
           label={
             <>
               {/* `.avatar` trong ui-demo: chữ cái đầu 12px đậm trên nền Apricot nhạt. */}
@@ -159,22 +170,30 @@ export function HeaderNav({
               >
                 {initials ?? <Icon name="user" />}
               </span>
-              <span className="flex flex-col items-start text-left leading-[15px] max-[860px]:sr-only">
-                {userName ?? "Tài khoản"}
-                {role && <small className="text-[11px] font-medium opacity-80">{STAFF_ROLE_LABELS[role]}</small>}
+              <span className="flex flex-col items-start text-left leading-[16px] max-[1120px]:sr-only">
+                <span className="max-w-28 truncate">{userName ? getShortName(userName) : "Tài khoản"}</span>
+                {role && <small className="text-xs text-muted">{STAFF_ROLE_LABELS[role]}</small>}
               </span>
-              <Icon name="chev-d" className="size-4" />
+              <Icon name="chev-d" className="size-4 text-muted" />
             </>
           }
         >
-          <Link href={ROUTES.profile} className={dropdownItemClass}>
+          <div className="max-w-60 px-2.5 py-2">
+            <div className="break-words font-semibold">{userName ?? "Tài khoản"}</div>
+            {role && <div className="text-xs text-muted">{STAFF_ROLE_LABELS[role]}</div>}
+          </div>
+          <Link
+            href={ROUTES.profile}
+            aria-current={pathname === ROUTES.profile ? "page" : undefined}
+            className={dropdownItemClass}
+          >
             <Icon name="user" />
             Hồ sơ cá nhân
           </Link>
           {/* Lễ tân mở danh mục dịch vụ từ đây; nhân viên spa có mục "Dịch vụ" trên menu. */}
           {canSee(["Receptionist"], role) && (
             <Link href={ROUTES.services} className={dropdownItemClass}>
-              <Icon name="list" />
+              <Icon name="scissors" />
               Danh mục dịch vụ
             </Link>
           )}

@@ -79,7 +79,7 @@ export function WorkShiftsScreen() {
       ) : loading ? (
         <Skeleton className="h-44 w-full" />
       ) : staff.length === 0 ? (
-        <Card><EmptyState icon="calendar" title="Chưa có nhân viên spa đang hoạt động" description="Thêm nhân viên ở mục Nhân viên để phân ca." /></Card>
+        <Card><EmptyState icon="staff-badge" title="Chưa có nhân viên spa đang hoạt động" description="Thêm nhân viên ở mục Nhân viên để phân ca." /></Card>
       ) : (
         <div className="space-y-4">
           <Card>

@@ -96,7 +96,9 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-be-vietnam-pro), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "SF Pro Text", -apple-system, BlinkMacSystemFont, var(--font-inter),
+    "Helvetica Neue", Arial, sans-serif;
+  --font-display: "SF Pro Display", var(--font-sans);
 }
 
 @layer base {
@@ -105,6 +107,14 @@
     color: var(--color-ink);
     font-size: 14px;
     line-height: 22px;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+
+  input[type="search"] {
+    font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
   }
 
   /* Cỡ chữ (Design System v2): H1 28/36 · H2 18/26 · H3 15/22, đậm 600, khoảng cách chữ âm. */

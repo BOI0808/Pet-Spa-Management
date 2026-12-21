@@ -272,7 +272,7 @@ export function CheckOutCard({ appointment, pet }: CheckOutCardProps) {
             {lateFeeUnpaid ? (
               <>
                 <Button variant="primary" size="lg" block disabled>
-                  <Icon name="handover" className="size-5" />
+                  <Icon name="bed-out" className="size-5" />
                   Xác nhận trả thú cưng
                 </Button>
                 <p className="flex items-start gap-1.5 text-xs leading-4 text-muted">
@@ -291,7 +291,7 @@ export function CheckOutCard({ appointment, pet }: CheckOutCardProps) {
                 loading={checkOut.isPending}
                 onClick={confirm}
               >
-                <Icon name="handover" className="size-5" />
+                <Icon name="bed-out" className="size-5" />
                 Xác nhận trả thú cưng
               </Button>
             )}

@@ -147,7 +147,7 @@ export function AppointmentListScreen() {
 
           {emptyContent ? (
             <EmptyState
-              icon="list"
+              icon="calendar"
               title={emptyContent.title}
               description={emptyContent.description}
               action={

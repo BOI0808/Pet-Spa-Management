@@ -84,7 +84,7 @@ export function CustomerRow({ customer, listHref, onUnlockBooking, onLockAccount
             </Button>
           )}
           {customer.accountStatus === "Active" && (
-            <Button size="sm" variant="ghost" onClick={onLockAccount}>
+            <Button size="sm" variant="danger" onClick={onLockAccount}>
               Khóa<span className="sr-only"> tài khoản {customer.fullName}</span>
             </Button>
           )}

@@ -77,20 +77,32 @@ function TicketListSkeleton() {
   );
 }
 
-function EmptyTab({ tab }: { tab: AppointmentTab }) {
+function BookingLinks({ type, primary = false }: { type?: AppointmentType; primary?: boolean }) {
+  return (
+    <div className="flex flex-wrap justify-center gap-2.5">
+      {type !== "Hotel" && (
+        <ButtonLink href={ROUTES.spaBooking} variant={primary ? "primary" : "secondary"}>
+          <Icon name="droplet" />
+          Đặt lịch spa
+        </ButtonLink>
+      )}
+      {type !== "Spa" && (
+        <ButtonLink href={ROUTES.hotelBooking} variant={primary && type === "Hotel" ? "primary" : "secondary"}>
+          <Icon name="bed" />
+          Đặt lưu trú
+        </ButtonLink>
+      )}
+    </div>
+  );
+}
+
+function EmptyTab({ tab, type }: { tab: AppointmentTab; type?: AppointmentType }) {
   return (
     <Card>
       <EmptyState
         icon="calendar"
         title={EMPTY_TITLES[tab]}
-        action={
-          tab === "upcoming" ? (
-            <ButtonLink href={ROUTES.spaBooking}>
-              <Icon name="plus" />
-              Đặt lịch spa
-            </ButtonLink>
-          ) : undefined
-        }
+        action={tab === "upcoming" ? <BookingLinks type={type} /> : undefined}
       />
     </Card>
   );
@@ -179,7 +191,7 @@ export function AppointmentsScreen() {
           />
         </Card>
       ) : items.length === 0 ? (
-        <EmptyTab tab={tab} />
+        <EmptyTab tab={tab} type={type} />
       ) : (
         <>
           <ul className="flex flex-col gap-3">
@@ -220,10 +232,7 @@ export function AppointmentsScreen() {
               <Icon name="history" />
               Lịch sử dịch vụ
             </ButtonLink>
-            <ButtonLink href={ROUTES.spaBooking} variant="primary">
-              <Icon name="plus" />
-              Đặt lịch spa
-            </ButtonLink>
+            <BookingLinks type={type} primary />
           </div>
         }
       />

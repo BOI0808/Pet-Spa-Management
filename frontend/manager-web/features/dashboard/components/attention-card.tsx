@@ -12,7 +12,7 @@ const MAX_VISIBLE_ITEMS = 6;
 const KIND_STYLE: Record<AttentionKind, { icon: IconName; className: string }> = {
   costConfirmation: { icon: "alert", className: "bg-apricot-100 text-apricot-700" },
   hotelCheckIn: { icon: "bed", className: "bg-hotel-50 text-hotel-700" },
-  hotelCheckOut: { icon: "handover", className: "bg-hotel-50 text-hotel-700" },
+  hotelCheckOut: { icon: "bed-out", className: "bg-hotel-50 text-hotel-700" },
 };
 
 type AttentionCardProps = {

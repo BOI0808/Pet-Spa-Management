@@ -39,7 +39,7 @@ function StatTile({ icon, label, value, note, accent = false }: StatTileProps) {
 export function CustomerStatTiles({ stats }: { stats: CustomerStats }) {
   return (
     <div className="mb-4 grid grid-cols-4 gap-4 max-[1180px]:grid-cols-2 max-[640px]:gap-3">
-      <StatTile icon="list" label="Lịch hẹn" value={stats.totalAppointments} note={`${stats.upcoming} lịch sắp tới`} />
+      <StatTile icon="calendar" label="Lịch hẹn" value={stats.totalAppointments} note={`${stats.upcoming} lịch sắp tới`} />
       <StatTile icon="check-circle" label="Hoàn tất" value={stats.completed} note="lịch spa và lưu trú" />
       <StatTile
         icon="x-circle"

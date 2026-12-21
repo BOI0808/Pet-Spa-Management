@@ -2,10 +2,11 @@ import type { ReactNode, SVGProps } from "react";
 
 // Bộ biểu tượng nét mảnh dùng chung (mục 6.1), chép từ sprite của ui-demo.
 const ICON_PATHS = {
-  home: (
+  scissors: (
     <>
-      <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-      <path d="M9 22V12h6v10" />
+      <circle cx="6" cy="6" r="3" />
+      <circle cx="6" cy="18" r="3" />
+      <path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12" />
     </>
   ),
   paw: (

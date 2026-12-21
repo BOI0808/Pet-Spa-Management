@@ -130,7 +130,7 @@ export function CageFormDialog({ cage, onClose }: CageFormDialogProps) {
         <div className="flex items-start gap-3.5 px-5 pt-5">
           {/* Ô biểu tượng tông teal: `.mh-icon.teal` của ui-demo. */}
           <span className="grid size-11 shrink-0 place-items-center rounded-[10px] bg-lagoon-50 text-lagoon">
-            <Icon name="grid" className="size-[22px]" />
+            <Icon name="kennel" className="size-[22px]" />
           </span>
           <div className="min-w-0">
             <h2 id={titleId} className="break-words text-lg leading-[26px]">

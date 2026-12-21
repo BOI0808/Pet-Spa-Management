@@ -22,9 +22,9 @@ export function AuthLayout({ title, description, species, children }: AuthLayout
       <div className="relative flex flex-col overflow-hidden bg-lagoon-800 px-14 py-12 text-white max-[980px]:hidden">
         <div className="relative flex items-center gap-2.5 whitespace-nowrap text-base font-semibold tracking-[-0.01em]">
           <BrandMark inverted />
-          <span>
+          <span className="font-display">
             Spa thú cưng
-            <small className="block text-[11px] font-medium leading-[14px] text-[#9DBDB7]">
+            <small className="block font-sans text-[11px] font-medium leading-[14px] text-[#9DBDB7]">
               Chăm sóc và lưu trú cho chó, mèo, thỏ, chuột lang
             </small>
           </span>

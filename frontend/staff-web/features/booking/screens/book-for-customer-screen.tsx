@@ -141,6 +141,7 @@ export function BookForCustomerScreen() {
     content = (
       <Card>
         <EmptyState
+          icon="users"
           title="Chưa chọn khách hàng"
           description="Tìm khách theo số điện thoại hoặc ghi nhận khách vãng lai, rồi đặt lịch cho khách."
           action={

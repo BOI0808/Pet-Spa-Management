@@ -84,7 +84,7 @@ export function CagesScreen() {
 
       <nav aria-label="Chuồng và giá lưu trú" className="mb-5 flex gap-1 overflow-x-auto border-b border-line [scrollbar-width:none]">
         <Link href={TAB_HREF.cages} aria-current={tab === "cages" ? "page" : undefined} className={tabClass(tab === "cages")}>
-          <Icon name="grid" />
+          <Icon name="kennel" />
           Chuồng
           {cages.data !== undefined && (
             <span className="rounded-md bg-lagoon-50 px-1.5 text-xs font-semibold leading-5 text-lagoon-700">{cages.data.total}</span>
@@ -95,7 +95,7 @@ export function CagesScreen() {
           aria-current={tab === "pricing" ? "page" : undefined}
           className={tabClass(tab === "pricing")}
         >
-          <Icon name="list" />
+          <Icon name="price-tag" />
           Giá lưu trú và phí trả muộn
         </Link>
       </nav>

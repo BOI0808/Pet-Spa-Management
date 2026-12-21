@@ -38,7 +38,7 @@ export function StaffRow({ staff, onEdit, onDeactivate }: StaffRowProps) {
           Sửa
         </Button>
         {staff.isActive && (
-          <Button variant="ghost" size="sm" onClick={onDeactivate}>
+          <Button variant="danger" size="sm" onClick={onDeactivate}>
             Vô hiệu hóa
           </Button>
         )}
